@@ -10,6 +10,10 @@
 [![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue)](LICENSE)
 [![One HTML file](https://img.shields.io/badge/one-HTML%20file-c9190b)](#run-it-build-it-test-it)
 [![Works offline](https://img.shields.io/badge/works-offline-2e7d32)](#run-it-build-it-test-it)
+[![CI](https://github.com/befields/signed-and-sealed/actions/workflows/ci.yml/badge.svg)](https://github.com/befields/signed-and-sealed/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/befields/signed-and-sealed/actions/workflows/codeql.yml/badge.svg)](https://github.com/befields/signed-and-sealed/actions/workflows/codeql.yml)
+[![Security](https://github.com/befields/signed-and-sealed/actions/workflows/security.yml/badge.svg)](https://github.com/befields/signed-and-sealed/actions/workflows/security.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/befields/signed-and-sealed/badge)](https://scorecard.dev/viewer/?uri=github.com/befields/signed-and-sealed)
 
 ### [▶ Play now](https://befields.github.io/arcade-remix/#play=signed-and-sealed)
 
@@ -115,6 +119,10 @@ npm run build:both # both editions
 ```
 
 Test groups (`node tests/run-all.cjs <group>` runs only some): `play`, `parity`, `offline`, `sizes-a`, `sizes-b`.
+
+The browser checks use Playwright's Chromium; set `CHROME_PATH` to use an installed Chrome instead. Any uncaught error on any page fails the group.
+
+CI runs all of it on every pull request and every push to main: both builds (with the solver, music licence check and rule tests) plus a check that the committed HTML files match, and every browser group as its own job in headless Chrome. CodeQL, a gitleaks secret scan, `npm audit`, an OWASP ZAP scan of the built game and a dependency review run alongside.
 
 Hash options for testing: `#room=<id>` (straight into a room; `intro=0` skips the card), `room=reference&still=1&hud=0` (parity still), `q=low` (no shadows, no bloom, pixel ratio 1), `kiosk=1`.
 
