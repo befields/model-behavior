@@ -63,3 +63,7 @@ The build fails if any track lacks an entry. The size budget rises from 3 MB to 
 - `tools/`: solver/validator, music license check, logo sanitizer, post-build CSP/URL/size check, Linux installer
 - `tests/`: rule tests and Playwright checks, run as parallel groups by `tests/run-all.cjs`
 - `docs/`: design notes, rules, solver report, security review, facts, screenshots
+
+## Licence
+
+Apache License 2.0 for the code and original content (see `LICENSE`); the exceptions are listed in `NOTICE.md`. To help, see `CONTRIBUTING.md`.

@@ -32,3 +32,10 @@ The game code, the 3D models (built from primitives in code), the interface and 
 (drawn in code) are original work made for this game. Hatbot's red fedora is an original prop, not
 the Red Hat logo. The mechanics are inspired by classic room-clearing puzzle games; no characters,
 names, music, art or room layouts from any existing game are used.
+
+## Licence
+
+The code, original art, music, sound effects, levels and text in this repository are licensed under the Apache License 2.0 (see `LICENSE`). These are not covered by it and keep their own terms:
+- the official Red Hat logo in `assets/brand/` (a Red Hat trademark);
+- the Red Hat fonts (SIL Open Font License 1.1);
+- three.js (MIT License).
