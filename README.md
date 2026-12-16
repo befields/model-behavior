@@ -122,7 +122,7 @@ Test groups (`node tests/run-all.cjs <group>` runs only some): `play`, `parity`,
 
 The browser checks use Playwright's Chromium; set `CHROME_PATH` to use an installed Chrome instead. Any uncaught error on any page fails the group.
 
-CI runs all of it on every pull request and every push to main: both builds (with the solver, music licence check and rule tests) plus a check that the committed HTML files match, and every browser group as its own job in headless Chrome. CodeQL, a gitleaks secret scan, `npm audit`, an OWASP ZAP scan of the built game and a dependency review run alongside.
+CI runs all of it on every pull request and every push to main: both builds (with the solver, music licence check and rule tests) plus a check that the committed HTML files match, and every browser group as its own job in headless Chrome. CodeQL, a gitleaks secret scan and a dependency review run alongside, and an OWASP ZAP scan of the built game runs on pushes to main and weekly.
 
 Hash options for testing: `#room=<id>` (straight into a room; `intro=0` skips the card), `room=reference&still=1&hud=0` (parity still), `q=low` (no shadows, no bloom, pixel ratio 1), `kiosk=1`.
 
