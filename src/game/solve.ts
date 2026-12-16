@@ -1,5 +1,5 @@
 // Breadth-first search over ticks. Used by the build-time solver (full graph, dead-end analysis)
-// and in the game for the Lightspeed hint (from the current state, with a cap).
+// and in the game for the hint (from the current state, with a cap).
 import type { Action, State } from './types.ts';
 import { actionsFor, stateKey, step, type Level } from './sim.ts';
 

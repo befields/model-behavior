@@ -111,7 +111,7 @@ export class RoomSession {
   }
 
   /**
-   * Lightspeed hint: the next move of a shortest win from the current state. Solves from scratch
+   * Hint: the next move of a shortest win from the current state. Solves from scratch
    * with a time cap (rooms are small, usually well under a second).
    */
   private onPath: Map<string, number> | null = null;
@@ -127,7 +127,7 @@ export class RoomSession {
   }
 
   /**
-   * Lightspeed hint: the next move of a winning line from the current state. On the stored
+   * Hint: the next move of a winning line from the current state. On the stored
    * solution's line it answers at once; otherwise a capped search looks for the quickest way back
    * onto that line (or straight to a win). Only a hint that was actually shown is counted.
    */

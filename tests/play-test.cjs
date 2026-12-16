@@ -77,7 +77,7 @@ const path = require('path');
   await page.waitForFunction(() => __sns.state.hints >= 1, null, { timeout: 8000 }).catch(() => {});
   st = (await S()).state;
   const toast = await page.evaluate(() => document.querySelector('.hud-toast')?.textContent || '');
-  check(st.hints === 1, `H uses a Lightspeed hint (hints ${st.hints}; "${toast}")`);
+  check(st.hints === 1, `H uses a hint (hints ${st.hints}; "${toast}")`);
 
   // pause
   await page.keyboard.press('KeyP'); await page.waitForTimeout(200);

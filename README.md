@@ -29,12 +29,12 @@ The game teaches software supply-chain security through play, not quizzes. Each 
 | --- | --- | --- |
 | 1 | Source Repo | Source control: every change starts as a commit you can trace |
 | 2 | Build Pipeline | Red Hat OpenShift Pipelines: commits become builds, step by step |
-| 3 | Signing Vault | Red Hat Trusted Artifact Signer: signing shows who built a release and that it was not changed |
+| 3 | Signing Vault | Red Hat Trusted Artifact Signer: signing shows who signed a release and that it was not changed |
 | 4 | Image Registry | Red Hat Quay: a registry stores the images you deploy |
 | 5 | Cluster Admission | Red Hat Advanced Cluster Security for Kubernetes: admission checks decide what is allowed to run |
 | Final | The Tampered Build | A release must be re-signed whenever the build changes |
 
-Tips along the way explain general computing ideas behind the threats and tiles: zombie processes, zero-days, cron jobs, containers, latency, network segmentation, legacy code. The game makes no claims about product capabilities, versions or statistics; the product wording is listed for review in [`docs/facts.md`](docs/facts.md).
+Tips along the way explain general computing ideas behind the threats and tiles: zombie processes, zero-days, cron jobs, containers, latency, network segmentation, legacy code. The game makes no claims about product capabilities, versions or statistics; each product line is checked against Red Hat's public docs, with sources, in [`docs/facts.md`](docs/facts.md).
 
 ## 🎮 How to play
 
@@ -49,7 +49,7 @@ Open `signed-and-sealed.html` by double-clicking it. It needs no network.
 | Use power | E | X | POWER |
 | Undo | Z | B | UNDO |
 | Reset room | R | hold Select 1 s | RESET |
-| Lightspeed hint (−500) | H | Y | HINT |
+| Hint (−500) | H | Y | HINT |
 | Pause | P / Esc | Start | ❚❚ |
 | Music / sound | M / N | | |
 | Fullscreen | F | | |
@@ -135,7 +135,7 @@ TypeScript, Three.js and Web Audio only, bundled by Vite (with `vite-plugin-sing
 - `src/render/`: Three.js scene (reference look from `docs/reference/vault-scene.js`), room view, floor themes, camera framing
 - `src/audio/`: procedural hip-hop engine (synth voices, 7 tracks, stingers, SFX, adaptive layers) and the optional music pack
 - `src/ui/`: HTML/CSS overlay (HUD, menus, admin, touch controls, official logo)
-- `src/content/content.ts`: all player-facing text (product text tagged TODO-VERIFY; see `docs/facts.md`)
+- `src/content/content.ts`: all player-facing text (product lines and their sources in `docs/facts.md`)
 - `src/store.ts`: settings, progress, leaderboards, export/import, disabled upload stub
 - `src/brand.ts`: the switch between the Red Hat and general editions
 - `levels/`: room files and `solutions.json` (written by the solver)
