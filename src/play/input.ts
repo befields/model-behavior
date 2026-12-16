@@ -73,7 +73,12 @@ export class Input {
 
   /** Poll gamepads once per frame. A ray, X power, B undo, Y hint, Start pause, Select (hold 1 s) reset. */
   pollGamepad(now: number) {
-    const pads = navigator.getGamepads?.() ?? [];
+    let pads: readonly (Gamepad | null)[] = [];
+    try {
+      pads = navigator.getGamepads?.() ?? [];
+    } catch {
+      // blocked by a permissions policy (an embed without allow="gamepad", headless Chrome on file://)
+    }
     let pad: Gamepad | null = null;
     for (const p of pads) if (p && p.connected) { pad = p; break; }
     if (!pad) { this.padHeld = null; return; }
