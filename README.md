@@ -35,7 +35,10 @@ npm run build      # validate (solver + music licenses + rule tests), typecheck,
 npm run validate   # solve every room -> levels/solutions.json, docs/solver-report.md
 npm test           # play, parity, offline and responsive checks (headless Chromium, software WebGL)
 npm run parity     # only the visual parity check -> docs/reference/parity.png
+npm run build:open # the general edition -> signed-and-sealed-open.html
 ```
+
+Two editions come from the same code. `signed-and-sealed.html` is the Red Hat edition, with the official logo. `signed-and-sealed-open.html` is the general edition (`vite build --mode open`): the arcade's name in type instead of the logo, and neutral credits. Hatbot keeps its red fedora and the facts are the same. `src/brand.ts` holds the switch; `npm run build:both` builds both.
 
 Hash options for testing: `#room=<id>` (straight into a room; `intro=0` skips the card), `room=reference&still=1&hud=0` (parity still), `q=low` (no shadows, no bloom, pixel ratio 1), `kiosk=1`.
 

@@ -48,7 +48,10 @@ for (const m of html.matchAll(/https?:\/\/[^\s"'`<>)\\]*/g)) {
 }
 if (bad.length) { console.error(`Disallowed URLs in the build:\n${bad.join('\n')}`); process.exit(1); }
 
-const out = path.join(root, 'signed-and-sealed.html');
+// --open: the general edition (vite build --mode open). It must carry no SVG logo.
+const open = process.argv.includes('--open');
+if (open && /svg\+xml/.test(html)) { console.error('general edition: an SVG logo is still in the build'); process.exit(1); }
+const out = path.join(root, open ? 'signed-and-sealed-open.html' : 'signed-and-sealed.html');
 writeFileSync(out, html);
 const bytes = Buffer.byteLength(html);
 // Budget: < 3 MB without the optional music pack, < 12 MB with it.
@@ -56,5 +59,5 @@ const musicDir = new URL('../assets/music/', import.meta.url);
 let hasPack = false;
 try { hasPack = (await import('node:fs')).readdirSync(musicDir).some((f) => /\.(mp3|m4a)$/.test(f)); } catch { /* no music folder */ }
 const budget = hasPack ? 12 : 3;
-console.log(`signed-and-sealed.html: ${(bytes / 1024 / 1024).toFixed(2)} MB (${bytes} bytes); budget ${budget} MB ${hasPack ? 'with' : 'without'} the music pack`);
+console.log(`${path.basename(out)}: ${(bytes / 1024 / 1024).toFixed(2)} MB (${bytes} bytes); budget ${budget} MB ${hasPack ? 'with' : 'without'} the music pack`);
 if (bytes > budget * 1024 * 1024) { console.error(`over the ${budget} MB budget`); process.exit(1); }

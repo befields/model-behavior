@@ -1,6 +1,7 @@
 // All player-facing text. Anything that names a product or describes what it does is tagged
 // TODO-VERIFY until checked against docs.redhat.com in a real browser (list in docs/facts.md).
 // Room names, concept lines and takeaways live in the room files (levels/); they name no products.
+import { OPEN_EDITION } from '../brand';
 
 export const GAME = {
   id: 'signed-and-sealed',
@@ -109,13 +110,19 @@ export const HOW_TO_PLAY = [
   { title: 'Commits → vault → gate', text: 'Collect every commit, take the signed release, exit through the gate.' },
 ] as const;
 
-export const CREDITS = [
+export const CREDITS: readonly string[] = OPEN_EDITION ? [
+  'Game design, code, 3D models and procedural music: Benny Fields.',
+  'Red Hat Display, Red Hat Text and Red Hat Mono fonts: SIL Open Font License 1.1.',
+  'three.js (MIT License).',
+  'An independent project, not affiliated with or endorsed by Red Hat, Inc. Red Hat and its product names are trademarks of Red Hat, Inc.',
+  'Mechanics inspired by classic room-clearing puzzle games. No characters, art, music or rooms from any existing game.',
+] : [
   'Game design, code, 3D models and procedural music: made for Red Hat by Benny Fields.',
   'Red Hat Display, Red Hat Text and Red Hat Mono fonts: SIL Open Font License 1.1.',
   'three.js (MIT License).',
   'The Red Hat logo is a trademark of Red Hat, Inc.',
   'Mechanics inspired by classic room-clearing puzzle games. No characters, art, music or rooms from any existing game.',
-] as const;
+];
 
 /** Room score: clear + up to parMoves / parTime (full at or under par, zero at 2× par) + bonuses. */
 export const SCORE = {

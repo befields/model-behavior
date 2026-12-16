@@ -11,7 +11,8 @@ are licensed under the SIL Open Font License 1.1, with Reserved Font Name "Red H
 
 The game shows the official Red Hat logo, unchanged, as a flat 2D overlay: the reverse version on
 dark backgrounds and the standard version on light. It is a trademark of Red Hat, Inc., used under
-Red Hat's brand standards, and isn't covered by any license of this repository.
+Red Hat's brand standards, and isn't covered by any license of this repository. The general
+edition, `signed-and-sealed-open.html`, leaves the logo out.
 
 ## Third-party code
 

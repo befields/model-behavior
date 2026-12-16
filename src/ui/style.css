@@ -147,6 +147,9 @@ kbd { font-family: 'Red Hat Mono', monospace; font-weight: 700; background: rgba
 .panel-title { margin: 0; font-family: 'Red Hat Display', sans-serif; font-weight: 900; text-transform: uppercase; letter-spacing: 0.08em; font-size: 1.5em; }
 .panel-foot { display: flex; justify-content: center; margin-top: 4px; }
 .logo-small { --logo-h: 24px; }
+/* general edition: the arcade's name in type instead of the logo */
+.logo-open { padding: calc(var(--logo-h) * 0.45) calc(var(--logo-h) * 0.7); }
+.logo-word { display: block; height: var(--logo-h); line-height: var(--logo-h); font: 900 calc(var(--logo-h) * 0.62) 'Red Hat Display', system-ui, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; color: #fff; white-space: nowrap; }
 .pause { align-items: stretch; min-width: min(86vw, 320px); }
 .results-name { font-family: 'Red Hat Display', sans-serif; font-weight: 700; font-size: 1.2em; color: var(--muted); }
 .stars { display: flex; gap: 10px; justify-content: center; }

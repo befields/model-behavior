@@ -10,6 +10,8 @@
     "validate": "node tools/solver/validate.ts && node tools/check-music.ts && node tests/rules-test.ts",
     "build": "npm run validate && tsc --noEmit && vite build && node tools/postbuild.mjs",
     "build:fast": "tsc --noEmit && vite build && node tools/postbuild.mjs",
+    "build:open": "tsc --noEmit && vite build --mode open && node tools/postbuild.mjs --open",
+    "build:both": "npm run build && npm run build:open",
     "test": "node tests/run-all.cjs",
     "parity": "node tests/run-all.cjs parity"
   },
