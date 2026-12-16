@@ -1,0 +1,36 @@
+{
+  "id": "test-raft-crossing",
+  "name": "Test: Raft Crossing",
+  "floor": 0,
+  "room": 2,
+  "theme": "build-pipeline",
+  "music": "floor2",
+  "concept": "Test room: capsule into the stream, hop on, ride it to the landing before it sinks.",
+  "takeaway": "Every artifact rides the pipeline; time your moves to its flow.",
+  "patterns": [
+    "P4"
+  ],
+  "gate": {
+    "side": "S",
+    "at": 8
+  },
+  "rays": 1,
+  "map": [
+    "#.........#",
+    "#...C..H..#",
+    "#.........#",
+    "#.#...#####",
+    "#.Z.#######",
+    "~~~~~~~~~~~",
+    "########.##",
+    "#.......C.#",
+    "#..V......#",
+    "#.C.......#",
+    "#.........#"
+  ],
+  "meta": {
+    "7,1": {
+      "facing": "S"
+    }
+  }
+}

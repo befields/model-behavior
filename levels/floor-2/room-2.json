@@ -1,0 +1,29 @@
+{
+  "id": "f2-r2",
+  "name": "Night Shift",
+  "floor": 2,
+  "room": 2,
+  "theme": "build-pipeline",
+  "music": "floor2",
+  "concept": "Hold the Cron Job up where the gaze crosses its loop, then take its next step.",
+  "takeaway": "Put recurring jobs where they protect you, not where they block your work.",
+  "patterns": ["P5"],
+  "gate": { "side": "N", "at": 5 },
+  "map": [
+    "C.........C",
+    ".###.V.###.",
+    "..C........",
+    "...J......E",
+    "###.##..B..",
+    "###.###.##.",
+    "###.....##.",
+    "#####.###..",
+    "#........#.",
+    "#..........",
+    "H.C........"
+  ],
+  "meta": {
+    "10,3": { "dirs": ["W"], "facing": "W" },
+    "3,3": { "loop": [[3, 3], [4, 3], [5, 3], [6, 3], [7, 3], [7, 4], [7, 5], [7, 6], [6, 6], [5, 6], [4, 6], [3, 6], [3, 5], [3, 4]] }
+  }
+}

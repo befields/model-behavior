@@ -1,0 +1,30 @@
+{
+  "name": "signed-and-sealed",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Signed & Sealed: Open Source Tech Arcade. A 3D puzzle game about Red Hat software supply-chain security, in one offline HTML file",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "validate": "node tools/solver/validate.ts && node tools/check-music.ts && node tests/rules-test.ts",
+    "build": "npm run validate && tsc --noEmit && vite build && node tools/postbuild.mjs",
+    "build:fast": "tsc --noEmit && vite build && node tools/postbuild.mjs",
+    "test": "node tests/run-all.cjs",
+    "parity": "node tests/run-all.cjs parity"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "@types/three": "0.187.0",
+    "playwright-core": "1.65.2",
+    "typescript": "7.0.2",
+    "vite": "8.4.3",
+    "vite-plugin-singlefile": "2.3.4"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

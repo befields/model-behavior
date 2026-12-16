@@ -1,0 +1,31 @@
+{
+  "id": "f2-r4",
+  "name": "Held Job",
+  "floor": 2,
+  "room": 4,
+  "theme": "build-pipeline",
+  "music": "floor2",
+  "concept": "Free the stuck Cron Job's next step yourself, then float its blocker upstream.",
+  "takeaway": "Fix the stalled job in a safe spot, and the same fix carries you forward.",
+  "patterns": ["P5", "P4"],
+  "gate": { "side": "N", "at": 5 },
+  "rays": 1,
+  "flow": "N",
+  "map": [
+    "C.........C",
+    ".###.V.##~.",
+    "....C...#~.",
+    "#########~#",
+    "E.....J..~#",
+    "#.....Z..~#",
+    "#.###.#.#~#",
+    "#........~#",
+    "#.#.##.#.~#",
+    "#........~.",
+    "H...C....#."
+  ],
+  "meta": {
+    "0,4": { "dirs": ["E"], "facing": "E" },
+    "6,4": { "loop": [[6, 4], [6, 5]] }
+  }
+}

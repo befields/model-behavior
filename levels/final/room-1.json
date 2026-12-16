@@ -1,0 +1,47 @@
+{
+  "id": "final",
+  "name": "The Tampered Build",
+  "floor": 6,
+  "room": 1,
+  "theme": "tampered-build",
+  "music": "final",
+  "concept": "Sign twice: crate the bomb's lane and rewrite the rootkit's door shut before the last commit.",
+  "takeaway": "A trusted release takes every control at once, in the right order.",
+  "patterns": [
+    "P7",
+    "P1",
+    "P9",
+    "P12"
+  ],
+  "gate": {
+    "side": "E",
+    "at": 2
+  },
+  "power": {
+    "type": "rewrite",
+    "after": 1
+  },
+  "map": [
+    "#####K#####",
+    "##V##v##CV#",
+    "O.....B....",
+    "##########^",
+    "#########..",
+    "#.x.#####..",
+    "#C...##x#.#",
+    "E..f.......",
+    "##B.x.#x.C#",
+    "#C...H#...#",
+    "###########"
+  ],
+  "meta": {
+    "0,2": {
+      "facing": "E"
+    },
+    "0,7": {
+      "dirs": [
+        "E"
+      ]
+    }
+  }
+}

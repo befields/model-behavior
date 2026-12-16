@@ -1,0 +1,39 @@
+{
+  "id": "f2-r1",
+  "name": "Downstream",
+  "floor": 2,
+  "room": 1,
+  "theme": "build-pipeline",
+  "music": "floor2",
+  "concept": "Turn a capsule into a raft and ride the data stream to the far landing.",
+  "takeaway": "Artifacts move through the pipeline; ride the flow instead of fighting it.",
+  "patterns": [
+    "P4"
+  ],
+  "gate": {
+    "side": "E",
+    "at": 6
+  },
+  "flow": "E",
+  "flowAt": {
+    "9,4": "S",
+    "9,5": "S",
+    "9,6": "S",
+    "9,7": "S",
+    "9,8": "S"
+  },
+  "map": [
+    "C....#....C",
+    ".###...###.",
+    "...#.C.#...",
+    "#######.##.",
+    "~~~~~~~~~~.",
+    ".#..#####~.",
+    "...Z....#~.",
+    ".#.#.##.#~.",
+    "........#~V",
+    ".#.##.#R.##",
+    "H.........#"
+  ],
+  "meta": {}
+}

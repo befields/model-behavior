@@ -1,0 +1,45 @@
+{
+  "id": "f4-r4",
+  "name": "Behind the Crate",
+  "floor": 4,
+  "room": 4,
+  "theme": "image-registry",
+  "music": "floor4",
+  "concept": "Three legacy blocks, one hammer. Only one door lands you behind the crate.",
+  "takeaway": "Glass walls keep you out but let the watcher see in.",
+  "patterns": [
+    "P11",
+    "P12"
+  ],
+  "gate": {
+    "side": "E",
+    "at": 5
+  },
+  "power": {
+    "type": "hammer",
+    "after": 1
+  },
+  "map": [
+    "#####E#####",
+    "#.C..f..C.#",
+    "#H...f....#",
+    "#....f....#",
+    "#LL#Lf#.###",
+    "##.#.f..#U.",
+    "#..#.f..#..",
+    "#..B.......",
+    "#..#....#..",
+    "####..V.#C.",
+    "###########"
+  ],
+  "meta": {
+    "5,0": {
+      "dirs": [
+        "S"
+      ]
+    },
+    "9,5": {
+      "facing": "S"
+    }
+  }
+}

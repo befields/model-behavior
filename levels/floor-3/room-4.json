@@ -1,0 +1,29 @@
+{
+  "id": "f3-r4",
+  "name": "Long Way Round",
+  "floor": 3,
+  "room": 4,
+  "theme": "signing-vault",
+  "music": "floor3",
+  "concept": "The nearest span is a trap. Bridge far, wade the mud, slip past the daemon.",
+  "takeaway": "The shortest route to the goal is not always the one that completes the job.",
+  "patterns": ["P11", "P6", "P9"],
+  "gate": { "side": "N", "at": 9 },
+  "power": { "type": "bridge", "after": 2 },
+  "map": [
+    "....#x..x..",
+    "C....x..xV.",
+    "....#x..x..",
+    "....#x####.",
+    "....#x.....",
+    ".....x....D",
+    "....#x.....",
+    "....#x##^##",
+    ".C..#xmmm..",
+    ".....x..C..",
+    "H...#x....."
+  ],
+  "meta": {
+    "10,5": { "facing": "W" }
+  }
+}

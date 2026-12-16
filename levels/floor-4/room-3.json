@@ -1,0 +1,39 @@
+{
+  "id": "f4-r3",
+  "name": "Glass Partition",
+  "floor": 4,
+  "room": 3,
+  "theme": "image-registry",
+  "music": "floor4",
+  "concept": "The glass wall stops you, not the eye. Run the monolith into the glass and box it there.",
+  "takeaway": "Segmentation limits movement, not visibility.",
+  "patterns": [
+    "P12",
+    "P10"
+  ],
+  "gate": {
+    "side": "E",
+    "at": 9
+  },
+  "rays": 1,
+  "map": [
+    "###########",
+    "####fEf####",
+    "#C..#f#..C#",
+    "#H..#f#...#",
+    "##..#f##.##",
+    "#...#f#....",
+    "M.....f....",
+    "#..........",
+    "##.#....#V.",
+    "#.......#.C",
+    "###########"
+  ],
+  "meta": {
+    "5,1": {
+      "dirs": [
+        "S"
+      ]
+    }
+  }
+}

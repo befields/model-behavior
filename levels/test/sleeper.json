@@ -1,0 +1,29 @@
+{
+  "id": "test-sleeper",
+  "name": "Test: Sleeper",
+  "floor": 0,
+  "room": 3,
+  "theme": "build-pipeline",
+  "music": "floor2",
+  "concept": "Test room: meet the Cron Job just past the gaze so it dozes off inside it.",
+  "takeaway": "A scheduled job left in the right place becomes a standing control.",
+  "patterns": ["P5"],
+  "gate": { "side": "N", "at": 5 },
+  "map": [
+    "#C.......C#",
+    "#.###.###.#",
+    "#....V....#",
+    "######J.###",
+    "######..###",
+    "E..........",
+    "######..###",
+    "#.........#",
+    "#.C.......#",
+    "#.........#",
+    "#....H....#"
+  ],
+  "meta": {
+    "0,5": { "dirs": ["E"], "facing": "E" },
+    "6,3": { "loop": [[6, 3], [6, 4], [6, 5], [6, 6], [6, 7], [6, 6], [6, 5], [6, 4]] }
+  }
+}

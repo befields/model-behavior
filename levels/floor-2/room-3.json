@@ -1,0 +1,41 @@
+{
+  "id": "f2-r3",
+  "name": "No Return Ticket",
+  "floor": 2,
+  "room": 3,
+  "theme": "build-pipeline",
+  "music": "floor2",
+  "concept": "Ride the eye's own capsule upstream, but park a block where it would respawn.",
+  "takeaway": "Close the door behind a removed threat, or it comes back on its own schedule.",
+  "patterns": [
+    "P3",
+    "P4"
+  ],
+  "gate": {
+    "side": "W",
+    "at": 2
+  },
+  "rays": 1,
+  "flow": "N",
+  "map": [
+    "C..#.~....C",
+    ".#.#.~####.",
+    "...#.~#....",
+    ".#.#.~#.###",
+    ".#...~#....",
+    ".#V#.~####.",
+    "...#.~#.C..",
+    ".#...~#.###",
+    "....#~#....",
+    "..B.E~####.",
+    "H....<....."
+  ],
+  "meta": {
+    "4,9": {
+      "dirs": [
+        "S"
+      ],
+      "facing": "S"
+    }
+  }
+}

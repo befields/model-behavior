@@ -1,0 +1,61 @@
+{
+  "id": "f2-r5",
+  "name": "Release Train",
+  "floor": 2,
+  "room": 5,
+  "theme": "build-pipeline",
+  "music": "floor2",
+  "concept": "Float the zombie downstream; park the Cron Job on its spawn, then let it doze in the gaze.",
+  "takeaway": "Scheduled jobs can hold ground for you: deny threats their way back in.",
+  "patterns": [
+    "P3",
+    "P4",
+    "P5"
+  ],
+  "gate": {
+    "side": "W",
+    "at": 0
+  },
+  "rays": 1,
+  "flowAt": {
+    "9,4": "S",
+    "9,5": "S",
+    "9,6": "S",
+    "9,7": "S",
+    "9,8": "S",
+    "9,9": "S"
+  },
+  "map": [
+    "....C....C.",
+    "...#.V.#...",
+    "#.#########",
+    "....J.....E",
+    "#H..Z.~~~~#",
+    "#####.###~#",
+    "#.C#....#~#",
+    "#.#C###.#~#",
+    "#.......#~#",
+    "#.#######~.",
+    "#..mmm...<C"
+  ],
+  "meta": {
+    "10,3": {
+      "dirs": [
+        "W"
+      ],
+      "facing": "W"
+    },
+    "4,3": {
+      "loop": [
+        [
+          4,
+          3
+        ],
+        [
+          4,
+          4
+        ]
+      ]
+    }
+  }
+}

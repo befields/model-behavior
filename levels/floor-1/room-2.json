@@ -1,0 +1,38 @@
+{
+  "id": "f1-r2",
+  "name": "Borrowed Cover",
+  "floor": 1,
+  "room": 2,
+  "theme": "source-repo",
+  "music": "floor1",
+  "concept": "Capture a zombie and push its capsule into the gaze. Eight seconds: go!",
+  "takeaway": "Temporary controls buy time; plan what you do before they expire.",
+  "patterns": [
+    "P2"
+  ],
+  "gate": {
+    "side": "S",
+    "at": 5
+  },
+  "map": [
+    "C.........C",
+    ".###.#.###.",
+    ".###.C.###.",
+    ".#.......#.",
+    "#..........",
+    "E.........#",
+    "####Z.#####",
+    "#.........#",
+    "#R.V......#",
+    "#.........#",
+    "#####H#####"
+  ],
+  "meta": {
+    "0,5": {
+      "dirs": [
+        "E"
+      ],
+      "facing": "E"
+    }
+  }
+}

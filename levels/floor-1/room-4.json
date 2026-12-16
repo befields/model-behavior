@@ -1,0 +1,46 @@
+{
+  "id": "f1-r4",
+  "name": "One Shot Budget",
+  "floor": 1,
+  "room": 4,
+  "theme": "source-repo",
+  "music": "floor1",
+  "concept": "One ray, two eyes. Block the one you can; spend the ray where nothing else works.",
+  "takeaway": "Security budgets are finite: spend them where no cheaper control exists.",
+  "patterns": [
+    "P8",
+    "P1"
+  ],
+  "gate": {
+    "side": "W",
+    "at": 3
+  },
+  "rays": 1,
+  "map": [
+    "C...###....",
+    ".V...##.##.",
+    ".###.E#.##C",
+    "...B..#....",
+    ".####.#.##.",
+    "........##.",
+    ".##.#.####.",
+    "....#.##...",
+    ".H..#.#...E",
+    ".##.#.#.#.#",
+    "C...#.#C..."
+  ],
+  "meta": {
+    "5,2": {
+      "dirs": [
+        "S"
+      ],
+      "facing": "S"
+    },
+    "10,8": {
+      "dirs": [
+        "W"
+      ],
+      "facing": "W"
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "f4-r5",
+  "name": "Registry Showroom",
+  "floor": 4,
+  "room": 5,
+  "theme": "image-registry",
+  "music": "floor4",
+  "concept": "Two monoliths, one hammer. Run the right one into the glass, then shoot the far eye through glass.",
+  "takeaway": "Glass walls keep you out but not the gaze, and not your shots either.",
+  "patterns": [
+    "P10",
+    "P11",
+    "P12"
+  ],
+  "gate": {
+    "side": "E",
+    "at": 6
+  },
+  "power": {
+    "type": "hammer",
+    "after": 1
+  },
+  "map": [
+    "#...##.C..#",
+    "#.H.##....#",
+    "#..R##.##.#",
+    "###..#.##..",
+    "##ML..f....",
+    "####.....##",
+    "##ML..f....",
+    "#####f....f",
+    "#####f....E",
+    "#####f.V.C#",
+    "#####E#####"
+  ],
+  "meta": {
+    "5,10": {
+      "dirs": [
+        "N"
+      ]
+    },
+    "10,8": {
+      "dirs": [
+        "W"
+      ]
+    }
+  }
+}

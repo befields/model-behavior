@@ -1,0 +1,47 @@
+{
+  "id": "f1-r5",
+  "name": "Double Duty",
+  "floor": 1,
+  "room": 5,
+  "theme": "source-repo",
+  "music": "floor1",
+  "concept": "One ray, three targets: the right capsule clears a door and covers a gaze at once.",
+  "takeaway": "The best control solves two problems; a wasted one leaves you exposed.",
+  "patterns": [
+    "P1",
+    "P2",
+    "P8"
+  ],
+  "gate": {
+    "side": "N",
+    "at": 10
+  },
+  "rays": 1,
+  "map": [
+    "H....#.....",
+    "...#.#.V##.",
+    "##B..#....C",
+    "E..........",
+    "..#....#.##",
+    ".##.##.#Z##",
+    "..C.##.#..#",
+    "E..........",
+    "#########..",
+    "#########.C",
+    "###########"
+  ],
+  "meta": {
+    "0,3": {
+      "dirs": [
+        "E"
+      ],
+      "facing": "E"
+    },
+    "0,7": {
+      "dirs": [
+        "E"
+      ],
+      "facing": "E"
+    }
+  }
+}

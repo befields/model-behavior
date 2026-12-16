@@ -1,0 +1,35 @@
+{
+  "id": "f4-r1",
+  "name": "Loading Bay",
+  "floor": 4,
+  "room": 1,
+  "theme": "image-registry",
+  "music": "floor4",
+  "concept": "A runaway rules the aisle. Bait it down the one-way chute and leave it there.",
+  "takeaway": "Steer a reckless process into a contained space instead of fighting it.",
+  "patterns": [
+    "P10"
+  ],
+  "gate": {
+    "side": "S",
+    "at": 9
+  },
+  "map": [
+    "###########",
+    "###########",
+    "###########",
+    "###########",
+    "C....U....C",
+    "##.###v####",
+    "##.###.####",
+    "##..#.C####",
+    "###.#.##...",
+    "...........",
+    "..V.....H.."
+  ],
+  "meta": {
+    "5,4": {
+      "facing": "E"
+    }
+  }
+}

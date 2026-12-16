@@ -1,0 +1,40 @@
+{
+  "id": "f5-r3",
+  "name": "One-Way Admission",
+  "floor": 5,
+  "room": 3,
+  "theme": "cluster-admission",
+  "music": "floor5",
+  "concept": "Grab the walled-in commit while the bomb sleeps, rewrite your way out, and save the chute for last.",
+  "takeaway": "Some steps can't be undone; finish the groundwork before you commit.",
+  "patterns": [
+    "P7",
+    "P9"
+  ],
+  "gate": {
+    "side": "N",
+    "at": 1
+  },
+  "map": [
+    "#.#########",
+    "V.C<..<...C",
+    "#########^#",
+    "#O...>.C#^#",
+    "#.##.####^#",
+    "#.#..xx#...",
+    "#.#..x.#.x.",
+    "#C...x.....",
+    "##x..x.##.#",
+    "#....H...x#",
+    "###########"
+  ],
+  "meta": {
+    "1,3": {
+      "facing": "E"
+    }
+  },
+  "power": {
+    "type": "rewrite",
+    "after": 1
+  }
+}

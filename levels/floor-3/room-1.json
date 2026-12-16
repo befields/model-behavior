@@ -1,0 +1,30 @@
+{
+  "id": "f3-r1",
+  "name": "Rounds",
+  "floor": 3,
+  "room": 1,
+  "theme": "signing-vault",
+  "music": "floor3",
+  "concept": "Each Patrol Daemon watches only where it faces. Cross behind its back.",
+  "takeaway": "Monitoring has rhythms; learn them and plan around blind spots.",
+  "patterns": ["P6"],
+  "gate": { "side": "N", "at": 5 },
+  "map": [
+    "C.........C",
+    "....#V#....",
+    "...........",
+    "#D........#",
+    "#####.#####",
+    "#........D#",
+    "#####.#####",
+    "#...D.....#",
+    "#####.#####",
+    "..C........",
+    ".....H....."
+  ],
+  "meta": {
+    "1,3": { "facing": "E" },
+    "9,5": { "facing": "W" },
+    "4,7": { "facing": "E" }
+  }
+}

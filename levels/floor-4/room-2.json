@@ -1,0 +1,37 @@
+{
+  "id": "f4-r2",
+  "name": "Crate Shield",
+  "floor": 4,
+  "room": 2,
+  "theme": "image-registry",
+  "music": "floor4",
+  "concept": "One hammer, three legacy blocks. Free the right path, then let the monolith pin itself in the gaze.",
+  "takeaway": "Pick the one change that matters; a careless refactor can remove your safety.",
+  "patterns": [
+    "P10",
+    "P11"
+  ],
+  "gate": {
+    "side": "S",
+    "at": 7
+  },
+  "power": {
+    "type": "hammer",
+    "after": 1
+  },
+  "map": [
+    "###########",
+    "#H..#..C.##",
+    "#.........#",
+    "#...L...###",
+    "###L.###L##",
+    "..........E",
+    "###..######",
+    "##...######",
+    "##.#M######",
+    "#C.##.V.C##",
+    "##......###"
+  ],
+  "meta": {},
+  "rays": 1
+}

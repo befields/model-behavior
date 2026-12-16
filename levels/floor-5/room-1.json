@@ -1,0 +1,35 @@
+{
+  "id": "f5-r1",
+  "name": "Admission Hall",
+  "floor": 5,
+  "room": 1,
+  "theme": "cluster-admission",
+  "music": "floor5",
+  "concept": "The bomb wakes on your last commit. Make that last commit the one beside the vault.",
+  "takeaway": "Order your steps so the risky moment comes when you are already safe.",
+  "patterns": [
+    "P7"
+  ],
+  "gate": {
+    "side": "S",
+    "at": 5
+  },
+  "map": [
+    "###########",
+    "###########",
+    "########V##",
+    "#.....C...O",
+    "#.#########",
+    "#.#xxx..C.#",
+    "#.#x...x..#",
+    "#.....xx..#",
+    "#.xx.....x#",
+    "#C.x..H.x.#",
+    "#.........#"
+  ],
+  "meta": {
+    "10,3": {
+      "facing": "W"
+    }
+  }
+}

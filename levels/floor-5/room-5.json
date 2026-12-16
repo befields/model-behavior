@@ -1,0 +1,41 @@
+{
+  "id": "f5-r5",
+  "name": "Admission Control",
+  "floor": 5,
+  "room": 5,
+  "theme": "cluster-admission",
+  "music": "floor5",
+  "concept": "Rewrite the rootkit's exit shut before the last commit, then shove the crate up the bomb's lane.",
+  "takeaway": "Lock down every path an attacker could use before you flip the switch.",
+  "patterns": [
+    "P7",
+    "P1",
+    "P9"
+  ],
+  "gate": {
+    "side": "E",
+    "at": 2
+  },
+  "power": {
+    "type": "rewrite",
+    "after": 1
+  },
+  "map": [
+    "########K##",
+    "##V#####v##",
+    "O.....B....",
+    "#########.#",
+    "#...x.###.#",
+    "#.C.x.>.x.#",
+    "#...x.x.x.#",
+    "##x...x...#",
+    "#.x.xxx.x.#",
+    "#C..H.#.xC#",
+    "###########"
+  ],
+  "meta": {
+    "0,2": {
+      "facing": "E"
+    }
+  }
+}

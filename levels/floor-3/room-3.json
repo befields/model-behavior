@@ -1,0 +1,27 @@
+{
+  "id": "f3-r3",
+  "name": "One Span",
+  "floor": 3,
+  "room": 3,
+  "theme": "signing-vault",
+  "music": "floor3",
+  "concept": "One Bridge, three gaps. Only one span leaves every commit within reach.",
+  "takeaway": "Spend a scarce capability where it unlocks the whole path, not the nearest one.",
+  "patterns": ["P11", "P9"],
+  "gate": { "side": "N", "at": 5 },
+  "power": { "type": "bridge", "after": 1 },
+  "map": [
+    "C..........",
+    "....#V#....",
+    "...........",
+    "##x######x#",
+    "......#....",
+    "......x....",
+    "......#....",
+    "......#....",
+    "......>..C.",
+    ".C....#....",
+    ".....H#...."
+  ],
+  "meta": {}
+}

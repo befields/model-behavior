@@ -1,0 +1,30 @@
+{
+  "id": "test-spawn-denial",
+  "name": "Test: Spawn Denial",
+  "floor": 0,
+  "room": 1,
+  "theme": "build-pipeline",
+  "music": "floor2",
+  "concept": "Test room: capture the eye, eject it, then park a block on its spawn tile.",
+  "takeaway": "Remove a threat at its source, not just for a moment.",
+  "patterns": ["P3"],
+  "gate": { "side": "W", "at": 5 },
+  "rays": 2,
+  "map": [
+    "..B..E#C...",
+    ".##.#.####.",
+    "....#.#....",
+    ".##.#.#.###",
+    ".V..#.#....",
+    "H.#.#.####.",
+    "...C#.#....",
+    ".#..#.#.###",
+    ".#..#.#....",
+    "....#.####.",
+    "..........."
+  ],
+  "meta": {
+    "5,0": { "dirs": ["S"], "facing": "S" },
+    "0,5": { "facing": "E" }
+  }
+}

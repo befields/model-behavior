@@ -1,0 +1,28 @@
+{
+  "id": "f1-r1",
+  "name": "First Commit",
+  "floor": 1,
+  "room": 1,
+  "theme": "source-repo",
+  "music": "floor1",
+  "concept": "Push a config block into the gaze before you cross it.",
+  "takeaway": "Controlling exposure keeps your path safe.",
+  "patterns": ["P1"],
+  "gate": { "side": "N", "at": 5 },
+  "map": [
+    "#.........#",
+    ".C..#V#..C.",
+    "...........",
+    "..#.....#..",
+    "...........",
+    "E..........",
+    "###B.######",
+    "#.........#",
+    "#...C.....#",
+    "#.........#",
+    "####.H.####"
+  ],
+  "meta": {
+    "0,5": { "dirs": ["E"], "facing": "E" }
+  }
+}

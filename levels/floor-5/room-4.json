@@ -1,0 +1,36 @@
+{
+  "id": "f5-r4",
+  "name": "Pre-Flight Check",
+  "floor": 5,
+  "room": 4,
+  "theme": "cluster-admission",
+  "music": "floor5",
+  "concept": "No commit sits near the vault. Seal the bomb's lane with the crate before the last commit.",
+  "takeaway": "Put controls in place before the system goes live, not after.",
+  "patterns": [
+    "P7",
+    "P1"
+  ],
+  "gate": {
+    "side": "S",
+    "at": 1
+  },
+  "map": [
+    "#..........",
+    "#C...#..#..",
+    "##.###.##B#",
+    "##.######.#",
+    "#..mmmmm..O",
+    "#.######V##",
+    "#.#######.#",
+    "#...K.x.C.#",
+    "#.#xxxxx..#",
+    "#H.......x#",
+    "#.#########"
+  ],
+  "meta": {
+    "10,4": {
+      "facing": "W"
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "id": "reference",
+  "name": "Reference Vault",
+  "floor": 0,
+  "room": 0,
+  "theme": "signing-vault",
+  "music": "floor3",
+  "concept": "Test room: reproduces docs/reference/vault-render.jpg for the visual parity check.",
+  "takeaway": "The look every room is checked against.",
+  "patterns": ["P1"],
+  "solve": false,
+  "map": [
+    "...#...#...",
+    ".Z......O..",
+    "#...#.....#",
+    "..J......C.",
+    "~~~~~~Z~~~~",
+    "mm..B..C...",
+    "mC......^..",
+    "...C..B...E",
+    "...........",
+    ".....H.B.#.",
+    "#........#."
+  ],
+  "meta": {
+    "6,4": { "tile": "~", "state": "raft" },
+    "2,3": { "loop": [[2, 3], [2, 2]], "state": "asleep" },
+    "1,6": { "tile": "m" },
+    "10,7": { "dirs": ["W"], "facing": "W" },
+    "8,1": { "facing": "S" },
+    "5,9": { "facing": "S" }
+  },
+  "flow": "E",
+  "gate": { "side": "N", "at": 5 },
+  "entities": [{ "type": "vault", "at": [5, 1] }],
+  "decor": {
+    "streamPackets": [[-3.04, -1.2], [-2.32, -1.12], [-1.0, -1.15], [-0.32, -0.84], [0.66, -0.81], [1.48, -0.82], [2.1, -0.55], [2.35, -1.27], [3.8, -1.0]]
+  }
+}

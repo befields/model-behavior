@@ -1,0 +1,31 @@
+{
+  "id": "test-order-of-ops",
+  "name": "Last One Counts",
+  "floor": 0,
+  "room": 4,
+  "theme": "cluster-admission",
+  "music": "floor5",
+  "concept": "Test room: the rootkit wakes on the last commit. Take the far commit first.",
+  "takeaway": "Plan the final step so you are safe when the alarm goes off.",
+  "patterns": [
+    "P7"
+  ],
+  "gate": {
+    "side": "S",
+    "at": 1
+  },
+  "map": [
+    "###########",
+    "###########",
+    "###########",
+    "###########",
+    "#V######K##",
+    "#C...H....C",
+    "#.#########",
+    "#.#########",
+    "#.#########",
+    "#.#########",
+    "#.#########"
+  ],
+  "meta": {}
+}

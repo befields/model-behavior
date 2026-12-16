@@ -1,0 +1,46 @@
+{
+  "id": "f1-r3",
+  "name": "Two Watchers",
+  "floor": 1,
+  "room": 3,
+  "theme": "source-repo",
+  "music": "floor1",
+  "concept": "A block for the gaze you cross often, a capsule for the one you cross once.",
+  "takeaway": "Match each control to how long the exposure lasts.",
+  "patterns": [
+    "P1",
+    "P2"
+  ],
+  "gate": {
+    "side": "E",
+    "at": 2
+  },
+  "map": [
+    "....#E#...C",
+    ".##.#.#.V#.",
+    ".#.##.#.##.",
+    "...B..#.##.",
+    ".#.##.#.#..",
+    ".#..#.#.#Z#",
+    ".#..#.#.#.#",
+    "..........#",
+    ".H#.#.#...E",
+    "..#.#.##..#",
+    "C...#.##.C."
+  ],
+  "meta": {
+    "5,0": {
+      "dirs": [
+        "S"
+      ],
+      "facing": "S"
+    },
+    "10,8": {
+      "dirs": [
+        "W"
+      ],
+      "facing": "W"
+    }
+  },
+  "rays": 1
+}
