@@ -22,7 +22,7 @@ The game makes no claims about product capabilities, versions or statistics. In 
 | `FLOORS` floor 6 `takeaway` | A release must be re-signed whenever the build changes. | Fair, general. A signature is bound to an image digest; a changed image gets a new digest and must be signed again. | https://www.redhat.com/en/blog/signing-and-verifying-container-images |
 | `TIPS.hint` | Hint: here is a next move that still wins. | No product named. The hint comes from the game's own solver, so it no longer carries a Red Hat product name. | – |
 | `UI.hint` | Hint | Same as above. | – |
-| `UI.boothCta` | Want the real thing? Ask us for a demo at the booth. | Shown on the end screen after every run, in both editions; plain call to action, no product claim. | – |
+| `UI.boothCta` | Want the real thing? Ask us for a demo at the booth. | Shown on the end screen only when kiosk mode is on (an event booth); plain call to action, no product claim. | – |
 
 ## Concept tips (no product named)
 

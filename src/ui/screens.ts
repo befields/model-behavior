@@ -5,6 +5,7 @@ import { createLogo } from './logo';
 import { star, fedora } from './icons';
 import { GAME, UI, HOW_TO_PLAY, CREDITS, FLOORS } from '../content/content';
 import type { Dir } from '../game/types';
+import { loadSettings } from '../store';
 import type { ScoreRecord, Mode, Settings } from '../store';
 import type { RoomScore } from '../play/session';
 import type { LicenseEntry } from '../audio/pack';
@@ -299,7 +300,9 @@ export function endScreen(takeaways: string[], next: () => void): Screen {
   const head = el('div', 'panel-head'); head.append(createLogo('reverse', 'logo-small'), el('h2', 'panel-title', UI.whatYouSecured));
   const list = el('ol', 'takeaways');
   for (const t of takeaways) list.append(el('li', '', t));
-  p.append(head, list, el('p', 'cta', UI.boothCta), button('Back to title', next, 'mbtn primary'));
+  p.append(head, list);
+  if (loadSettings().kiosk) p.append(el('p', 'cta', UI.boothCta)); // the booth line only makes sense at an event booth
+  p.append(button('Back to title', next, 'mbtn primary'));
   root.append(p);
   return std(root, next);
 }
