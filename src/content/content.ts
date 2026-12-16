@@ -1,5 +1,5 @@
-// All player-facing text. Anything that names a product or describes what it does is tagged
-// TODO-VERIFY until checked against docs.redhat.com in a real browser (list in docs/facts.md).
+// All player-facing text. Every line that names a product or describes what it does is listed,
+// with its source, in docs/facts.md.
 // Room names, concept lines and takeaways live in the room files (levels/); they name no products.
 import { OPEN_EDITION } from '../brand';
 
@@ -40,7 +40,7 @@ export const UI = {
   sound: 'Sound',
   reset: 'Reset',
   undo: 'Undo',
-  hint: 'Lightspeed hint',
+  hint: 'Hint',
   roomClear: 'Room clear',
   gameOver: 'Game over',
   runComplete: 'Run complete',
@@ -57,12 +57,12 @@ export const UI = {
   caught: 'Caught!',
   logoPlaceholder: 'LOGO PLACEHOLDER',
   whatYouSecured: 'What you secured today',
-  boothCta: 'Want the real thing? Ask us for a demo at the booth. [placeholder: booth call to action]',
+  boothCta: 'Want the real thing? Ask us for a demo at the booth.',
   tapToContinue: 'Press any key or tap to continue',
   attractPress: 'Press Start to play',
 } as const;
 
-export interface Tip { id: string; text: string; verify?: 'TODO-VERIFY' }
+export interface Tip { id: string; text: string }
 
 /** One-line tech tips (≤ 14 words) shown the first time each enemy, tile or power appears. */
 export const TIPS: Record<string, Tip> = {
@@ -89,18 +89,18 @@ export const TIPS: Record<string, Tip> = {
   bridge: { id: 'bridge', text: 'Service Mesh Bridge: span one data stream or hot path tile.' },
   hammer: { id: 'hammer', text: 'Refactor Hammer: break one legacy block. Only one is the right one.' },
   rewrite: { id: 'rewrite', text: 'Route Rewrite: reverse the direction of one one-way tile.' },
-  hint: { id: 'hint', text: 'Red Hat Lightspeed hint: here is a next move that still wins.', verify: 'TODO-VERIFY' },
+  hint: { id: 'hint', text: 'Hint: here is a next move that still wins.' },
 };
 
-export interface FloorInfo { floor: number; name: string; product: string; takeaway: string; verify: 'TODO-VERIFY' }
+export interface FloorInfo { floor: number; name: string; product: string; takeaway: string }
 /** Floor names and the product area each floor nods to (intro cards, end screen). */
 export const FLOORS: FloorInfo[] = [
-  { floor: 1, name: 'Source Repo', product: 'Source control', takeaway: 'Every change starts as a commit you can trace.', verify: 'TODO-VERIFY' },
-  { floor: 2, name: 'Build Pipeline', product: 'Red Hat OpenShift Pipelines', takeaway: 'Pipelines turn commits into builds, step by step.', verify: 'TODO-VERIFY' },
-  { floor: 3, name: 'Signing Vault', product: 'Red Hat Trusted Artifact Signer', takeaway: 'Signing shows who built a release and that it was not changed.', verify: 'TODO-VERIFY' },
-  { floor: 4, name: 'Image Registry', product: 'Red Hat Quay', takeaway: 'A registry stores the images you deploy; keep them trusted.', verify: 'TODO-VERIFY' },
-  { floor: 5, name: 'Cluster Admission', product: 'Red Hat Advanced Cluster Security for Kubernetes', takeaway: 'Admission checks decide what is allowed to run.', verify: 'TODO-VERIFY' },
-  { floor: 6, name: 'The Tampered Build', product: 'Software supply chain security', takeaway: 'A release must be re-signed whenever the build changes.', verify: 'TODO-VERIFY' },
+  { floor: 1, name: 'Source Repo', product: 'Source control', takeaway: 'Every change starts as a commit you can trace.' },
+  { floor: 2, name: 'Build Pipeline', product: 'Red Hat OpenShift Pipelines', takeaway: 'Pipelines turn commits into builds, step by step.' },
+  { floor: 3, name: 'Signing Vault', product: 'Red Hat Trusted Artifact Signer', takeaway: 'Signing shows who signed a release and that it was not changed.' },
+  { floor: 4, name: 'Image Registry', product: 'Red Hat Quay', takeaway: 'A registry stores the images you deploy; keep them trusted.' },
+  { floor: 5, name: 'Cluster Admission', product: 'Red Hat Advanced Cluster Security for Kubernetes', takeaway: 'Admission checks decide what is allowed to run.' },
+  { floor: 6, name: 'The Tampered Build', product: 'Software supply chain security', takeaway: 'A release must be re-signed whenever the build changes.' },
 ];
 
 export const HOW_TO_PLAY = [

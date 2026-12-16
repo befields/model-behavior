@@ -391,12 +391,12 @@ function showTip(p: Play, id: string) {
 // ---------------------------------------------------------------- hints
 function doHint(p: Play) {
   if (p.phase !== 'play' || !p.session.playing) return;
-  hud.toast('Lightspeed is thinking…', 600);
+  hud.toast('Finding a hint…', 600);
   setTimeout(() => {
     if (play !== p || !p.session.playing) return;
     const h = p.session.hint(1500);
     if (run && !run.seenTips.has('hint')) { run.seenTips.add('hint'); p.tips.unshift('hint'); p.tipT = 0; }
-    if (!h.ok || !h.action || !h.at) { hud.toast(h.capped ? 'Lightspeed can’t find a win from here in time. Try Undo (Z) or Reset (R), then ask again. (No charge)' : 'No winning move from here. Undo (Z) or Reset (R). (No charge)', 2800, 'warn'); return; }
+    if (!h.ok || !h.action || !h.at) { hud.toast(h.capped ? 'No hint found from here in time. Try Undo (Z) or Reset (R), then ask again. (No charge)' : 'No winning move from here. Undo (Z) or Reset (R). (No charge)', 2800, 'warn'); return; }
     const a = h.action;
     const dir: Dir = a === 'N' || a === 'E' || a === 'S' || a === 'W' ? a : p.session.cur.facing;
     p.ghost.show(h.at, dir, a);

@@ -133,7 +133,7 @@ export function resultsScreen(o: { name: string; takeaway: string; score: RoomSc
   const line = (label: string, v: number, neg = false) => { if (!v) return; rows.append(el('div', 'score-row', '', el('span', '', label), el('span', `hud-mono${neg ? ' neg' : ''}`, `${neg ? '−' : '+'}${v.toLocaleString('en-US')}`))); };
   const s = o.score;
   line('Room clear', s.base); line('Moves vs par', s.movesBonus); line('Time vs par', s.timeBonus); line('No undo', s.noUndo); line('No hint', s.noHint); line('Rays left', s.rays);
-  line('Undo', s.undoPenalty, true); line('Lightspeed hints', s.hintPenalty, true);
+  line('Undo', s.undoPenalty, true); line('Hints', s.hintPenalty, true);
   rows.append(el('div', 'score-row total', '', el('span', '', 'Room score'), el('span', 'hud-mono', s.total.toLocaleString('en-US'))));
   rows.append(el('div', 'score-row total', '', el('span', '', UI.score), el('span', 'hud-mono hi', o.total.toLocaleString('en-US'))));
   const head = el('div', 'panel-head'); head.append(createLogo('reverse', 'logo-small'), el('h2', 'panel-title', UI.roomClear));

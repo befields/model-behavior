@@ -1,4 +1,4 @@
-// Lightspeed hint: a translucent ghost Hatbot on the target cell plus an arrow, shown for 2 s.
+// Hint: a translucent ghost Hatbot on the target cell plus an arrow, shown for 2 s.
 import * as THREE from 'three';
 import { buildHatbot } from './hatbot';
 import type { Dir } from '../game/types';
