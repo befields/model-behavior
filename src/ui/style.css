@@ -243,5 +243,55 @@ select, .admin-input, .admin-ta { pointer-events: auto; font: inherit; color: va
   .dpad { bottom: calc(var(--safe-b) + 10px); width: 140px; height: 140px; }
   .tacts { bottom: calc(var(--safe-b) + 10px); }
   .hud-bottom { bottom: calc(var(--safe-b) + 6px); }
+  /* a card over a room keeps clear of the HUD logo and its clear space (logo about 101 x 24 px plus 24 px on each side) */
+  #ui:has(.logo-hud) .modal { padding-left: calc(var(--safe-l) + var(--gap) + 150px + var(--gap)); align-items: flex-start; }
 }
+
+/* ---- learning: evidence in the HUD, floor cards, why cards, checks, policy, end screen ---- */
+.hud-digest { display: inline-block; padding: 1px 6px; margin: 1px 2px; border: 1px solid rgba(242, 245, 249, 0.45); border-radius: 6px; font-size: max(14px, 0.85em); }
+.hud-digest.on { opacity: 0.55; text-decoration: line-through; }
+.hud-digest.armed { border-color: var(--cyan); }
+.hud-release { margin-top: 4px; font-size: max(14px, 0.8em); max-width: 26ch; line-height: 1.25; }
+.hud-release:empty { display: none; }
+.title-learn { max-width: min(92vw, 720px); padding: 8px 16px; font-size: max(14px, min(1.6vw, 2.2vh)); line-height: 1.35; }
+.title-learn p { margin: 4px 0; }
+.floor-rule { margin: 0; font-family: 'Red Hat Display', sans-serif; font-weight: 700; font-size: 1.3em; line-height: 1.25; }
+.objectives, .arrivals, .misses, .decisions, .end-docs { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; line-height: 1.35; }
+.end-docs { font-size: 0.85em; word-break: break-word; }
+.card-hint { margin: 0; color: var(--muted); font-size: max(14px, 0.85em); text-align: center; }
+.why-card .why-title { font-size: 1.25em; }
+.why-card.refused { border-color: #ff9a3c; }
+.why-what { margin: 0; line-height: 1.4; }
+.why-answer { margin: 0; line-height: 1.4; font-weight: 700; }
+.why-note { margin: 0; color: var(--muted); font-size: 0.9em; }
+.product-line { margin: 0; line-height: 1.4; font-size: 1.05em; }
+.q-text { margin: 0; font-size: 1.2em; line-height: 1.3; }
+.q-opts { display: grid; gap: 8px; }
+.q-opt { text-align: left; }
+.q-opt.q-right { outline: 3px solid #5cff8a; }
+.q-opt.q-right::after { content: '  ✓ right answer'; }
+.q-opt.q-wrong { outline: 3px dashed #ff9a3c; }
+.q-opt.q-wrong::after { content: '  ✗ your answer'; }
+.q-feedback { display: grid; gap: 8px; padding-top: 6px; border-top: 1px solid var(--glass-edge); }
+.q-verdict { margin: 0; font-weight: 700; }
+.q-why { margin: 0; line-height: 1.4; }
+.policy-rows { display: grid; gap: 8px; }
+.policy-row { text-align: left; }
+.policy-intro { margin: 0; line-height: 1.35; }
+.arrivals { font-size: 0.85em; }
+.decision { display: grid; gap: 2px; padding: 6px 8px; border: 1px solid var(--glass-edge); border-radius: 8px; list-style: none; }
+.decisions { padding-left: 0; }
+.decision.wrong { border: 2px dashed #ff9a3c; }
+.dec-verdict { font-weight: 900; letter-spacing: 0.08em; }
+.dec-name { font-size: 0.85em; }
+.dec-reason { color: var(--muted); font-size: 0.9em; }
+.dec-why { font-weight: 700; }
+.admission-foot { display: grid; gap: 8px; }
+.end-outcome { margin: 0; color: var(--muted); }
+.end-h { margin: 6px 0 0; font-family: 'Red Hat Display', sans-serif; font-size: 1.05em; letter-spacing: 0.04em; }
+.end-none, .end-next, .end-docs-l { margin: 0; }
+.miss { display: grid; gap: 2px; }
+.miss-answer { font-weight: 700; }
+.miss-why, .miss-fixed { color: var(--muted); font-size: 0.9em; }
+.pause-rule, .results-rule { margin: 0; line-height: 1.35; }
 @media (prefers-reduced-motion: reduce) { .btn-start, .attract-blink, .ico-hex.armed, .name-slot.cur { animation: none; } .hud-bar-fill { transition: none; } }

@@ -16,12 +16,15 @@ Tiles: `.` floor · `#` server rack (solid, blocks sight) · `L` legacy block (l
 Hammer breaks it) · `~` data stream (not walkable; capsules become rafts) · `m` latency mud ·
 `f` network fence (blocks movement of everyone and pushes; sight, shots and rays pass) ·
 `x` hot path (impassable; Bridge spans it) · `^ > v <` one-way (enter and leave only moving with
-the arrow; applies to Hatbot, enemies, blocks, capsules) · `=` bridge.
+the arrow; applies to Hatbot, enemies, blocks, capsules) · `=` bridge · `t` tamper relay (plain
+floor for everything; Hatbot stepping on it while carrying a signed release is refused).
 
 ## Map form (room files)
 `map`: 11 strings, terrain plus entity letters: `H` Hatbot · `V` vault · `B` config block ·
 `C` commit · `R` ray commit (+2 rays) · `Z` Zombie Process · `E` Zero-Day Eye · `D` Patrol Daemon ·
-`J` Cron Job · `M` Legacy Monolith · `U` Runaway Process · `K` Rootkit · `O` Logic Bomb.
+`J` Cron Job · `M` Legacy Monolith · `U` Runaway Process · `K` Rootkit · `O` Logic Bomb ·
+`T` tampered commit · `F` fix commit (appears after the first release is taken) · `Y` laptop-build
+vault (open from the start) · `S` swapped-image vault (opens with the real vault 0).
 `meta` keyed `"c,r"`: `facing`, `dirs` (eye), `loop` (cron; list of adjacent cells starting at the
 cron), `tile` (terrain under an entity, e.g. `m`), `state` (`capsule`/`raft`/`asleep`).
 Room fields: `rays` (start), `power {type: bridge|hammer|rewrite, after: N commits}`, `flow`
@@ -77,6 +80,25 @@ step onto the raft and rides it; still aboard when it sinks = caught. One raft a
 Standing in an active eye's or daemon's line of sight (no blocker), touching a daemon, runaway or
 rootkit, a packet shot reaching Hatbot, a monolith shoving him onto hot path, sinking on a raft.
 
+## Refused (the supply-chain rules; Hatbot goes back one step, no life lost)
+Each floor adds one rule. Breaking it is a refusal: the simulation reports `caught` with `by` set to
+the refusal (so the solver treats it as a dead end), and the game shows why, rewinds one move, adds a
+300-point penalty and caps the room at 2 stars. The trap is still there afterwards.
+- `tampered-commit` (`T`): stepping onto a tampered commit. It is drawn like a real commit; only its
+  digest (not on the reviewed list) tells them apart. It does not count toward opening the vault.
+- `laptop-build` (`Y`): walking into the laptop-build vault. It is open from the start; like an open
+  vault it blocks movement and pushes but not sight.
+- `tamper-relay` (`t`): stepping onto a relay after any release has been taken.
+- `swapped-image` (`S`): walking into the swapped-image vault once it is open (it opens with the real
+  vault 0, and is closed and solid before that).
+- Fix commit (`F`): not a refusal. In a room with one, taking the first release does not open the next
+  vault; it makes the fix commits appear, and collecting them opens the next vault (sign again).
+Floor 5 has no trap in the board; its rule is the admission policy the player sets before the floor
+(require a signature from your key, block critical CVEs), checked on four arriving images after each
+room. In tests, `blind` loads a room as if the rules did not exist (decoys count as the release,
+relays are floor, tampered commits are real) to prove that ignoring the rule does not win.
+
 ## Sight blockers
-Walls, racks, legacy blocks, config blocks, capsules, rafts, closed vaults, sleeping Cron Jobs.
+Walls, racks, legacy blocks, config blocks, capsules, rafts, closed vaults (and closed decoy vaults),
+sleeping Cron Jobs.
 Not: fences, open vaults, other enemies.

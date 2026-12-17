@@ -51,12 +51,12 @@ export const UI = {
   save: 'Save',
   skip: 'Skip',
   back: 'Back',
-  objective: 'Collect every commit, take the signed release, exit through the deploy gate.',
+  objective: 'Collect every reviewed commit, take the signed release, exit through the deploy gate.',
   objectiveReleased: 'Release signed. Walk out through the deploy gate.',
   objectiveVaultOpen: 'Vault open. Take the signed release.',
   caught: 'Caught!',
   logoPlaceholder: 'LOGO PLACEHOLDER',
-  whatYouSecured: 'What you secured today',
+  whatYouLearned: 'What you learned',
   boothCta: 'Want the real thing? Ask us for a demo at the booth.',
   tapToContinue: 'Press any key or tap to continue',
   attractPress: 'Press Start to play',
@@ -66,11 +66,12 @@ export interface Tip { id: string; text: string }
 
 /** One-line tech tips (≤ 14 words) shown the first time each enemy, tile or power appears. */
 export const TIPS: Record<string, Tip> = {
-  commit: { id: 'commit', text: 'Every change starts as a commit. Collect them all to open the vault.' },
-  vault: { id: 'vault', text: 'The pipeline vault holds the signed release. Your commits unlock it.' },
-  gate: { id: 'gate', text: 'Only a signed release may pass the deploy gate.' },
+  commit: { id: 'commit', text: 'Each commit shows its digest. Take the ones on the reviewed list to open the vault.' },
+  vault: { id: 'vault', text: 'The vault builds from your commits and signs the release.' },
+  gate: { id: 'gate', text: 'The deploy gate verifies the release before it lets it out.' },
+  relay: { id: 'relay', text: 'Tamper relays change whatever crosses them. Keep the signed release off them.' },
   block: { id: 'block', text: 'Config blocks can be pushed. Use them to block a line of sight.' },
-  zombie: { id: 'zombie', text: 'Zombie processes linger after their parent exits. Contain them or work around them.' },
+  zombie: { id: 'zombie', text: 'A zombie process has exited, but its parent hasn’t collected it yet. Here it blocks the way.' },
   eye: { id: 'eye', text: 'A zero-day is a flaw nobody has patched yet. Limit its exposure.' },
   daemon: { id: 'daemon', text: 'Patrol daemons watch straight ahead. Cross while their back is turned.' },
   cron: { id: 'cron', text: 'Cron jobs run on a schedule. Make one stall where it shields you.' },
@@ -81,7 +82,7 @@ export const TIPS: Record<string, Tip> = {
   capsule: { id: 'capsule', text: 'Containers isolate workloads: a captured process is harmless for eight seconds.' },
   stream: { id: 'stream', text: 'Data streams flow one way. A capsule makes a short-lived raft.' },
   mud: { id: 'mud', text: 'Latency slows everyone down. Allow extra time when you cross.' },
-  fence: { id: 'fence', text: 'Segmentation stops movement, not visibility. Gazes pass through network fences.' },
+  fence: { id: 'fence', text: 'Glass fences stop movement, not sight: gazes, rays and shots pass through.' },
   hot: { id: 'hot', text: 'Overheated nodes are off limits. Only a bridge gets you across.' },
   oneway: { id: 'oneway', text: 'One-way routes are hard to undo. Push with care.' },
   legacy: { id: 'legacy', text: 'Legacy blocks bar the way. One refactor can open the right path.' },
@@ -92,22 +93,23 @@ export const TIPS: Record<string, Tip> = {
   hint: { id: 'hint', text: 'Hint: here is a next move that still wins.' },
 };
 
-export interface FloorInfo { floor: number; name: string; product: string; takeaway: string }
-/** Floor names and the product area each floor nods to (intro cards, end screen). */
+export interface FloorInfo { floor: number; name: string }
+/** Floor names (intro and floor cards). What each floor teaches, and the real tools, are in learning.ts. */
 export const FLOORS: FloorInfo[] = [
-  { floor: 1, name: 'Source Repo', product: 'Source control', takeaway: 'Every change starts as a commit you can trace.' },
-  { floor: 2, name: 'Build Pipeline', product: 'Red Hat OpenShift Pipelines', takeaway: 'Pipelines turn commits into builds, step by step.' },
-  { floor: 3, name: 'Signing Vault', product: 'Red Hat Trusted Artifact Signer', takeaway: 'Signing shows who signed a release and that it was not changed.' },
-  { floor: 4, name: 'Image Registry', product: 'Red Hat Quay', takeaway: 'A registry stores the images you deploy; keep them trusted.' },
-  { floor: 5, name: 'Cluster Admission', product: 'Red Hat Advanced Cluster Security for Kubernetes', takeaway: 'Admission checks decide what is allowed to run.' },
-  { floor: 6, name: 'The Tampered Build', product: 'Software supply chain security', takeaway: 'A release must be re-signed whenever the build changes.' },
+  { floor: 1, name: 'Source Repo' },
+  { floor: 2, name: 'Build Pipeline' },
+  { floor: 3, name: 'Signing Vault' },
+  { floor: 4, name: 'Image Registry' },
+  { floor: 5, name: 'Cluster Admission' },
+  { floor: 6, name: 'The Tampered Build' },
 ];
 
 export const HOW_TO_PLAY = [
   { title: 'Move', text: 'Arrows / WASD, D-pad or swipe. One tile at a time.' },
   { title: 'Push', text: 'Walk into config blocks and capsules to push them. No pulling.' },
   { title: 'Ray', text: 'Space / A fires a container ray: capture an enemy for 8 seconds.' },
-  { title: 'Commits → vault → gate', text: 'Collect every commit, take the signed release, exit through the gate.' },
+  { title: 'Commits → vault → gate', text: 'Collect every reviewed commit, take the signed release, exit through the gate.' },
+  { title: 'Check before you take', text: 'Read the digests, builders and tags. The gate checks them too, and refuses a wrong one.' },
 ] as const;
 
 export const CREDITS: readonly string[] = OPEN_EDITION ? [
@@ -127,5 +129,5 @@ export const CREDITS: readonly string[] = OPEN_EDITION ? [
 /** Room score: clear + up to parMoves / parTime (full at or under par, zero at 2× par) + bonuses. */
 export const SCORE = {
   clear: 1000, parMoves: 500, parTime: 500, noUndo: 300, noHint: 300, rayLeft: 100,
-  undoPenalty: 25, hintPenalty: 500,
+  undoPenalty: 25, hintPenalty: 500, mistakePenalty: 300,
 } as const;

@@ -35,8 +35,14 @@ const path = require('path');
   let peak = 0;
   for (let i = 0; i < 20; i++) { peak = Math.max(peak, await page.evaluate(() => __sns.audio.level)); await page.waitForTimeout(50); }
   check(peak > 0.005, `music is audible at the output (peak RMS ${peak.toFixed(4)})`);
+  // the floor card holds until the player moves on (it teaches the floor's rule)
+  await page.waitForTimeout(1500);
+  s = await S();
+  const floorCard = await page.evaluate(() => document.querySelector('.floor-card')?.textContent || '');
+  check(s.phase === 'intro' && /learn/i.test(floorCard) && /digest/i.test(floorCard), `the floor card states the rule and objectives and waits (${s.phase})`);
+  await page.keyboard.press('Enter');
   await page.waitForFunction(() => __sns.phase === 'play', null, { timeout: 4000 }).catch(() => {});
-  check((await S()).phase === 'play', 'intro card ends and play begins');
+  check((await S()).phase === 'play', 'Enter on the floor card begins play');
 
   // movement: try each direction until Hatbot moves
   const start = (await S()).state;
@@ -103,9 +109,18 @@ const path = require('path');
   check(res.results, `room clears and shows the results screen (${id}, ${sol.length} ticks)`);
   check(res.score > 0, `score added (${res.score}, ${res.stars} stars)`);
   await page.screenshot({ path: path.join(SHOTS, 'play-results.png') });
-  await page.keyboard.press('Enter'); await page.waitForTimeout(400);
+  await page.keyboard.press('Enter'); await page.waitForTimeout(500);
+  // end of floor 1: what the real tool does, then one check question
+  const prod = await page.evaluate(() => document.querySelector('.product-card')?.textContent || '');
+  check(/What the real tool does/.test(prod) && /docs/i.test(prod), 'after the floor: the "what the real tool does" card with docs');
+  await page.waitForTimeout(800); await page.keyboard.press('Enter'); await page.waitForTimeout(500);
+  check(await page.locator('.question').count() === 1, 'then a check question');
+  await page.keyboard.press('1'); await page.waitForTimeout(900);
+  check(await page.locator('.q-feedback .q-why').count() === 1, 'the answer is explained, right or wrong');
+  await page.keyboard.press('Enter'); await page.waitForTimeout(900);
   s = await S();
-  check(s.screen === 'room' && s.run && s.run.index === 1, `Next goes to room 2 of the Booth Run (index ${s.run && s.run.index})`);
+  if (s.screen !== 'room' || s.phase === 'intro') { await page.keyboard.press('Enter'); await page.waitForTimeout(600); s = await S(); }
+  check(s.screen === 'room' && s.run && s.run.index === 1, `then room 2 of the Booth Run (index ${s.run && s.run.index})`);
 
   // music and sound toggles
   await page.keyboard.press('KeyM'); await page.keyboard.press('KeyN'); await page.waitForTimeout(700);
@@ -118,7 +133,13 @@ const path = require('path');
 
   // end the run: name entry with the keyboard (letters must not trigger shortcuts), then the board
   await page.evaluate(() => __sns.finishRun());
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(400);
+  // a question missed earlier in this run comes back once before the run is over
+  if (await page.locator('.question').count()) {
+    check(/Second try/.test(await page.locator('.question').textContent()), 'a missed question comes back before the run ends');
+    await page.keyboard.press('1'); await page.waitForTimeout(900);
+    await page.keyboard.press('Enter'); await page.waitForTimeout(400);
+  }
   await page.keyboard.press('Enter'); // Continue on the run-over screen
   await page.waitForTimeout(300);
   check(await page.locator('.name-entry').count() === 1, 'a qualifying score asks for a name');
@@ -129,8 +150,10 @@ const path = require('path');
   check(board.includes('ZAP MR-7'), `name saved to the Booth board, letters typed without triggering shortcuts (${board.join(', ')})`);
   check(await page.locator('.board-row.me').count() === 1, 'the new score is highlighted on the board');
   await page.keyboard.press('Enter'); await page.waitForTimeout(300);
-  check(await page.locator('.end').count() === 1, 'end screen "What you secured today" follows');
-  check(await page.locator('.takeaways li').count() === 3, '3 takeaways shown');
+  check(await page.locator('.end').count() === 1, 'end screen "What you learned" follows');
+  const youCan = await page.locator('.takeaways li').count();
+  check(youCan >= 2 && youCan <= 3, `2–3 "You can now" lines (${youCan})`);
+  check(/Gatekeeper/.test(await page.locator('.end').textContent()), 'the end screen names the next step');
 
   check(errors.length === 0, `no page errors (${errors.slice(0, 3).join(' | ')})`);
   await browser.close();

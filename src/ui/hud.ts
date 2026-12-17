@@ -1,13 +1,17 @@
 // In-room HUD (HTML overlay): score, floor/room, lives/commits/rays/power, bottom bar, tech tips.
 import { el } from './dom';
 import { createLogo } from './logo';
-import { fedora, hex, bolt, powerIcon, svg, node } from './icons';
+import { fedora, bolt, powerIcon, svg, node } from './icons';
 import { UI, TIPS } from '../content/content';
 
 export interface HudData {
   score: number; hi: number; floor: number; room: number; name: string; objective: string;
   lives: number; commitsTaken: number; commitsTotal: number; rays: number; power: string | null; powerArmed: boolean;
   moves: number; par: number; seconds: number; parSeconds: number; music: boolean; sfx: boolean; mode: string;
+  /** Reviewed commit digests (the list the player checks against) and which are taken. */
+  reviewed: { d: string; taken: boolean }[];
+  /** The release line: what the gate will check (signed digest, key, builder). */
+  release: string;
 }
 
 export interface HudActions { pause(): void; undo(): void; reset(): void; hint(): void; music(): void; sfx(): void; logoTap(): void }
@@ -41,7 +45,7 @@ export class Hud {
     // top-right: lives, commits, rays, power
     const tr = el('div', 'glass hud-panel hud-tr');
     const row = (label: string, key: string) => { const r = el('div', 'hud-row'); r.append(el('div', 'hud-label', label), this.ref(key, el('div', 'hud-icons'))); return r; };
-    tr.append(row(UI.lives, 'lives'), row(UI.commits, 'commits'), row(UI.rays, 'rays'), row(UI.power, 'power'));
+    tr.append(row(UI.lives, 'lives'), row('Reviewed digests', 'commits'), row(UI.rays, 'rays'), row(UI.power, 'power'), this.ref('release', el('div', 'hud-release hud-mono')));
 
     // bottom bar
     const bb = el('div', 'glass hud-bottom');
@@ -84,12 +88,13 @@ export class Hud {
     this.set('music', `${UI.music} ${d.music ? 'ON' : 'OFF'}`);
     this.set('sfx', `${UI.sound} ${d.sfx ? 'ON' : 'OFF'}`);
     this.icons('lives', `${d.lives}`, () => { const out: Element[] = []; for (let i = 0; i < Math.min(d.lives, 6); i++) out.push(fedora()); if (d.lives > 6) out.push(el('span', 'hud-mono', `×${d.lives}`)); return out; });
-    this.icons('commits', `${d.commitsTaken}/${d.commitsTotal}/${d.powerArmed}`, () => {
+    this.icons('commits', `${d.reviewed.map((x) => x.d + (x.taken ? '+' : '-')).join()}/${d.powerArmed}`, () => {
       const out: Element[] = [];
-      if (d.commitsTotal <= 8) for (let i = 0; i < d.commitsTotal; i++) out.push(hex(`ico ico-hex${i < d.commitsTaken ? ' on' : ''}${d.powerArmed && i >= d.commitsTaken ? ' armed' : ''}`));
+      for (const x of d.reviewed) out.push(el('span', `hud-digest hud-mono${x.taken ? ' on' : ''}${d.powerArmed && !x.taken ? ' armed' : ''}`, x.taken ? `${x.d} ✓` : x.d));
       out.push(el('span', 'hud-mono hud-count', `${d.commitsTaken}/${d.commitsTotal}`));
       return out;
     });
+    this.set('release', d.release);
     this.icons('rays', `${d.rays}`, () => { const out: Element[] = []; for (let i = 0; i < Math.min(d.rays, 8); i++) out.push(bolt()); if (!d.rays) out.push(el('span', 'hud-dim hud-mono', '0')); else if (d.rays > 8) out.push(el('span', 'hud-mono', `×${d.rays}`)); return out; });
     this.icons('power', `${d.power}`, () => (d.power ? [powerIcon(d.power), el('span', 'hud-power-name', d.power === 'bridge' ? 'Bridge' : d.power === 'hammer' ? 'Hammer' : 'Rewrite'), el('kbd', 'hud-power-key', 'E')] : [el('span', 'hud-dim', '—')]));
   }

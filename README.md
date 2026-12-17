@@ -21,30 +21,32 @@
 
 ## What it is
 
-*Signed & Sealed: Open Source Tech Arcade* is a 3D block-pushing puzzle game about Red Hat software supply-chain security, built as one offline HTML file. In each room Hatbot, a small robot in a red fedora, collects every commit. The last commit opens the pipeline vault; taking the signed release clears every threat and opens the deploy gate; walking out through the gate clears the room. A Booth Run takes about 5 minutes; the Full Run is 25 rooms over five floors plus a final room.
+*Signed & Sealed: Open Source Tech Arcade* is a 3D block-pushing puzzle game that teaches how software is signed and verified, built as one offline HTML file. In each room Hatbot, a small robot in a red fedora, collects every reviewed commit. The last commit opens the pipeline vault; taking the signed release clears every threat and opens the deploy gate; walking out through the gate clears the room. A Booth Run is 5 rooms (about 5 minutes of play, plus the floor cards and checks); the Full Run is 25 rooms over five floors plus a final room.
 
 The rules are exact and deterministic, and every room is proven solvable by a breadth-first solver that runs the same simulation as the game. Design notes: [`docs/design.md`](docs/design.md). Exact rules: [`docs/rules.md`](docs/rules.md).
 
 ## 🎓 What you'll learn
 
-The game teaches software supply-chain security through play, not quizzes. Each floor nods to one stage of the chain, by name, on its intro card and the end screen:
+How software is signed and checked before it runs: digests, provenance, signatures, and what a deploy gate verifies. Each floor puts one real rule into the puzzles, so you can only clear its rooms by applying it. Break the rule and the gate refuses you, explains why, and puts you back one step to try again.
 
-| Floor | Name | Stage it nods to |
-| --- | --- | --- |
-| 1 | Source Repo | Source control: every change starts as a commit you can trace |
-| 2 | Build Pipeline | Red Hat OpenShift Pipelines: commits become builds, step by step |
-| 3 | Signing Vault | Red Hat Trusted Artifact Signer: signing shows who signed a release and that it was not changed |
-| 4 | Image Registry | Red Hat Quay: a registry stores the images you deploy |
-| 5 | Cluster Admission | Red Hat Advanced Cluster Security for Kubernetes: admission checks decide what is allowed to run |
-| Final | The Tampered Build | A release must be re-signed whenever the build changes |
+| Floor | The rule you apply | How the rooms enforce it | Real tool (Red Hat edition / general edition) |
+| --- | --- | --- | --- |
+| 1 Source Repo | A digest is a hash of the content: change the content and the digest changes. | One commit is tampered. It looks like the others; only its digest is missing from the reviewed list in the HUD. | Git and container digests |
+| 2 Build Pipeline | Provenance records the builder, the inputs (with digests) and the build settings. | A laptop build sits open and closer than the pipeline vault. It has no provenance, so the gate refuses it. | Red Hat OpenShift Pipelines with Tekton Chains / Tekton Chains |
+| 3 Signing Vault | A signature binds a key to one digest. | Tamper relays sit on the short way to the gate. Carry the signed release across one and its signature breaks. | Red Hat Trusted Artifact Signer / Sigstore cosign |
+| 4 Image Registry | A tag is a movable name; verify by digest. | Two vaults hold an image tagged `app:1.4`. Only one digest was signed. | Red Hat Quay / Project Quay and OCI registries |
+| 5 Cluster Admission | An admission check runs your policy on every workload before it starts. | You set the policy (require a signature from your key, block critical CVEs) and watch it decide on four arriving images. | Red Hat Advanced Cluster Security for Kubernetes / Sigstore policy-controller |
+| Final | When the build changes, sign it again. | A security fix lands after the first signing. Take it, then sign again at the second vault. | Red Hat Trusted Artifact Signer / Sigstore cosign |
 
-Tips along the way explain general computing ideas behind the threats and tiles: zombie processes, zero-days, cron jobs, containers, latency, network segmentation, legacy code. The game makes no claims about product capabilities, versions or statistics; each product line is checked against Red Hat's public docs, with sources, in [`docs/facts.md`](docs/facts.md).
+After each floor a "What the real tool does" card names the tool, says in one line what it does, and points to its docs. Then a short check asks two questions (one in a Booth Run); a missed question comes back at the next check. The end screen, win or lose, says what you can now do, what to look at again, and where to go next (Gatekeeper, in the arcade, covers deploy policy decisions).
+
+Every technical line is checked against official documentation, with sources, in [`docs/facts.md`](docs/facts.md), which also lists what the game simplifies (short 4-digit digests, for example).
 
 ## 🎮 How to play
 
 Open `signed-and-sealed.html` by double-clicking it. It needs no network.
 
-**Goal:** collect every commit, take the signed release from the vault, and walk out through the deploy gate without getting caught. Push config blocks to block lines of sight, use container rays to trap threats in capsules (push a capsule into a data stream and it becomes a raft you can ride), and spend the room's power when you earn it: *Service Mesh Bridge*, *Refactor Hammer* or *Route Rewrite*. Each room has a par in moves and time; beating it, keeping rays and skipping undos and hints all raise the score.
+**Goal:** collect every reviewed commit (check its digest), take the signed release from the right vault, and walk out through the deploy gate without getting caught. Push config blocks to block lines of sight, use container rays to trap threats in capsules (push a capsule into a data stream and it becomes a raft you can ride), and spend the room's power when you earn it: *Service Mesh Bridge*, *Refactor Hammer* or *Route Rewrite*. Each room has a par in moves and time; beating it, keeping rays and skipping undos and hints all raise the score. A refusal at the gate costs no life but takes 300 points and caps the room at 2 stars.
 
 | | Keyboard | Gamepad | Touch |
 | --- | --- | --- | --- |
@@ -60,7 +62,7 @@ Open `signed-and-sealed.html` by double-clicking it. It needs no network.
 
 ### Modes
 
-- **Booth Run:** 5 rooms, one per floor, about 5 minutes.
+- **Booth Run:** 5 rooms, one per floor, with a floor card and one check question per floor.
 - **Full Run:** 25 rooms plus the final room.
 
 Progress is saved in this browser.
@@ -118,7 +120,7 @@ npm run build:open # the general edition -> signed-and-sealed-open.html
 npm run build:both # both editions
 ```
 
-Test groups (`node tests/run-all.cjs <group>` runs only some): `play`, `parity`, `offline`, `sizes-a`, `sizes-b`.
+Test groups (`node tests/run-all.cjs <group>` runs only some): `play`, `parity`, `offline`, `learning`, `sizes-a`, `sizes-b`.
 
 The browser checks use Playwright's Chromium; set `CHROME_PATH` to use an installed Chrome instead. Any uncaught error on any page fails the group.
 
@@ -143,7 +145,8 @@ TypeScript, Three.js and Web Audio only, bundled by Vite (with `vite-plugin-sing
 - `src/render/`: Three.js scene (reference look from `docs/reference/vault-scene.js`), room view, floor themes, camera framing
 - `src/audio/`: procedural hip-hop engine (synth voices, 7 tracks, stingers, SFX, adaptive layers) and the optional music pack
 - `src/ui/`: HTML/CSS overlay (HUD, menus, admin, touch controls, official logo)
-- `src/content/content.ts`: all player-facing text (product lines and their sources in `docs/facts.md`)
+- `src/content/content.ts`: player-facing text (tips, menus)
+- `src/content/learning.ts`: what the game teaches: floor rules, product cards, check questions, why cards, the floor 5 policy (sources in `docs/facts.md`)
 - `src/store.ts`: settings, progress, leaderboards, export/import, disabled upload stub
 - `src/brand.ts`: the switch between the Red Hat and general editions
 - `levels/`: room files and `solutions.json` (written by the solver)

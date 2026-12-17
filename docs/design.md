@@ -1,6 +1,8 @@
 # Signed & Sealed: design notes
 
-- **Goal:** a polished 3D puzzle game that teaches software supply-chain security through play, not quizzes.
+- **Goal:** a polished 3D puzzle game that teaches how signing and verification work (digest, provenance, signature, what a gate checks) through play. Deploy policy decisions belong to Gatekeeper, another arcade game; this game only shows a policy at work on floor 5.
+- **One rule per floor, in the mechanics:** tampered commit (floor 1), laptop build (2), tamper relays (3), swapped image (4), the player's admission policy (5), re-signing after a fix (final). Each trap is placed so that ignoring the rule looks shorter; `tests/learning-test.ts` replays the rule-blind solution and checks it is refused. A refusal explains itself, steps back one move and costs no life.
+- **Around the rooms:** a floor card before each floor, a "What the real tool does" card and a short check after it (missed questions return), and an end screen, win or lose, with what you can now do, what to revisit and where to go next. Every fact has a source in [`facts.md`](facts.md).
 - **Loop:** in each room Hatbot, a small robot in a red fedora, collects every commit. The last commit opens the pipeline vault; taking the signed release clears every threat and opens the deploy gate; walking through the gate clears the room.
 - **Look:** a dark server-room diorama floating in space: green-LED racks around an 11×11 board, red neon edges, a glowing cyan grid floor, a fixed tilted 3/4 camera, bloom on emissive parts and soft shadows. Each floor has its own theme and colour grade.
 - **Rules:** exact and deterministic, in [`rules.md`](rules.md). Every room is proven solvable by the solver ([`solver-report.md`](solver-report.md)).

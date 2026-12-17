@@ -18,7 +18,12 @@ Browsers: Chrome · Edge · Firefox · Safari. Open `signed-and-sealed.html` **b
 - [ ] P / Esc pauses; Resume, Restart room, Options and Quit all work.
 - [ ] M and N toggle music and sound (the HUD shows ON/OFF); F toggles fullscreen.
 - [ ] Getting caught: hat pops, a life is lost, the room restarts at once. At 0 lives: Game over.
-- [ ] Clearing a room: walk-out, Room clear screen with takeaway, score breakdown and stars.
+- [ ] Clearing a room: walk-out, Room clear screen with takeaway, floor rule, score breakdown and stars.
+- [ ] First room of each floor: the floor card stays up at least 0.8 s, then any key continues.
+- [ ] Each trap (tampered commit, laptop build, tamper relay, swapped image) shows a why card, steps back one move and costs no life.
+- [ ] After each floor: the "What the real tool does" card (Red Hat product in the Red Hat edition, upstream project in the general edition), then the check; a wrong answer explains the right one and comes back at the next check.
+- [ ] Floor 5: the policy screen, then the admission check after each room; a wrong policy shows why and returns to the policy screen.
+- [ ] End screen after a win, a loss and a quit: "You can now" lines, what to revisit, Gatekeeper and docs.
 
 ## Gamepad (Xbox or PlayStation layout)
 - [ ] D-pad and left stick move; A ray, X power, B undo, Y hint, Start pause; holding Select for 1 s resets.

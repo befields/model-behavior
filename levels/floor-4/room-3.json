@@ -6,7 +6,7 @@
   "theme": "image-registry",
   "music": "floor4",
   "concept": "The glass wall stops you, not the eye. Run the monolith into the glass and box it there.",
-  "takeaway": "Segmentation limits movement, not visibility.",
+  "takeaway": "In this room, fences stop movement, not sight: plan for both.",
   "patterns": [
     "P12",
     "P10"
@@ -26,7 +26,7 @@
     "M.....f....",
     "#..........",
     "##.#....#V.",
-    "#.......#.C",
+    "#.......#SC",
     "###########"
   ],
   "meta": {
