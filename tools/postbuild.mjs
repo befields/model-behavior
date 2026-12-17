@@ -1,4 +1,4 @@
-// Turns dist/index.html into signed-and-sealed.html: adds a hash-based Content Security Policy,
+// Turns dist/index.html into model-behavior.html: adds a hash-based Content Security Policy,
 // fails on any web URL that is not a W3C namespace identifier, and reports the size.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -51,7 +51,7 @@ if (bad.length) { console.error(`Disallowed URLs in the build:\n${bad.join('\n')
 // --open: the general edition (vite build --mode open). It must carry no SVG logo.
 const open = process.argv.includes('--open');
 if (open && /svg\+xml/.test(html)) { console.error('general edition: an SVG logo is still in the build'); process.exit(1); }
-const out = path.join(root, open ? 'signed-and-sealed-open.html' : 'signed-and-sealed.html');
+const out = path.join(root, open ? 'model-behavior-open.html' : 'model-behavior.html');
 writeFileSync(out, html);
 const bytes = Buffer.byteLength(html);
 // Budget: < 3 MB without the optional music pack, < 12 MB with it.

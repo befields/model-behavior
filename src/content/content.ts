@@ -4,9 +4,12 @@
 import { OPEN_EDITION } from '../brand';
 
 export const GAME = {
-  id: 'signed-and-sealed',
+  id: 'model-behavior',
+  /** Names this game had before; their saved data and score files still load. */
+  oldIds: ['signed-and-sealed'],
   version: '1.0.0',
-  storagePrefix: 'sns.',
+  storagePrefix: 'mb.',
+  oldStoragePrefix: 'sns.',
   title: 'MODEL BEHAVIOR',
   subtitle: 'Open Source Tech Arcade',
 } as const;

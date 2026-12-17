@@ -4,7 +4,7 @@ const fs = require('fs');
 const { chromium } = require('playwright-core');
 
 const ROOT = path.resolve(__dirname, '..');
-const GAME = path.join(ROOT, process.env.SNS_EDITION === 'open' ? 'signed-and-sealed-open.html' : 'signed-and-sealed.html');
+const GAME = path.join(ROOT, process.env.SNS_EDITION === 'open' ? 'model-behavior-open.html' : 'model-behavior.html');
 const GAME_URL = `file://${GAME}`;
 const SHOTS = path.join(ROOT, 'shots');
 
@@ -19,7 +19,7 @@ function watch(context) {
 
 // CHROME_PATH: use an installed Chrome (as in CI) instead of Playwright's downloaded Chromium.
 async function launch() {
-  if (!fs.existsSync(GAME)) throw new Error('signed-and-sealed.html missing: run npm run build first');
+  if (!fs.existsSync(GAME)) throw new Error('model-behavior.html missing: run npm run build first');
   const browser = await chromium.launch({
     headless: true,
     executablePath: process.env.CHROME_PATH || undefined,

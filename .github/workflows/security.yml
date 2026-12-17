@@ -19,7 +19,7 @@ concurrency:
 
 env:
   # The page OWASP ZAP scans, served from the repository root. Each repo sets its own.
-  ZAP_PAGE: signed-and-sealed.html
+  ZAP_PAGE: model-behavior.html
 
 jobs:
   dependency-review:

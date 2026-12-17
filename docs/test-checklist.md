@@ -2,7 +2,7 @@
 
 Automated checks (`npm test`) cover Chromium only: play-through, offline/CSP, parity, and the seven screen sizes. The rest needs a person. Tick each item per browser.
 
-Browsers: Chrome · Edge · Firefox · Safari. Open `signed-and-sealed.html` **by double-clicking it** with Wi-Fi off.
+Browsers: Chrome · Edge · Firefox · Safari. Open `model-behavior.html` **by double-clicking it** with Wi-Fi off.
 
 ## Start and offline
 - [ ] Title shows the official logo, "MODEL BEHAVIOR" and "Open Source Tech Arcade"; Hatbot hovers.

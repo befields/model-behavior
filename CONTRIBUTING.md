@@ -1,4 +1,4 @@
-# Contributing to Signed & Sealed
+# Contributing to Model Behavior
 
 Thanks for helping. Small pull requests are easiest to review: one idea per pull request.
 
@@ -10,7 +10,7 @@ Thanks for helping. Small pull requests are easiest to review: one idea per pull
 
 ## Build and test
 
-`npm ci && npm run build` validates every room with the solver, type-checks and builds `signed-and-sealed.html`; `npm test` runs the browser checks. See "Build and test" in the README.
+`npm ci && npm run build` validates every room with the solver, type-checks and builds `model-behavior.html`; `npm test` runs the browser checks. See "Build and test" in the README.
 
 ## Two editions
 

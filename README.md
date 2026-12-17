@@ -2,7 +2,7 @@
 
 <img src="docs/screenshots/title.webp" alt="Title screen (shows the earlier name, Signed &amp; Sealed): Hatbot, a small robot in a red fedora, floats above a glowing grid between green-LED server racks, with the Booth Run button below" width="800">
 
-<h1><img src="icon/signed-and-sealed-512.png" alt="" width="40" align="center"> Model Behavior</h1>
+<h1><img src="icon/model-behavior-512.png" alt="" width="40" align="center"> Model Behavior</h1>
 
 **Hatbot collects true data cards, trains an AI model in the lab and walks it out through the gate, learning the AI words everyone is using. 25 rooms, each proven solvable.**
 
@@ -21,7 +21,7 @@
 
 ## What it is
 
-*Model Behavior: Open Source Tech Arcade* is a 3D block-pushing puzzle game that teaches common AI terms in plain words, built as one offline HTML file. (It was first released as *Signed & Sealed*, about software supply-chain security; the file names and repository still use that name.) In each room Hatbot, a small robot in a red fedora, collects every true data card. The last card opens the lab; walking into the lab trains the model, clears every threat and opens the gate; walking out through the gate clears the room. A Booth Run is 5 rooms (about 5 minutes of play, plus the floor cards and checks); the Full Run is 25 rooms over five floors plus a final room.
+*Model Behavior: Open Source Tech Arcade* is a 3D block-pushing puzzle game that teaches common AI terms in plain words, built as one offline HTML file. (It was first released as *Signed & Sealed*, about software supply-chain security; the repository and web links still use that name.) In each room Hatbot, a small robot in a red fedora, collects every true data card. The last card opens the lab; walking into the lab trains the model, clears every threat and opens the gate; walking out through the gate clears the room. A Booth Run is 5 rooms (about 5 minutes of play, plus the floor cards and checks); the Full Run is 25 rooms over five floors plus a final room.
 
 The rules are exact and deterministic, and every room is proven solvable by a breadth-first solver that runs the same simulation as the game. Design notes: [`docs/design.md`](docs/design.md). Exact rules: [`docs/rules.md`](docs/rules.md).
 
@@ -44,7 +44,7 @@ Every technical line is checked against official documentation, with sources, in
 
 ## 🎮 How to play
 
-Open `signed-and-sealed.html` by double-clicking it. It needs no network.
+Open `model-behavior.html` by double-clicking it. It needs no network.
 
 **Goal:** collect every true data card (read each one: one may be false), train the model at the right lab, and walk out through the gate without getting caught. Push blocks to block lines of sight, use capture rays to trap threats (push a captured threat into a data stream and it becomes a raft you can ride), and spend the room's power when you earn it: *Bridge*, *Hammer* or *Flip*. Each room has a par in moves and time; beating it, keeping rays and skipping undos and hints all raise the score. A refusal at the gate costs no life but takes 300 points and caps the room at 2 stars.
 
@@ -94,8 +94,8 @@ Two editions come from the same code. `src/brand.ts` holds the switch; `npm run 
 
 | File | Edition | What's different |
 | --- | --- | --- |
-| `signed-and-sealed.html` | Red Hat edition | Shows the official Red Hat logo. |
-| `signed-and-sealed-open.html` | General edition (`vite build --mode open`) | The arcade's name in type instead of the logo, and neutral credits. Hatbot keeps its red fedora and the facts are the same. |
+| `model-behavior.html` | Red Hat edition | Shows the official Red Hat logo. |
+| `model-behavior-open.html` | General edition (`vite build --mode open`) | The arcade's name in type instead of the logo, and neutral credits. Hatbot keeps its red fedora and the facts are the same. |
 
 <p align="center"><img src="docs/screenshots/title-general-edition.webp" alt="Title screen of the general edition: the words Open Source Arcade in place of the logo" width="480"></p>
 
@@ -103,11 +103,11 @@ Two editions come from the same code. `src/brand.ts` holds the switch; `npm run 
 
 **Admin menu:** Ctrl+Shift+A, or tap the logo 5 times. It has event ID, score export (JSON/CSV) and strict import, clear boards, kiosk mode, default mode, quality, level select, Classic mode, Beat Preview, the solver demo, and the name blocklist. It has no PIN: anyone with browser tools can clear `localStorage` anyway.
 
-**Kiosk:** `signed-and-sealed.html#kiosk=1`, or turn on kiosk mode in admin. Attract mode cycles through a solver demo, high scores, how to play and the title. Idle rules: menus go back to the title after 60 s; a room pauses after 90 s idle and quits to the title 30 s later.
+**Kiosk:** `model-behavior.html#kiosk=1`, or turn on kiosk mode in admin. Attract mode cycles through a solver demo, high scores, how to play and the title. Idle rules: menus go back to the title after 60 s; a room pauses after 90 s idle and quits to the title 30 s later.
 
 ## Run it, build it, test it
 
-To play, open `signed-and-sealed.html` (or `signed-and-sealed-open.html`) in a browser. To work on it:
+To play, open `model-behavior.html` (or `model-behavior-open.html`) in a browser. To work on it:
 
 ```bash
 npm ci
@@ -116,7 +116,7 @@ npm run build      # validate (solver + music licenses + rule tests), typecheck,
 npm run validate   # solve every room -> levels/solutions.json, docs/solver-report.md
 npm test           # play, parity, offline and responsive checks (headless Chromium, software WebGL)
 npm run parity     # only the visual parity check -> docs/reference/parity.png
-npm run build:open # the general edition -> signed-and-sealed-open.html
+npm run build:open # the general edition -> model-behavior-open.html
 npm run build:both # both editions
 ```
 
@@ -128,7 +128,7 @@ CI runs all of it on every pull request and every push to main: both builds (wit
 
 Hash options for testing: `#room=<id>` (straight into a room; `intro=0` skips the card), `room=reference&still=1&hud=0` (parity still), `q=low` (no shadows, no bloom, pixel ratio 1), `kiosk=1`.
 
-Install on Linux: `tools/install-linux.sh` copies the file to `~/Games/SignedAndSealed` and adds two launchers, one normal and one kiosk.
+Install on Linux: `tools/install-linux.sh` copies the file to `~/Games/ModelBehavior` and adds two launchers, one normal and one kiosk.
 
 ### Music pack (optional)
 

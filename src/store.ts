@@ -1,8 +1,18 @@
-// Everything kept in localStorage, under the "sns." prefix. Every access is in try/catch and
+// Everything kept in localStorage, under the "mb." prefix ("sns." before the rename; copied over once). Every access is in try/catch and
 // tolerant of missing, corrupt or hand-edited data (private mode, kiosk lockdowns, quota).
 import { GAME } from './content/content';
 
 const P = GAME.storagePrefix;
+/** Once: copy data saved under the game's old name, so scores and settings survive the rename. */
+(function migrate() {
+  try {
+    const old = GAME.oldStoragePrefix;
+    const keys: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k?.startsWith(old)) keys.push(k); }
+    for (const k of keys) { const nk = P + k.slice(old.length); const v = localStorage.getItem(k); if (v !== null && localStorage.getItem(nk) === null) localStorage.setItem(nk, v); }
+  } catch { /* storage unavailable */ }
+})();
+const knownId = (id: unknown) => id === GAME.id || (GAME.oldIds as readonly unknown[]).includes(id);
 function read<T>(key: string, fallback: T, check: (v: unknown) => v is T): T {
   try {
     const raw = localStorage.getItem(P + key);
@@ -85,7 +95,7 @@ export function validRecord(x: unknown): x is ScoreRecord {
   const int = (n: unknown, max: number) => Number.isInteger(n) && (n as number) >= 0 && (n as number) <= max;
   const keys = ['gameId', 'gameVersion', 'eventId', 'mode', 'playerName', 'score', 'roomsCleared', 'stars', 'hintsUsed', 'undos', 'durationSec', 'timestampISO', 'runId', 'checksum'];
   if (Object.keys(x).some((k) => !keys.includes(k))) return false;
-  return r.gameId === GAME.id && typeof r.gameVersion === 'string' && r.gameVersion.length <= 20
+  return knownId(r.gameId) && typeof r.gameVersion === 'string' && r.gameVersion.length <= 20
     && typeof r.eventId === 'string' && /^[A-Za-z0-9 _-]{1,32}$/.test(r.eventId)
     && (r.mode === 'booth' || r.mode === 'full') && typeof r.playerName === 'string' && NAME_RE.test(r.playerName)
     && int(r.score, 99_999_999) && int(r.roomsCleared, 30) && int(r.stars, 90) && int(r.hintsUsed, 9999) && int(r.undos, 99999) && int(r.durationSec, 86400 * 7)
@@ -122,7 +132,7 @@ export function exportCSV(): string {
 export function importJSON(text: string): { added: number; rejected: number } {
   let data: unknown;
   try { data = JSON.parse(text); } catch { return { added: 0, rejected: -1 }; }
-  if (!isObj(data) || data.gameId !== GAME.id) return { added: 0, rejected: -1 };
+  if (!isObj(data) || !knownId(data.gameId)) return { added: 0, rejected: -1 };
   let added = 0, rejected = 0;
   for (const mode of ['booth', 'full'] as const) {
     const list = data[mode];

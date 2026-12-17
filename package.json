@@ -1,8 +1,8 @@
 {
-  "name": "signed-and-sealed",
+  "name": "model-behavior",
   "version": "1.0.0",
   "private": true,
-  "description": "Signed & Sealed: Open Source Tech Arcade. A 3D puzzle game about Red Hat software supply-chain security, in one offline HTML file",
+  "description": "Model Behavior: Open Source Tech Arcade. A 3D puzzle game that teaches common AI terms in plain words, in one offline HTML file",
   "type": "module",
   "scripts": {
     "dev": "vite",

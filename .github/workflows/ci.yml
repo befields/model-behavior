@@ -35,7 +35,7 @@ jobs:
         run: npm run build:both
       - name: Check the committed files match the build
         run: |
-          git diff --exit-code -- signed-and-sealed.html signed-and-sealed-open.html || { echo "::error::signed-and-sealed.html or signed-and-sealed-open.html is out of date. Run npm run build:both and commit the result."; exit 1; }
+          git diff --exit-code -- model-behavior.html model-behavior-open.html || { echo "::error::model-behavior.html or model-behavior-open.html is out of date. Run npm run build:both and commit the result."; exit 1; }
 
   browser:
     name: Browser tests (${{ matrix.group }})
