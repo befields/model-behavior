@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/screenshots/title.webp" alt="Title screen (shows the earlier name, Signed &amp; Sealed): Hatbot, a small robot in a red fedora, floats above a glowing grid between green-LED server racks, with the Booth Run button below" width="800">
+<img src="docs/screenshots/title.webp" alt="Title screen: MODEL BEHAVIOR above a box listing the AI words you will learn, with Hatbot, a small robot in a red fedora, floating above a glowing grid and the Booth Run button below" width="800">
 
 <h1><img src="icon/model-behavior-512.png" alt="" width="40" align="center"> Model Behavior</h1>
 
@@ -71,20 +71,20 @@ Progress is saved in this browser.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/floor-1.webp" alt="Floor 1, room 1, First Card: Hatbot on a green-lit board of server racks with commits to collect and a watching Zero-Day Eye"></td>
-    <td width="50%"><img src="docs/screenshots/floor-3.webp" alt="Floor 3, room 1, Rounds: yellow lines of sight cross a blue-lit board while Hatbot waits below"></td>
+    <td width="50%"><img src="docs/screenshots/floor-1.webp" alt="Floor 1, room 1, First Card: Hatbot on a green-lit board with data cards labelled Grass is green, Snow is white, The sun is hot and Bees make milk, and a Watcher Eye's line of sight across the room"></td>
+    <td width="50%"><img src="docs/screenshots/floor-3.webp" alt="Floor 3, room 1, Rounds: Patrol Bots' yellow lines of sight and orange TRICK tiles on a blue-lit board, with data cards such as Ice is cold and Sugar is salty"></td>
   </tr>
   <tr>
-    <td align="center">Floor 1: First Commit</td>
-    <td align="center">Floor 3: Rounds</td>
+    <td align="center">Floor 1: Training Data</td>
+    <td align="center">Floor 3: Inference (TRICK tiles)</td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/floor-5.webp" alt="Floor 5, room 1, Admission Hall: a red-lit board with striped hot-path tiles around Hatbot"></td>
-    <td width="50%"><img src="docs/screenshots/final.webp" alt="The final room, Model Behavior: two labs, one-way arrows, hot-path tiles and a laser line of sight on a magenta-lit board"></td>
+    <td width="50%"><img src="docs/screenshots/floor-4.webp" alt="Floor 4, room 1, Loading Bay: two labs labelled Company docs, up to date and Old docs, out of date, with data cards on a purple-lit board"></td>
+    <td width="50%"><img src="docs/screenshots/final.webp" alt="The final room, Model Behavior: two labs, one-way arrows, hot tiles, a glass wall and data cards on a magenta-lit board"></td>
   </tr>
   <tr>
-    <td align="center">Floor 5: Admission Hall</td>
-    <td align="center">Final room: The Tampered Build</td>
+    <td align="center">Floor 4: Hallucinations &amp; RAG</td>
+    <td align="center">Final room: Fine-Tuning</td>
   </tr>
 </table>
 
@@ -97,7 +97,7 @@ Two editions come from the same code. `src/brand.ts` holds the switch; `npm run 
 | `model-behavior.html` | Red Hat edition | Shows the official Red Hat logo. |
 | `model-behavior-open.html` | General edition (`vite build --mode open`) | The arcade's name in type instead of the logo, and neutral credits. Hatbot keeps its red fedora and the facts are the same. |
 
-<p align="center"><img src="docs/screenshots/title-general-edition.webp" alt="Title screen of the general edition: the words Open Source Arcade in place of the logo" width="480"></p>
+<p align="center"><img src="docs/screenshots/title-general-edition.webp" alt="Title screen of the general edition: the words Open Source Arcade in place of the logo, above MODEL BEHAVIOR" width="480"></p>
 
 ## 🏟️ Booth and kiosk
 

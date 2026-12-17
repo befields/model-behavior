@@ -34,7 +34,7 @@ export function addBackdrop(scene: THREE.Scene, th: Theme, rnd: Rng): ((t: numbe
     code: (g, w, h) => {
       g.fillStyle = '#020604'; g.fillRect(0, 0, w, h);
       g.font = '14px monospace';
-      const words = ['commit', 'git', 'diff', '+++', '---', 'merge', 'sign', 'sha256', 'func', 'if', 'return', '{', '}', 'import', 'tag', 'v1.2.0'];
+      const words = ['data', 'model', 'train', 'prompt', 'answer', 'LLM', 'RAG', 'facts', 'func', 'if', 'return', '{', '}', 'import', 'label', 'v1.2.0'];
       for (let x = 0; x < w; x += 70) for (let y = 14; y < h; y += 18) if (rnd() > 0.25) {
         g.fillStyle = rnd() > 0.85 ? '#b8ffcc' : `rgba(60,${150 + rnd() * 100},90,${0.35 + rnd() * 0.5})`;
         g.fillText(words[Math.floor(rnd() * words.length)], x + rnd() * 10, y);
