@@ -1,19 +1,19 @@
 # AGENTS.md
 
-Instructions for AI coding agents (and the people using them) working on **Model Behavior** (first released as Signed & Sealed): a 3D puzzle game that teaches common AI terms in plain words, built with TypeScript and Vite into one offline HTML file.
+Instructions for AI coding agents (and the people using them) working on **Model Behavior**: a 3D block-pushing puzzle game that teaches common AI terms in plain words, built with TypeScript and Vite into one offline HTML file.
 
 Read `CONTRIBUTING.md` too; everything there applies. If the two ever disagree, the stricter rule wins.
 
 ## Project
 
 - Source: `src/`, `levels/`, `assets/`.
-- `model-behavior.html` and `model-behavior-open.html` are built by `npm run build:both`. Rebuild them and commit them with your change.
+- `model-behavior.html` and `model-behavior-open.html` are built by `npm run build:both`. Rebuild them and commit them with your change; never edit them by hand.
 - Every room must stay solvable. The build runs the solver.
 
 ```bash
 npm ci
 npm run build:both   # validate every room, type-check, build both editions
-npm test             # browser checks
+npm test             # play, parity, offline, learning and screen-size checks (headless Chrome)
 ```
 
 Node.js 22 or later. The browser tests use Google Chrome; set `CHROME_PATH` if it is not at `/usr/bin/google-chrome`. The tests are heavy, so run one group at a time on a small machine.

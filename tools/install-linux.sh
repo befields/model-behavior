@@ -16,13 +16,13 @@ cat > "$apps/model-behavior-game.desktop" <<DESKTOP
 [Desktop Entry]
 Type=Application
 Name=Model Behavior
-GenericName=Software supply chain puzzle game
-Comment=A Red Hat 3D puzzle game: collect every commit, take the signed release, exit through the deploy gate
+GenericName=AI puzzle game
+Comment=A Red Hat 3D puzzle game: collect true data cards, train the model in the lab, walk it out through the gate
 Exec=$exec_line
 Icon=model-behavior-game
 Terminal=false
 Categories=Game;LogicGame;
-Keywords=game;puzzle;supply chain;signing;Red Hat;
+Keywords=game;puzzle;AI;training data;Red Hat;
 DESKTOP
 cat > "$apps/model-behavior-booth.desktop" <<DESKTOP
 [Desktop Entry]

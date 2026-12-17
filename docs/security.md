@@ -1,10 +1,10 @@
-# Security review: Model Behavior 1.0 (first released as Signed & Sealed)
+# Security review: Model Behavior 1.0
 
 Reviewed 2026-12-15 against the OWASP Top 10:2025 and ASVS 5.0, for a single offline HTML game.
 
 ## What the game is
 
-One HTML file (`model-behavior.html`), built from `src/` by Vite and checked by `tools/postbuild.mjs`. It runs from `file://` or any static host. There is no server, no account and no network call. It keeps settings, Full Run progress and two local top-10 boards in `localStorage` under the `sns.` prefix.
+One HTML file (`model-behavior.html`), built from `src/` by Vite and checked by `tools/postbuild.mjs`. It runs from `file://` or any static host. There is no server, no account and no network call. It keeps settings, Full Run progress and two local top-10 boards in `localStorage` under the `mb.` prefix (an earlier version's `sns.` keys are copied over once).
 
 ## Findings and controls
 
