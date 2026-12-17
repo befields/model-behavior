@@ -285,9 +285,9 @@ function nearLabel(p: Play, c: State): string {
     const j = L.tamperedCells.indexOf(i);
     if (j >= 0) return `Next to you: “${oneLine(p.tampered[j])}”`;
     const v = L.vaultCells.indexOf(i);
-    if (v >= 0 && p.labels.vaults[v]) return `Next to you: ${p.labels.vaults[v].replace('\n', ' ')}`;
+    if (v >= 0 && p.labels.vaults[v]) return `Next to you: ${oneLine(p.labels.vaults[v])}`;
     const d = L.decoyCells.indexOf(i);
-    if (d >= 0 && p.labels.decoys[d]) return `Next to you: ${p.labels.decoys[d].replace('\n', ' ')}`;
+    if (d >= 0 && p.labels.decoys[d]) return `Next to you: ${oneLine(p.labels.decoys[d])}`;
   }
   return '';
 }
