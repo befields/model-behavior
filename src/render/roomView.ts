@@ -55,6 +55,12 @@ interface Ring { m: THREE.Mesh; life: number; max: number; to: number }
 
 export class RoomView {
   readonly scene = new THREE.Scene();
+  /** Text labels over cards and labs; hidden while a panel covers the board (they would show through it). */
+  private labelSprites: THREE.Sprite[] = [];
+  private label(text: string, scale = 1) { const t = textSprite(text, scale); this.labelSprites.push(t); return t; }
+  setLabelsVisible(v: boolean) { for (const t of this.labelSprites) t.visible = v; }
+  /** Tests: how many labels there are and how many are showing. */
+  get labelCount() { return { all: this.labelSprites.length, shown: this.labelSprites.filter((t) => t.visible).length }; }
   readonly theme: Theme;
   readonly hatbot: Hatbot;
   private L: Level;
@@ -135,7 +141,7 @@ export class RoomView {
       v.root.position.set(tileX(col(vi)), 0, tileZ(row(vi)));
       scene.add(v.root);
       const vl = opts.labels?.vaults[this.vaults.length];
-      if (vl) { const t = textSprite(vl, 0.8); t.position.y = 1.9; v.root.add(t); }
+      if (vl) { const t = this.label(vl, 0.8); t.position.y = 1.9; v.root.add(t); }
       this.vaults.push({ root: v.root, pivot, rays, light, plate, open: 0, target: 0, signed: false });
     }
     // decoy vaults: the same model as the real one; only the label (builder, digest) tells them apart
@@ -148,7 +154,7 @@ export class RoomView {
       const light = new THREE.PointLight('#ffcc4d', 0, 3, 2); light.position.y = 1; v.root.add(light);
       v.root.position.set(tileX(col(di)), 0, tileZ(row(di)));
       const dl = opts.labels?.decoys[k];
-      if (dl) { const t = textSprite(dl, 0.8); t.position.y = 1.9; v.root.add(t); }
+      if (dl) { const t = this.label(dl, 0.8); t.position.y = 1.9; v.root.add(t); }
       scene.add(v.root);
       this.decoys.push({ root: v.root, pivot, rays, light, open: 0 });
     });
@@ -168,7 +174,7 @@ export class RoomView {
         icon = rayIcon(); c.root.add(icon);
       }
       const lb = opts.labels?.commits[k];
-      if (lb) { const t = textSprite(lb); t.position.y = icon ? 1.45 : 1.25; c.root.add(t); }
+      if (lb) { const t = this.label(lb); t.position.y = icon ? 1.45 : 1.25; c.root.add(t); }
       scene.add(c.root);
       this.commits.push({ root: c.root, gem: c.gem, light: c.light, core, icon, taken: false });
     });
@@ -177,7 +183,7 @@ export class RoomView {
       const c = buildCommit();
       c.root.position.set(tileX(col(ti)), 0, tileZ(row(ti)));
       const lb = opts.labels?.tampered[j];
-      if (lb) { const t = textSprite(lb); t.position.y = 1.25; c.root.add(t); }
+      if (lb) { const t = this.label(lb); t.position.y = 1.25; c.root.add(t); }
       scene.add(c.root);
       this.fakes.push(c.gem);
     });

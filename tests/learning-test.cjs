@@ -37,11 +37,15 @@ const S = (page) => page.evaluate(() => ({ phase: __sns.phase, state: __sns.stat
   await page.waitForTimeout(5200);
   s = await S(page);
   check(s.phase === 'lesson' && (await page.locator('.why-card').count()) === 1, 'the why card is still up after 5 s (play paused)');
+  const under = await page.evaluate(() => __sns.labels);
+  check(under && under.all > 0 && under.shown === 0, `board labels are hidden under the why card (${JSON.stringify(under)})`);
   check(s.run.misses.some((m) => m.key === 'room:tampered-commit'), 'the refusal is recorded as a miss');
   await page.keyboard.press('Enter'); await page.waitForTimeout(400);
   s = await S(page);
   check(s.phase === 'play' && s.state.status === 'play' && s.run.lives === lives0, `play resumes one step back, no life lost (lives ${s.run.lives})`);
   check(s.ev.tamperedCells.includes(t), 'the false card is still there: the same check comes back');
+  const back = await page.evaluate(() => __sns.labels);
+  check(back && back.all > 0 && back.shown === back.all, `board labels show again once play resumes (${JSON.stringify(back)})`);
   const near = await page.evaluate(() => document.querySelector('.hud-near')?.textContent || '');
   check(near === `Next to you: “${one(s.ev.tampered[0])}”`, `the HUD reads out the card next to Hatbot ("${near}")`);
 
