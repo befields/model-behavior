@@ -38,7 +38,8 @@ Exact names and capitalisation, checked 2026-12-16 on the docs pages above: Red 
 
 ## Simplifications (on purpose)
 
-- **Digests are 4 hex digits.** Real digests are sha256 (64 hex digits). Short ones are readable on a phone; the rule (changed content gives a new digest) is the same. Tampered digests share their first two digits with a reviewed one, so the player has to read the whole digest.
+- **"Fingerprint" for digest.** The game says "fingerprint" in plain text and names the real term (digest, provenance, tag, admission policy) once on each floor card.
+- **Digests are 4 hex digits.** Real digests are sha256 (64 hex digits). Short ones are readable on a phone; the rule (changed content gives a new digest) is the same. The reviewed digests in a room each start with a different digit so the list is easy to scan; a tampered digest shares its first two digits with one of them, so the player has to read the whole digest.
 - **Tamper relays** stand for anything that changes an artifact after signing (a rebuild, a modified layer). Real files do not change by moving; the relay is a metaphor for "changed after signing".
 - **The laptop build** is refused for having no provenance. A real gate refuses it only if a policy requires provenance from a trusted builder; the game always does.
 - **Floor 5 policy:** "block critical CVEs" is the recommended setting. "Block every CVE" would also refuse your own release (it has two low-severity findings), and the game calls that too strict. That is the game's judgment, not a rule from any product. ACS names its levels Low, Moderate, Important and Critical; the game uses only "critical".

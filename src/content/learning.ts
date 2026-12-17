@@ -10,12 +10,18 @@ export * from './policy.ts';
 import { IMAGE_TAG, releaseDigest, alteredDigest } from './digests.ts';
 
 // ---------------------------------------------------------------- floors
+/** A value checked against the list it must be on (shown on floor cards and why cards). */
+export interface Compare { label: string; value: string; list: string[]; listLabel?: string; okText?: string; badText?: string }
 export interface Question { id: string; q: string; right: string; wrong: [string, string]; why: string }
 export interface Product { name: string; line: string; docs: string[] }
 export interface FloorLesson {
   floor: number;
-  /** The real rule this floor's puzzles enforce. */
+  /** The real rule this floor's puzzles enforce, in plain words. */
   rule: string;
+  /** The idea behind it, with the real term named once. */
+  term: string;
+  /** Worked examples on the floor card. */
+  examples?: Compare[];
   /** Floor card: two or three plain objectives. */
   objectives: string[];
   /** End screen: "You can now …". */
@@ -48,32 +54,38 @@ const DOCS = {
 export const LESSONS: FloorLesson[] = [
   {
     floor: 1,
-    rule: 'A digest is a hash of the content: change the content and the digest changes.',
-    objectives: [
-      'Every commit shows its digest, a fingerprint computed from its content.',
-      'A tampered commit has a different digest. Take only the digests on the reviewed list.',
+    rule: 'Only take code your team reviewed.',
+    term: 'Every commit has a fingerprint, a short code computed from its content (the real name is a digest). Change one line and the fingerprint changes.',
+    examples: [
+      { label: 'A commit', value: 'a3f9', list: ['a3f9', '7c20', 'e15b'] },
+      { label: 'Another', value: 'a3c2', list: ['a3f9', '7c20', 'e15b'], badText: '✗ Starts like a3f9, but it is not on the list: it was changed. Leave it.' },
     ],
-    youCan: 'check a commit or an image by its digest: change the content and the digest changes.',
-    objective: 'Take only reviewed commits (match the digests), take the signed release, exit by the gate.',
+    objectives: [
+      'Your team reviewed some commits. Their fingerprints are on the list at the top right.',
+      'Someone slipped in a changed commit. It looks the same, but its fingerprint is not on the list. Leave it.',
+    ],
+    youCan: 'check that code is exactly what was reviewed, by comparing its fingerprint (digest).',
+    objective: 'Take only commits whose fingerprint is on the reviewed list, then the release, then exit by the gate.',
     product: {
       name: 'Git and container digests',
       line: 'Git names every commit by a hash of its contents, and a container image is named by the sha256 digest of its content, so any change gives a new name.',
       docs: [DOCS.git, DOCS.oci],
     },
     questions: [
-      { id: 'q1a', q: 'One line in a reviewed commit is changed. What happens to its digest?', right: 'It changes completely', wrong: ['Only its last digits change', 'Nothing: the commit message is the same'], why: 'A digest is a hash of every byte of the content. Change any of it and you get a different digest, so a list of reviewed digests catches it.' },
-      { id: 'q1b', q: 'How can you tell a commit is the one that was reviewed?', right: 'Its digest matches the reviewed digest', wrong: ['Its message and author match', 'It is the newest commit on the branch'], why: 'Anyone can copy a message or an author name. The digest is computed from the content itself.' },
+      { id: 'q1a', q: 'One line in a reviewed commit is changed. What happens to its fingerprint?', right: 'It changes completely', wrong: ['Only its last digits change', 'Nothing: the commit message is the same'], why: 'A fingerprint (digest) is a hash of every byte of the content. Change any of it and you get a different fingerprint, so a list of reviewed fingerprints catches it.' },
+      { id: 'q1b', q: 'How can you tell a commit is the one that was reviewed?', right: 'Its fingerprint matches the reviewed fingerprint', wrong: ['Its message and author match', 'It is the newest commit on the branch'], why: 'Anyone can copy a message or an author name. The fingerprint is computed from the content itself.' },
     ],
   },
   {
     floor: 2,
-    rule: 'Provenance records how a build was made: which builder, which inputs (with digests), which parameters.',
+    rule: 'Only ship what the pipeline built.',
+    term: 'The pipeline writes down how it made each build: which builder, which source, which settings (the real name is provenance). A build made on a laptop has no such record.',
     objectives: [
-      'The pipeline records provenance as it builds: the builder, the source digests and the build settings.',
-      'A laptop build may work, but nothing records how it was made. The gate refuses it.',
+      'Two builds sit in the room. Read the label over each: builder pipeline or builder laptop.',
+      'The laptop build may be closer, but nothing records how it was made. The gate refuses it.',
     ],
-    youCan: 'say what build provenance records, and why a laptop build has none.',
-    objective: 'Collect every commit, take the pipeline build (not the laptop build), exit by the gate.',
+    youCan: 'say why a build needs a record of how it was made (provenance), and why a laptop build has none.',
+    objective: 'Collect every commit, take the build labelled builder: pipeline (not laptop), exit by the gate.',
     product: RH ? {
       name: 'Red Hat OpenShift Pipelines with Tekton Chains',
       line: 'Tekton Chains watches pipeline runs, records provenance for what they built, and signs it.',
@@ -84,19 +96,20 @@ export const LESSONS: FloorLesson[] = [
       docs: [DOCS.chains, DOCS.slsa],
     },
     questions: [
-      { id: 'q2a', q: 'What does build provenance record?', right: 'Which builder and source made the artifact, and how', wrong: ['Who approved the release', 'Which vulnerabilities the image has'], why: 'Provenance is the build record: the builder, the inputs it used (with digests) and the build settings. Approvals and vulnerability scans are other records.' },
+      { id: 'q2a', q: 'What does build provenance record?', right: 'Which builder and source made the artifact, and how', wrong: ['Who approved the release', 'Which vulnerabilities the image has'], why: 'Provenance is the build record: the builder, the inputs it used (with fingerprints) and the build settings. Approvals and vulnerability scans are other records.' },
       { id: 'q2b', q: 'A build made on a developer laptop runs fine. Why does the gate refuse it?', right: 'No trusted record says which source and steps made it', wrong: ['Laptop builds cannot be signed', 'Its tag does not follow the naming rule'], why: 'Anyone can sign a laptop build with their own key. What it lacks is provenance from the trusted pipeline, so nobody can trace what went into it.' },
     ],
   },
   {
     floor: 3,
-    rule: 'A signature binds a key to one digest: change the release after signing and it no longer verifies.',
+    rule: 'Once the release is signed, keep it unchanged.',
+    term: 'A signature matches one exact fingerprint of the release. If anything changes the release after signing, the fingerprint changes and the signature no longer fits.',
     objectives: [
-      'The vault signs the release: it binds the signing key to the release digest.',
-      'Tamper relays change whatever passes through. Carry the signed release across one and its signature breaks.',
+      'The vault signs the release with your key.',
+      'Orange RELAY tiles change whatever crosses them. Walk around them once you carry the signed release.',
     ],
-    youCan: 'explain what a signature proves: this key signed this exact digest.',
-    objective: 'Collect every commit, take the signed release, then keep it off tamper relays on the way to the gate.',
+    youCan: 'explain what a signature proves: this key signed this exact fingerprint, and nothing changed since.',
+    objective: 'Collect every commit, take the signed release, then avoid the orange RELAY tiles on the way to the gate.',
     product: RH ? {
       name: 'Red Hat Trusted Artifact Signer',
       line: 'A production-ready Sigstore deployment: sign and verify container images and other artifacts with cosign; signatures are recorded in the Rekor transparency log.',
@@ -107,19 +120,20 @@ export const LESSONS: FloorLesson[] = [
       docs: [DOCS.cosign, DOCS.verify],
     },
     questions: [
-      { id: 'q3a', q: 'What does a valid signature prove?', right: 'The key holder signed exactly this digest, and it has not changed since', wrong: ['The code has no vulnerabilities', 'The pipeline built it'], why: 'A signature proves who signed and that the content is unchanged. It says nothing about bugs, and how it was built is provenance, a separate record.' },
-      { id: 'q3b', q: 'An image is changed after it was signed. What happens when it is verified?', right: 'It fails: its digest no longer matches the signed one', wrong: ['It passes: the key is still trusted', 'It passes if the tag is unchanged'], why: 'The signature covers one digest. A changed image has a new digest, so the old signature does not match it.' },
+      { id: 'q3a', q: 'What does a valid signature prove?', right: 'The key holder signed exactly this fingerprint, and it has not changed since', wrong: ['The code has no vulnerabilities', 'The pipeline built it'], why: 'A signature proves who signed and that the content is unchanged. It says nothing about bugs, and how it was built is provenance, a separate record.' },
+      { id: 'q3b', q: 'An image is changed after it was signed. What happens when it is verified?', right: 'It fails: its fingerprint no longer matches the signed one', wrong: ['It passes: the key is still trusted', 'It passes if the tag is unchanged'], why: 'The signature covers one fingerprint. A changed image has a new fingerprint, so the old signature does not match it.' },
     ],
   },
   {
     floor: 4,
-    rule: 'A tag is a movable name; a digest names exactly one image. Verify by digest.',
+    rule: 'Pick the image by its fingerprint, not its name.',
+    term: 'Two images can carry the same name (a tag, like app:1.4), and a name can be moved to another image. Only the fingerprint (digest) says which image was signed.',
     objectives: [
-      'Two images can carry the same tag. Only the digest says which one was signed.',
-      'Pull the image whose digest matches the signed digest. The gate checks the digest, not the tag.',
+      `Two vaults both hold ${IMAGE_TAG}. The HUD shows the fingerprint that was signed.`,
+      'Take the one whose fingerprint matches. The gate checks the fingerprint, not the name.',
     ],
-    youCan: 'pull and verify an image by digest, because a tag can be moved.',
-    objective: `Collect every commit, pull the ${IMAGE_TAG} image whose digest was signed, exit by the gate.`,
+    youCan: 'pick an image by its fingerprint (digest), because its name (tag) can be moved.',
+    objective: `Collect every commit, take the ${IMAGE_TAG} whose fingerprint matches the signed one, exit by the gate.`,
     product: RH ? {
       name: 'Red Hat Quay',
       line: 'A registry stores images by digest. A tag only points at an image, and it can be moved to another one.',
@@ -130,18 +144,19 @@ export const LESSONS: FloorLesson[] = [
       docs: [DOCS.quay, DOCS.tags],
     },
     questions: [
-      { id: 'q4a', q: `Two images are both tagged ${IMAGE_TAG}. How do you pick the signed one?`, right: 'Compare each digest with the signed digest', wrong: ['Take the newer one', 'Take the one whose tag was pushed last'], why: 'Tags can point anywhere, and newer is not safer. The signature is for one digest; match it.' },
-      { id: 'q4b', q: 'Why deploy and verify by digest instead of by tag?', right: 'A tag can be moved to another image; a digest cannot', wrong: ['Digests are shorter to type', 'Tags expire after a day'], why: 'Anyone who can push can point a tag at different content. A digest is computed from the content, so it always means the same image.' },
+      { id: 'q4a', q: `Two images are both tagged ${IMAGE_TAG}. How do you pick the signed one?`, right: 'Compare each fingerprint with the signed fingerprint', wrong: ['Take the newer one', 'Take the one whose tag was pushed last'], why: 'Tags can point anywhere, and newer is not safer. The signature is for one fingerprint; match it.' },
+      { id: 'q4b', q: 'Why deploy and verify by fingerprint instead of by tag?', right: 'A tag can be moved to another image; a fingerprint cannot', wrong: ['Fingerprints are shorter to type', 'Tags expire after a day'], why: 'Anyone who can push can point a tag at different content. A fingerprint is computed from the content, so it always means the same image.' },
     ],
   },
   {
     floor: 5,
-    rule: 'An admission check runs your policy on every workload before it starts.',
+    rule: 'You decide what is allowed to run.',
+    term: 'Before anything starts, the gate checks it against your rules (an admission policy). Good rules: trust only your own signature, and block known critical security holes (critical CVEs).',
     objectives: [
-      'You write the admission policy; the gate applies it to every image that arrives.',
-      'Trust only signatures from your own key, and block critical CVEs.',
+      'Set the gate\u2019s rules, then watch it decide on four images that arrive.',
+      'A wrong rule lets an attacker in, or keeps your own release out. You can change it and try again.',
     ],
-    youCan: 'write an admission policy that trusts your own key and blocks critical CVEs.',
+    youCan: 'set gate rules (an admission policy) that trust only your own key and block critical security holes.',
     objective: 'Collect every commit, take the signed release, exit by the gate. Your policy decides who else gets in.',
     product: RH ? {
       name: 'Red Hat Advanced Cluster Security for Kubernetes',
@@ -159,12 +174,13 @@ export const LESSONS: FloorLesson[] = [
   },
   {
     floor: 6,
-    rule: 'When the build changes, its digest changes: sign the new digest before the gate takes it.',
+    rule: 'The build changed, so sign it again.',
+    term: 'A security fix changes the release, so its fingerprint changes. The old signature fits only the old fingerprint.',
     objectives: [
-      'A security fix lands after the first signing. The build changes, so its digest changes.',
-      'The old signature is for the old digest. Take the fix, then sign again at the second vault.',
+      'A fix commit appears after you take the first signed release.',
+      'Take the fix, then sign again at the second vault before you leave.',
     ],
-    youCan: 're-sign a build after it changes, because a signature covers only one digest.',
+    youCan: 'sign a build again after it changes, because a signature fits only one fingerprint.',
     objective: 'Sign the release, take the fix commit that appears, sign again, exit by the gate.',
     product: RH ? {
       name: 'Red Hat Trusted Artifact Signer',
@@ -176,26 +192,26 @@ export const LESSONS: FloorLesson[] = [
       docs: [DOCS.cosign, DOCS.verify],
     },
     questions: [
-      { id: 'q6a', q: 'A security fix is added after the release was signed. What must happen before it deploys?', right: 'Sign the new build: the old signature is for the old digest', wrong: ['Nothing: the release was already signed', 'Retag it as latest'], why: 'The fix changed the content, so the digest changed. The old signature does not cover the new digest.' },
+      { id: 'q6a', q: 'A security fix is added after the release was signed. What must happen before it deploys?', right: 'Sign the new build: the old signature is for the old fingerprint', wrong: ['Nothing: the release was already signed', 'Retag it as latest'], why: 'The fix changed the content, so the fingerprint changed. The old signature does not cover the new fingerprint.' },
     ],
   },
 ];
 export const lessonFor = (floor: number) => LESSONS.find((l) => l.floor === floor) ?? LESSONS[0];
 
 // ---------------------------------------------------------------- why lines
-export interface Why { title: string; what: string; answer: string; floor: number }
+export interface Why { title: string; what: string; answer: string; floor: number; compare?: Compare }
 
 /** Supply-chain mistakes: what happened, the right move and why (2 lines, held until the player moves on). */
 export function refusalWhy(by: Refusal, ctx: { roomId: string; reviewed: string[]; tampered?: string }): Why {
   switch (by) {
     case 'tampered-commit':
-      return { floor: 1, title: 'Refused: tampered commit', what: `Commit ${ctx.tampered ?? '????'} is not on the reviewed list (${ctx.reviewed.join(', ')}). Its content was changed, so its digest changed.`, answer: 'Compare digests and take only reviewed commits. Changed content gives a different digest.' };
+      return { floor: 1, title: 'Stopped: this commit was not reviewed', what: 'Someone changed this commit after the review, so its fingerprint changed. Code that was not reviewed must not ship.', answer: 'Before you take a commit, find its fingerprint on the reviewed list. No match, leave it.', compare: { label: 'This commit', value: ctx.tampered ?? '????', list: ctx.reviewed } };
     case 'laptop-build':
-      return { floor: 2, title: 'Refused: no provenance', what: 'That build was made on a laptop. No pipeline record says which source or steps produced it, so the gate cannot trust it, even if someone signed it.', answer: 'Take the release the pipeline built: it carries provenance.' };
+      return { floor: 2, title: 'Stopped: built on a laptop', what: 'Nothing records which source or settings made this build, so nobody can check it, even if it works. The pipeline keeps that record (provenance).', answer: 'Take the build labelled builder: pipeline.' };
     case 'tamper-relay':
-      return { floor: 3, title: 'Refused: signature does not verify', what: `The release was signed for digest ${releaseDigest(ctx.roomId)}. The relay changed its bytes, so it is now ${alteredDigest(ctx.roomId)} and the signature no longer matches.`, answer: 'Once signed, keep the release unchanged on its way to the gate. Any change breaks the signature.' };
+      return { floor: 3, title: 'Stopped: the release changed after signing', what: 'The relay changed the release after you signed it, so its fingerprint changed and the signature no longer fits.', answer: 'Once you carry the signed release, walk around the orange RELAY tiles.', compare: { label: 'Now', value: alteredDigest(ctx.roomId), list: [releaseDigest(ctx.roomId)], listLabel: 'Signed', badText: '✗ Does not match the signature.' } };
     case 'swapped-image':
-      return { floor: 4, title: 'Refused: wrong digest', what: `Both images are tagged ${IMAGE_TAG}, but this one is ${alteredDigest(ctx.roomId)}, not the signed ${releaseDigest(ctx.roomId)}. A tag can be moved to any image.`, answer: 'Pull the image whose digest matches the signed digest.' };
+      return { floor: 4, title: 'Stopped: wrong image, same name', what: `Both images are called ${IMAGE_TAG}, and a name can be moved to any image. Only the fingerprint tells them apart.`, answer: 'Take the image whose fingerprint matches the signed one (shown in the HUD).', compare: { label: 'This image', value: alteredDigest(ctx.roomId), list: [releaseDigest(ctx.roomId)], listLabel: 'Signed', badText: '✗ Same name, different fingerprint: not the signed image.' } };
   }
 }
 
@@ -213,8 +229,8 @@ export const CAUGHT_WHY: Record<string, { title: string; what: string; answer: s
 
 // ---------------------------------------------------------------- title, end screen
 export const LEARN_LINES = [
-  'You’ll learn how software is signed and checked: digests, provenance, signatures, and what a deploy gate verifies.',
-  'Each floor adds one real rule. Break it and the gate refuses you, and tells you why.',
+  'You’ll learn how teams make sure the software they ship is exactly what they reviewed, built and signed.',
+  'Each floor adds one real rule. Break it and the gate stops you and shows why.',
 ];
 export const NEXT_STEP = {
   game: 'Next in the arcade: Gatekeeper. Decide whether an image may run, and say why.',

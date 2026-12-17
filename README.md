@@ -27,16 +27,16 @@ The rules are exact and deterministic, and every room is proven solvable by a br
 
 ## 🎓 What you'll learn
 
-How software is signed and checked before it runs: digests, provenance, signatures, and what a deploy gate verifies. Each floor puts one real rule into the puzzles, so you can only clear its rooms by applying it. Break the rule and the gate refuses you, explains why, and puts you back one step to try again.
+How software is signed and checked before it runs: digests, provenance, signatures, and what a deploy gate verifies. Each floor puts one real rule into the puzzles, so you can only clear its rooms by applying it. Break the rule and the gate stops you, shows why, and puts you back one step to try again. In the first room, a short check walks you through comparing one commit with the list, and the HUD always reads out the fingerprint of whatever is next to Hatbot.
 
 | Floor | The rule you apply | How the rooms enforce it | Real tool (Red Hat edition / general edition) |
 | --- | --- | --- | --- |
-| 1 Source Repo | A digest is a hash of the content: change the content and the digest changes. | One commit is tampered. It looks like the others; only its digest is missing from the reviewed list in the HUD. | Git and container digests |
-| 2 Build Pipeline | Provenance records the builder, the inputs (with digests) and the build settings. | A laptop build sits open and closer than the pipeline vault. It has no provenance, so the gate refuses it. | Red Hat OpenShift Pipelines with Tekton Chains / Tekton Chains |
-| 3 Signing Vault | A signature binds a key to one digest. | Tamper relays sit on the short way to the gate. Carry the signed release across one and its signature breaks. | Red Hat Trusted Artifact Signer / Sigstore cosign |
-| 4 Image Registry | A tag is a movable name; verify by digest. | Two vaults hold an image tagged `app:1.4`. Only one digest was signed. | Red Hat Quay / Project Quay and OCI registries |
-| 5 Cluster Admission | An admission check runs your policy on every workload before it starts. | You set the policy (require a signature from your key, block critical CVEs) and watch it decide on four arriving images. | Red Hat Advanced Cluster Security for Kubernetes / Sigstore policy-controller |
-| Final | When the build changes, sign it again. | A security fix lands after the first signing. Take it, then sign again at the second vault. | Red Hat Trusted Artifact Signer / Sigstore cosign |
+| 1 Source Repo | Only take code your team reviewed. Every commit has a fingerprint (digest) computed from its content. | One commit was changed after review. It looks like the others; only its fingerprint, shown over it, is missing from the reviewed list in the HUD. | Git and container digests |
+| 2 Build Pipeline | Only ship what the pipeline built: it records how each build was made (provenance). | A laptop build sits open and closer than the pipeline vault. It has no provenance, so the gate refuses it. | Red Hat OpenShift Pipelines with Tekton Chains / Tekton Chains |
+| 3 Signing Vault | Once the release is signed, keep it unchanged: a signature fits one exact fingerprint. | Tamper relays sit on the short way to the gate. Carry the signed release across one and its signature breaks. | Red Hat Trusted Artifact Signer / Sigstore cosign |
+| 4 Image Registry | Pick the image by its fingerprint, not its name (tag): a name can be moved. | Two vaults hold an image tagged `app:1.4`. Only one digest was signed. | Red Hat Quay / Project Quay and OCI registries |
+| 5 Cluster Admission | You decide what is allowed to run: the gate checks every image against your rules (admission policy). | You set the policy (require a signature from your key, block critical CVEs) and watch it decide on four arriving images. | Red Hat Advanced Cluster Security for Kubernetes / Sigstore policy-controller |
+| Final | The build changed, so sign it again. | A security fix lands after the first signing. Take it, then sign again at the second vault. | Red Hat Trusted Artifact Signer / Sigstore cosign |
 
 After each floor a "What the real tool does" card names the tool, says in one line what it does, and points to its docs. Then a short check asks two questions (one in a Booth Run); a missed question comes back at the next check. The end screen, win or lose, says what you can now do, what to look at again, and where to go next (Gatekeeper, in the arcade, covers deploy policy decisions).
 
@@ -46,7 +46,7 @@ Every technical line is checked against official documentation, with sources, in
 
 Open `signed-and-sealed.html` by double-clicking it. It needs no network.
 
-**Goal:** collect every reviewed commit (check its digest), take the signed release from the right vault, and walk out through the deploy gate without getting caught. Push config blocks to block lines of sight, use container rays to trap threats in capsules (push a capsule into a data stream and it becomes a raft you can ride), and spend the room's power when you earn it: *Service Mesh Bridge*, *Refactor Hammer* or *Route Rewrite*. Each room has a par in moves and time; beating it, keeping rays and skipping undos and hints all raise the score. A refusal at the gate costs no life but takes 300 points and caps the room at 2 stars.
+**Goal:** collect every reviewed commit (its fingerprint must be on the reviewed list), take the signed release from the right vault, and walk out through the deploy gate without getting caught. Push config blocks to block lines of sight, use container rays to trap threats in capsules (push a capsule into a data stream and it becomes a raft you can ride), and spend the room's power when you earn it: *Service Mesh Bridge*, *Refactor Hammer* or *Route Rewrite*. Each room has a par in moves and time; beating it, keeping rays and skipping undos and hints all raise the score. A refusal at the gate costs no life but takes 300 points and caps the room at 2 stars.
 
 | | Keyboard | Gamepad | Touch |
 | --- | --- | --- | --- |

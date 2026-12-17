@@ -87,7 +87,7 @@ for (const raw of raws) {
   const spec = normalizeRoom(raw);
   const { level } = loadLevel(spec);
   const reviewed = level.commitCells.map((_, k) => commitDigest(spec.id, k)).filter((_, k) => !(level.lateMask & (1 << k)));
-  check(new Set(reviewed).size === reviewed.length, `${spec.id}: reviewed digests are distinct`);
+  check(new Set(reviewed.map((d) => d[0])).size === reviewed.length, `${spec.id}: reviewed digests each start with a different digit (${reviewed.join(' ')})`);
   level.tamperedCells.forEach((_, j) => {
     const d = tamperedDigest(spec.id, j, reviewed);
     check(!reviewed.includes(d) && reviewed.some((x) => x.slice(0, 2) === d.slice(0, 2)), `${spec.id}: tampered digest ${d} is not reviewed but starts like one`);

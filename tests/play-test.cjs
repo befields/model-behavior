@@ -39,7 +39,7 @@ const path = require('path');
   await page.waitForTimeout(1500);
   s = await S();
   const floorCard = await page.evaluate(() => document.querySelector('.floor-card')?.textContent || '');
-  check(s.phase === 'intro' && /learn/i.test(floorCard) && /digest/i.test(floorCard), `the floor card states the rule and objectives and waits (${s.phase})`);
+  check(s.phase === 'intro' && /reviewed/i.test(floorCard) && /fingerprint/i.test(floorCard), `the floor card states the rule and objectives and waits (${s.phase})`);
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => __sns.phase === 'play', null, { timeout: 4000 }).catch(() => {});
   check((await S()).phase === 'play', 'Enter on the floor card begins play');

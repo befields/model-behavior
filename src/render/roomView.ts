@@ -26,18 +26,25 @@ export interface RoomLabels { commits: string[]; tampered: string[]; vaults: str
 export interface RoomViewOpts { shadows: boolean; shadowMapSize: number; reducedMotion: boolean; classic: boolean; labels?: RoomLabels }
 
 /** A flat text tag that always faces the camera. Text only, no colour code: the words are the evidence. */
-function textSprite(text: string, w = 1.05): THREE.Sprite {
+/** A label that always faces the camera, sized to its text (world units per canvas pixel x `scale`). */
+function textSprite(text: string, scale = 1): THREE.Sprite {
   const lines = text.split('\n');
-  const cw = 512, lh = 92, ch = lh * lines.length + 16;
+  const px = 112, lh = 128, pad = 34;
+  const font = `800 ${px}px "Red Hat Mono", ui-monospace, monospace`;
+  const meas = document.createElement('canvas').getContext('2d')!;
+  meas.font = font;
+  const tw = Math.max(...lines.map((l) => meas.measureText(l).width));
+  const cw = Math.ceil(tw + pad * 2), ch = lh * lines.length + 24;
   const tex = canvasTex(cw, ch, (g) => {
-    g.fillStyle = 'rgba(6,10,18,0.86)';
-    g.beginPath(); g.roundRect(4, 4, cw - 8, ch - 8, 22); g.fill();
-    g.strokeStyle = 'rgba(242,245,249,0.85)'; g.lineWidth = 5; g.stroke();
-    g.fillStyle = '#f2f5f9'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    lines.forEach((l, i) => { g.font = `700 ${l.length > 12 ? 58 : 72}px "Red Hat Mono", ui-monospace, monospace`; g.fillText(l, cw / 2, 8 + lh * i + lh / 2); });
+    g.fillStyle = 'rgba(6,10,18,0.9)';
+    g.beginPath(); g.roundRect(5, 5, cw - 10, ch - 10, 30); g.fill();
+    g.strokeStyle = 'rgba(242,245,249,0.95)'; g.lineWidth = 7; g.stroke();
+    g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = font;
+    lines.forEach((l, i) => g.fillText(l, cw / 2, 12 + lh * i + lh / 2));
   });
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false }));
-  sp.scale.set(w, (w * ch) / cw, 1);
+  const k = 0.0039 * scale;
+  sp.scale.set(cw * k, ch * k, 1);
   sp.renderOrder = 10;
   return sp;
 }
@@ -128,7 +135,7 @@ export class RoomView {
       v.root.position.set(tileX(col(vi)), 0, tileZ(row(vi)));
       scene.add(v.root);
       const vl = opts.labels?.vaults[this.vaults.length];
-      if (vl) { const t = textSprite(vl, 1.3); t.position.y = 1.75; v.root.add(t); }
+      if (vl) { const t = textSprite(vl, 0.8); t.position.y = 1.9; v.root.add(t); }
       this.vaults.push({ root: v.root, pivot, rays, light, plate, open: 0, target: 0, signed: false });
     }
     // decoy vaults: the same model as the real one; only the label (builder, digest) tells them apart
@@ -141,7 +148,7 @@ export class RoomView {
       const light = new THREE.PointLight('#ffcc4d', 0, 3, 2); light.position.y = 1; v.root.add(light);
       v.root.position.set(tileX(col(di)), 0, tileZ(row(di)));
       const dl = opts.labels?.decoys[k];
-      if (dl) { const t = textSprite(dl, 1.3); t.position.y = 1.75; v.root.add(t); }
+      if (dl) { const t = textSprite(dl, 0.8); t.position.y = 1.9; v.root.add(t); }
       scene.add(v.root);
       this.decoys.push({ root: v.root, pivot, rays, light, open: 0 });
     });
@@ -161,7 +168,7 @@ export class RoomView {
         icon = rayIcon(); c.root.add(icon);
       }
       const lb = opts.labels?.commits[k];
-      if (lb) { const t = textSprite(lb, 0.78); t.position.y = icon ? 1.32 : 1.1; c.root.add(t); }
+      if (lb) { const t = textSprite(lb); t.position.y = icon ? 1.45 : 1.25; c.root.add(t); }
       scene.add(c.root);
       this.commits.push({ root: c.root, gem: c.gem, light: c.light, core, icon, taken: false });
     });
@@ -170,7 +177,7 @@ export class RoomView {
       const c = buildCommit();
       c.root.position.set(tileX(col(ti)), 0, tileZ(row(ti)));
       const lb = opts.labels?.tampered[j];
-      if (lb) { const t = textSprite(lb, 0.78); t.position.y = 1.1; c.root.add(t); }
+      if (lb) { const t = textSprite(lb); t.position.y = 1.25; c.root.add(t); }
       scene.add(c.root);
       this.fakes.push(c.gem);
     });

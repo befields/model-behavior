@@ -244,6 +244,14 @@ select, .admin-input, .admin-ta { pointer-events: auto; font: inherit; color: va
   .tacts { bottom: calc(var(--safe-b) + 10px); }
   .hud-bottom { bottom: calc(var(--safe-b) + 6px); }
   /* a card over a room keeps clear of the HUD logo and its clear space (logo about 101 x 24 px plus 24 px on each side) */
+  .floor-card { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; row-gap: 6px; padding: 10px 14px; }
+  .floor-card .mbtn { grid-column: 1 / -1; }
+  .floor-card .card-hint, .floor-card .intro-pill { display: none; }
+  .floor-card .compare { padding: 4px 8px; gap: 2px; }
+  .floor-card .compare-row:nth-child(2) { display: none; }
+  .floor-card .compare-label { min-width: 0; }
+  .floor-card .objectives { gap: 2px; line-height: 1.25; }
+  .floor-col { gap: 4px; }
   #ui:has(.logo-hud) .modal { padding-left: calc(var(--safe-l) + var(--gap) + 150px + var(--gap)); align-items: flex-start; }
 }
 
@@ -253,11 +261,25 @@ select, .admin-input, .admin-ta { pointer-events: auto; font: inherit; color: va
 .hud-digest.armed { border-color: var(--cyan); }
 .hud-release { margin-top: 4px; font-size: max(14px, 0.8em); max-width: 26ch; line-height: 1.25; }
 .hud-release:empty { display: none; }
+.hud-near { justify-self: end; grid-column: 1 / -1; text-align: right; font-size: max(14px, 0.9em); color: var(--cyan); }
+.hud-near:empty { display: none; }
 .title-learn { max-width: min(92vw, 720px); padding: 8px 16px; font-size: max(14px, min(1.6vw, 2.2vh)); line-height: 1.35; }
 .title-learn p { margin: 4px 0; }
 .floor-rule { margin: 0; font-family: 'Red Hat Display', sans-serif; font-weight: 700; font-size: 1.3em; line-height: 1.25; }
 .objectives, .arrivals, .misses, .decisions, .end-docs { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; line-height: 1.35; }
 .end-docs { font-size: 0.85em; word-break: break-word; }
+.floor-col { display: flex; flex-direction: column; gap: 8px; }
+.floor-term { margin: 0; line-height: 1.4; opacity: 0.95; }
+.compare { display: grid; gap: 6px; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(242, 245, 249, 0.25); background: rgba(6, 10, 18, 0.55); }
+.compare-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.compare-label { min-width: 8.5em; color: var(--muted); font-size: max(14px, 0.9em); }
+.compare .hud-digest { font-size: max(15px, 1em); }
+.compare-value { border-width: 2px; }
+.compare.ok .compare-value, .compare .hud-digest.match { border-color: #3ddc84; color: #3ddc84; }
+.compare.bad .compare-value { border-color: #ff9a3c; color: #ffb36b; }
+.compare-verdict { font-weight: 700; }
+.compare.ok .compare-verdict { color: #3ddc84; }
+.compare.bad .compare-verdict { color: #ffb36b; }
 .card-hint { margin: 0; color: var(--muted); font-size: max(14px, 0.85em); text-align: center; }
 .why-card .why-title { font-size: 1.25em; }
 .why-card.refused { border-color: #ff9a3c; }

@@ -21,7 +21,7 @@ const S = (page) => page.evaluate(() => ({ phase: __sns.phase, state: __sns.stat
   let s = await S(page);
   const id = await page.evaluate(() => __sns.rooms().booth[0]);
   check(s.ev && s.ev.tamperedCells.length >= 1, `booth room 1 (${id}) has a tampered commit (${s.ev && s.ev.tampered.join(',')})`);
-  const hud = await page.evaluate(() => document.querySelector('.hud-tr')?.textContent || '');
+  const hud = await page.evaluate(() => [...document.querySelectorAll('.hud-tr .hud-digest')].map((e) => e.textContent).join(' ') || '');
   check(s.ev.reviewed.every((d) => hud.includes(d)) && !s.ev.tampered.some((d) => hud.includes(d)), 'the HUD lists the reviewed digests, not the tampered one');
 
   // walk onto the tampered commit (booth room 1: Hatbot at 5,10, tampered commit at 6,9)
@@ -31,7 +31,8 @@ const S = (page) => page.evaluate(() => ({ phase: __sns.phase, state: __sns.stat
   await page.evaluate((r) => __sns.feed(r), route);
   await page.waitForFunction(() => !!document.querySelector('.why-card'), null, { timeout: 15000 }).catch(() => {});
   const why = await page.evaluate(() => document.querySelector('.why-card')?.textContent || '');
-  check(/Refused: tampered commit/.test(why) && /digest/.test(why), `a refusal shows a why card ("${why.slice(0, 90)}…")`);
+  check(/Stopped: this commit was not reviewed/.test(why) && /fingerprint/.test(why), `a refusal shows a why card in plain words ("${why.slice(0, 90)}…")`);
+  check(await page.locator('.why-card .compare.bad .compare-value').textContent() === s.ev.tampered[0], 'the why card shows the commit\'s fingerprint next to the reviewed list');
   await page.waitForTimeout(5200);
   s = await S(page);
   check(s.phase === 'lesson' && (await page.locator('.why-card').count()) === 1, 'the why card is still up after 5 s (play paused)');
@@ -40,6 +41,8 @@ const S = (page) => page.evaluate(() => ({ phase: __sns.phase, state: __sns.stat
   s = await S(page);
   check(s.phase === 'play' && s.state.status === 'play' && s.run.lives === lives0, `play resumes one step back, no life lost (lives ${s.run.lives})`);
   check(s.ev.tamperedCells.includes(t), 'the tampered commit is still there: the same check comes back');
+  const near = await page.evaluate(() => document.querySelector('.hud-near')?.textContent || '');
+  check(near === `Next to you: commit ${s.ev.tampered[0]}`, `the HUD reads out the fingerprint next to Hatbot ("${near}")`);
 
   // a missed question comes back at the next check
   await page.evaluate(() => __sns.review(1));
@@ -74,7 +77,7 @@ const S = (page) => page.evaluate(() => ({ phase: __sns.phase, state: __sns.stat
     await p2.waitForTimeout(500);
   }
   const end = await p2.evaluate(() => document.querySelector('.end')?.textContent || '');
-  check(/Game over/.test(end) && /You can now/.test(end) && /digest/.test(end), 'after a loss the end screen says what you can now do');
+  check(/Game over/.test(end) && /You can now/.test(end) && /fingerprint/.test(end), 'after a loss the end screen says what you can now do');
   check(/Next step/.test(end) && /Gatekeeper/.test(end) && /docs/.test(end), 'and names the next step and the docs');
   const open = process.env.SNS_EDITION === 'open';
   check(!open || !/Red Hat (Quay|Trusted|OpenShift|Advanced)/.test(end), 'the general edition names no Red Hat product');

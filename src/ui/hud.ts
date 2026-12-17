@@ -12,6 +12,8 @@ export interface HudData {
   reviewed: { d: string; taken: boolean }[];
   /** The release line: what the gate will check (signed digest, key, builder). */
   release: string;
+  /** What is next to Hatbot (a commit's fingerprint, a vault's label), so it can be compared with the list. */
+  near: string;
 }
 
 export interface HudActions { pause(): void; undo(): void; reset(): void; hint(): void; music(): void; sfx(): void; logoTap(): void }
@@ -45,7 +47,7 @@ export class Hud {
     // top-right: lives, commits, rays, power
     const tr = el('div', 'glass hud-panel hud-tr');
     const row = (label: string, key: string) => { const r = el('div', 'hud-row'); r.append(el('div', 'hud-label', label), this.ref(key, el('div', 'hud-icons'))); return r; };
-    tr.append(row(UI.lives, 'lives'), row('Reviewed digests', 'commits'), row(UI.rays, 'rays'), row(UI.power, 'power'), this.ref('release', el('div', 'hud-release hud-mono')));
+    tr.append(row(UI.lives, 'lives'), row('Reviewed list', 'commits'), this.ref('near', el('div', 'hud-near hud-mono')), row(UI.rays, 'rays'), row(UI.power, 'power'), this.ref('release', el('div', 'hud-release hud-mono')));
 
     // bottom bar
     const bb = el('div', 'glass hud-bottom');
@@ -95,6 +97,7 @@ export class Hud {
       return out;
     });
     this.set('release', d.release);
+    this.set('near', d.near);
     this.icons('rays', `${d.rays}`, () => { const out: Element[] = []; for (let i = 0; i < Math.min(d.rays, 8); i++) out.push(bolt()); if (!d.rays) out.push(el('span', 'hud-dim hud-mono', '0')); else if (d.rays > 8) out.push(el('span', 'hud-mono', `×${d.rays}`)); return out; });
     this.icons('power', `${d.power}`, () => (d.power ? [powerIcon(d.power), el('span', 'hud-power-name', d.power === 'bridge' ? 'Bridge' : d.power === 'hammer' ? 'Hammer' : 'Rewrite'), el('kbd', 'hud-power-key', 'E')] : [el('span', 'hud-dim', '—')]));
   }
@@ -136,11 +139,11 @@ export class Hud {
   }
 
   /** Tech tip callout with a dashed pointer to a screen point (target may be null). */
-  tip(id: string, target: { x: number; y: number } | null) {
-    const t = TIPS[id];
+  tip(id: string, target: { x: number; y: number } | null, text?: string, pill = 'TECH TIP') {
+    const t = text ?? TIPS[id]?.text;
     if (!t) return;
     this.clearTip();
-    const box = el('div', 'glass tip', '', el('span', 'pill-red tip-pill', 'TECH TIP'), el('span', 'tip-text', t.text));
+    const box = el('div', 'glass tip', '', el('span', 'pill-red tip-pill', pill), el('span', 'tip-text', t));
     this.tipLayer.append(box);
     if (target) {
       requestAnimationFrame(() => {

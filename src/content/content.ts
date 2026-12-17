@@ -66,10 +66,10 @@ export interface Tip { id: string; text: string }
 
 /** One-line tech tips (≤ 14 words) shown the first time each enemy, tile or power appears. */
 export const TIPS: Record<string, Tip> = {
-  commit: { id: 'commit', text: 'Each commit shows its digest. Take the ones on the reviewed list to open the vault.' },
+  commit: { id: 'commit', text: 'Each commit has a fingerprint over it. Take only the ones on the reviewed list (top right) to open the vault.' },
   vault: { id: 'vault', text: 'The vault builds from your commits and signs the release.' },
   gate: { id: 'gate', text: 'The deploy gate verifies the release before it lets it out.' },
-  relay: { id: 'relay', text: 'Tamper relays change whatever crosses them. Keep the signed release off them.' },
+  relay: { id: 'relay', text: 'Orange RELAY tiles change whatever crosses them. Once you carry the signed release, walk around them.' },
   block: { id: 'block', text: 'Config blocks can be pushed. Use them to block a line of sight.' },
   zombie: { id: 'zombie', text: 'A zombie process has exited, but its parent hasn’t collected it yet. Here it blocks the way.' },
   eye: { id: 'eye', text: 'A zero-day is a flaw nobody has patched yet. Limit its exposure.' },
@@ -109,7 +109,7 @@ export const HOW_TO_PLAY = [
   { title: 'Push', text: 'Walk into config blocks and capsules to push them. No pulling.' },
   { title: 'Ray', text: 'Space / A fires a container ray: capture an enemy for 8 seconds.' },
   { title: 'Commits → vault → gate', text: 'Collect every reviewed commit, take the signed release, exit through the gate.' },
-  { title: 'Check before you take', text: 'Read the digests, builders and tags. The gate checks them too, and refuses a wrong one.' },
+  { title: 'Check before you take', text: 'Read the label over a commit or a vault (its fingerprint, its builder) and compare it with the HUD. The gate checks it too, and stops a wrong one.' },
 ] as const;
 
 export const CREDITS: readonly string[] = OPEN_EDITION ? [

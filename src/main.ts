@@ -119,6 +119,8 @@ interface Play {
   phase: 'intro' | 'play' | 'caught' | 'cleared' | 'paused' | 'done' | 'lesson';
   /** Digests shown in this room: reviewed commits (by commit index) and tampered ones. */
   reviewed: string[]; tampered: string[];
+  /** Labels over commits and vaults (also read out in the HUD when Hatbot is next to one). */
+  labels: RoomLabels;
   phaseT: number; fly: number; tension: boolean; demo: Action[] | null; demoI: number; tips: string[]; tipT: number;
   /** Scripted input that still counts as normal play (tests). */
   scripted?: boolean;
@@ -153,7 +155,7 @@ function startRoom(id: string, opts: { intro?: boolean; demo?: Action[]; onDemoE
   const ghost = new HintGhost(view.scene);
   const camera = new THREE.PerspectiveCamera(REF.fov, 16 / 9, 0.1, 200);
   const intro = opts.intro !== false && !opts.demo;
-  const p: Play = { spec, session, view, ghost, camera, reviewed, tampered, phase: intro ? 'intro' : 'play', phaseT: 0, fly: intro && !reducedMotion() ? 0 : 1, tension: false, demo: opts.demo ?? null, demoI: 0, tips: [], tipT: 0, onDemoEnd: opts.onDemoEnd };
+  const p: Play = { spec, session, view, ghost, camera, reviewed, tampered, labels, phase: intro ? 'intro' : 'play', phaseT: 0, fly: intro && !reducedMotion() ? 0 : 1, tension: false, demo: opts.demo ?? null, demoI: 0, tips: [], tipT: 0, onDemoEnd: opts.onDemoEnd };
   play = p;
   session.onTick = (prev, cur) => onTick(p, prev, cur);
   mode = opts.demo ? 'demo' : 'room';
@@ -264,20 +266,53 @@ function frame(p: Play, t: number, dt: number) {
     music: settings.music && !settings.mute, sfx: settings.sfx && !settings.mute, mode: run?.mode ?? 'booth',
     reviewed: p.reviewed.map((d, k) => ({ d, k })).filter(({ k }) => !(p.session.L.lateMask & (1 << k)) || c.signed).map(({ d, k }) => ({ d, taken: !(c.commits & (1 << k)) && (!(p.session.L.lateMask & (1 << k)) || !!c.signed) })),
     release: releaseLine(p, c),
+    near: nearLabel(p, c),
   });
   fpsWatch(dt);
 }
 
 /** What the gate will check, in words (the evidence for this floor's decision). */
+/** What stands next to Hatbot, read out in the HUD so it can be compared with the list (no verdict). */
+function nearCells(c: State): number[] {
+  const out: number[] = [];
+  for (const [dc, dr] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) { const x = c.hc + dc, y = c.hr + dr; if (x >= 0 && y >= 0 && x < 11 && y < 11) out.push(idx(x, y)); }
+  return out;
+}
+function nearLabel(p: Play, c: State): string {
+  const L = p.session.L, around = nearCells(c);
+  for (const i of around) {
+    const k = L.commitCells.indexOf(i);
+    if (k >= 0 && c.commits & (1 << k)) return `Next to you: commit ${p.reviewed[k]}`;
+    const j = L.tamperedCells.indexOf(i);
+    if (j >= 0) return `Next to you: commit ${p.tampered[j]}`;
+    const v = L.vaultCells.indexOf(i);
+    if (v >= 0 && p.labels.vaults[v]) return `Next to you: ${p.labels.vaults[v].replace('\n', ' ')}`;
+    const d = L.decoyCells.indexOf(i);
+    if (d >= 0 && p.labels.decoys[d]) return `Next to you: ${p.labels.decoys[d].replace('\n', ' ')}`;
+  }
+  return '';
+}
+
+/** First floor-1 room of a run: the first time Hatbot stands next to a reviewed commit, show the check once. */
+function guideCheck(p: Play, c: State) {
+  if (p.demo || !run || p.spec.floor !== 1 || run.seenTips.has('guide') || p.phase !== 'play') return;
+  const L = p.session.L;
+  const k = L.commitCells.findIndex((cell, k) => c.commits & (1 << k) && !(L.lateMask & (1 << k)) && nearCells(c).includes(cell));
+  if (k < 0) return;
+  run.seenTips.add('guide');
+  const list = p.reviewed.filter((_, i) => !(L.lateMask & (1 << i))).join(', ');
+  showTipText(p, L.commitCells[k], `Check it like this: the commit next to you is ${p.reviewed[k]}. That is on the reviewed list (${list}), so it is safe to take. Check every commit: one is not on the list.`);
+}
+
 function releaseLine(p: Play, c: State): string {
   const L = p.session.L, id = p.spec.id;
-  if (L.lateMask && c.signed && !c.released) return c.commits ? `Signature is for ${releaseDigest(id)}; the build changed` : `Re-sign the new build ${releaseDigest(id, 1)}`;
+  if (L.lateMask && c.signed && !c.released) return c.commits ? `Signed fingerprint ${releaseDigest(id)} is out of date: the build changed` : `Sign the new build ${releaseDigest(id, 1)} at the second vault`;
   if (c.released) return `Release ${releaseDigest(id, L.lateMask ? 1 : 0)} · signed with ${SIGNING_KEY}`;
-  if (L.decoyKind.includes('swap')) return `Signed: ${IMAGE_TAG} @ ${releaseDigest(id)}`;
-  if (L.decoyKind.includes('laptop')) return 'Gate checks: provenance from the pipeline';
+  if (L.decoyKind.includes('swap')) return `Signed: ${IMAGE_TAG} with fingerprint ${releaseDigest(id)}`;
+  if (L.decoyKind.includes('laptop')) return 'Gate checks: built by the pipeline';
   if (c.signed) return `Release ${releaseDigest(id)} · signed with ${SIGNING_KEY}`;
   if (p.spec.floor === 5) return 'Gate checks: your admission policy';
-  return 'Gate checks: signature on the release digest';
+  return 'Gate checks: the release is signed and unchanged';
 }
 
 function onTick(p: Play, prev: State, cur: State) {
@@ -292,9 +327,10 @@ function onTick(p: Play, prev: State, cur: State) {
   if (cur.events.some((e) => e.e === 'fix-landed') && !p.demo) {
     p.phase = 'lesson';
     const l = lessonFor(6);
-    showScreen(SC.whyCard({ title: 'A fix landed after signing', what: `The build changed, so its digest changed: ${releaseDigest(p.spec.id)} is now ${releaseDigest(p.spec.id, 1)}. The old signature is for the old digest.`, answer: 'Take the fix commit, then sign again at the second vault.', refused: false, note: l.rule }, () => { if (play === p) { p.phase = 'play'; showScreen(null); } }));
+    showScreen(SC.whyCard({ title: 'A fix landed after signing', what: `The fix changed the build, so its fingerprint changed: ${releaseDigest(p.spec.id)} is now ${releaseDigest(p.spec.id, 1)}. The old signature fits only the old fingerprint.`, answer: 'Take the fix commit, then sign again at the second vault.', refused: false, note: l.rule }, () => { if (play === p) { p.phase = 'play'; showScreen(null); } }));
   }
   if (cur.status === 'cleared' && prev.status === 'play') { p.phase = 'cleared'; p.phaseT = 0; p.ghost.hide(); }
+  guideCheck(p, cur);
 }
 
 function onEvent(p: Play, e: GameEvent, cur: State) {
@@ -348,7 +384,7 @@ function afterCaught(p: Play) {
       if (old) old.fixed = false;
       else run.misses.push({ key, floor: w.floor, what: `${w.title}: ${w.what}`, answer: w.answer, why: lessonFor(w.floor).rule, fixed: false });
     }
-    showScreen(SC.whyCard({ title: w.title, what: w.what, answer: w.answer, refused: true, note: `Back one step. −${300} points.` }, () => {
+    showScreen(SC.whyCard({ title: w.title, what: w.what, answer: w.answer, refused: true, note: `Back one step. −${300} points.`, compare: w.compare }, () => {
       if (play !== p) return;
       p.session.rewind(); p.view.onTick(p.session.cur, p.session.cur);
       showScreen(null); p.phase = 'play';
@@ -507,6 +543,13 @@ function tipCell(p: Play, id: string): number | null {
     case 'capsule': { const m = s.mobs.find((x) => x.state === 'capsule' || x.state === 'raft'); return m ? idx(m.c, m.r) : idx(s.hc, s.hr); }
     default: return idx(s.hc, s.hr);
   }
+}
+
+function showTipText(p: Play, cell: number, text: string) {
+  const v = p.view.cellWorld(cell, 0.6).project(p.camera);
+  const r = canvas.getBoundingClientRect();
+  hud.tip('', { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height }, text, 'CHECK');
+  p.tipT = 10;
 }
 
 function showTip(p: Play, id: string) {

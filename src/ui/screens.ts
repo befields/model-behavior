@@ -9,7 +9,7 @@ import { loadSettings } from '../store';
 import type { ScoreRecord, Mode, Settings } from '../store';
 import type { RoomScore } from '../play/session';
 import type { LicenseEntry } from '../audio/pack';
-import { LEARN_LINES, NEXT_STEP, SIG_LABEL, CVE_LABEL, arrivals, decide, describeArrival, policyWhy, type FloorLesson, type Question, type Policy, type SigRule, type CveRule } from '../content/learning';
+import { LEARN_LINES, NEXT_STEP, SIG_LABEL, CVE_LABEL, arrivals, decide, describeArrival, policyWhy, type FloorLesson, type Compare, type Question, type Policy, type SigRule, type CveRule } from '../content/learning';
 
 export interface Screen {
   root: HTMLElement;
@@ -345,19 +345,35 @@ function heldCard(cls: string, build: (card: HTMLElement) => void, onDone: () =>
   return { root, confirm: finish, back: finish, any: () => {}, nav: () => true };
 }
 
-/** Floor card: the floor's rule and its objectives. */
+/** Side-by-side check: one value against the list it must be on (a fingerprint against the reviewed list). */
+function compareBox(k: Compare): HTMLElement {
+  const ok = k.list.includes(k.value);
+  const box = el('div', `compare ${ok ? 'ok' : 'bad'}`);
+  const one = el('div', 'compare-row'); one.append(el('span', 'compare-label', k.label), el('span', 'hud-digest hud-mono compare-value', k.value));
+  const list = el('div', 'compare-row'); list.append(el('span', 'compare-label', k.listLabel ?? 'Reviewed list'));
+  for (const d of k.list) list.append(el('span', `hud-digest hud-mono${d === k.value ? ' match' : ''}`, d));
+  box.append(one, list, el('div', 'compare-verdict', ok ? (k.okText ?? '✓ On the list: take it.') : (k.badText ?? '✗ Not on the list: leave it.')));
+  return box;
+}
+
+/** Floor card: the floor's rule in plain words, the idea behind it, and what to do. */
 export function floorCard(l: FloorLesson, label: string, name: string, onDone: () => void): Screen {
   return heldCard('floor-card', (c) => {
-    c.append(el('div', 'pill-red intro-pill', label), el('div', 'intro-floor', name.toUpperCase()), el('h2', 'floor-rule', l.rule));
-    c.append(el('div', 'hud-label', 'You’ll learn'));
-    const ul = el('ul', 'objectives'); for (const o of l.objectives) ul.append(el('li', '', o)); c.append(ul);
+    const a = el('div', 'floor-col'), b = el('div', 'floor-col');
+    a.append(el('div', 'pill-red intro-pill', label), el('div', 'intro-floor', name.toUpperCase()), el('h2', 'floor-rule', l.rule), el('p', 'floor-term', l.term));
+    for (const k of l.examples ?? []) b.append(compareBox(k));
+    b.append(el('div', 'hud-label', 'In this floor'));
+    const ul = el('ul', 'objectives'); for (const o of l.objectives) ul.append(el('li', '', o)); b.append(ul);
+    c.append(a, b);
   }, onDone, 700, 'Start');
 }
 
-/** Why card after a mistake: what happened, and the right move. */
-export function whyCard(w: { title: string; what: string; answer: string; refused: boolean; note: string }, onDone: () => void): Screen {
+/** Why card after a mistake: what happened, and the right move (with the comparison, when there is one). */
+export function whyCard(w: { title: string; what: string; answer: string; refused: boolean; note: string; compare?: Compare }, onDone: () => void): Screen {
   return heldCard(`why-card${w.refused ? ' refused' : ''}`, (c) => {
-    c.append(el('h2', 'panel-title why-title', w.title), el('p', 'why-what', w.what), el('p', 'why-answer', w.answer), el('p', 'why-note', w.note));
+    c.append(el('h2', 'panel-title why-title', w.title));
+    if (w.compare) c.append(compareBox(w.compare));
+    c.append(el('p', 'why-what', w.what), el('p', 'why-answer', w.answer), el('p', 'why-note', w.note));
   }, onDone, 900, 'Try again');
 }
 

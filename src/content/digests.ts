@@ -7,8 +7,22 @@ function hash(s: string): number {
 }
 const hex4 = (n: number) => (n & 0xffff).toString(16).padStart(4, '0');
 
+/**
+ * Digests shown on the reviewed commits of a room. Each starts with a different digit, so the list
+ * is easy to scan; a tampered commit then matches one of them only in its first two digits.
+ */
+export function commitDigests(roomId: string, n: number): string[] {
+  const out: string[] = [];
+  for (let k = 0; k < n; k++) {
+    for (let t = 0; ; t++) {
+      const d = hex4(hash(`${roomId}/c${k}${t ? `/${t}` : ''}`));
+      if (out.length >= 16 || !out.some((o) => o[0] === d[0])) { out.push(d); break; }
+    }
+  }
+  return out;
+}
 /** Digest shown on reviewed commit k of a room. */
-export function commitDigest(roomId: string, k: number): string { return hex4(hash(`${roomId}/c${k}`)); }
+export function commitDigest(roomId: string, k: number): string { return commitDigests(roomId, k + 1)[k]; }
 /**
  * Digest shown on tampered commit j: it starts like a reviewed one (the same first two digits) but
  * ends differently, so only a real comparison catches it.
