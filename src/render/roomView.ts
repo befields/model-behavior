@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { std, glow, sharedMaterials, type SharedMaterials } from './materials';
-import { makeTextures, type Textures } from './textures';
+import { makeTextures, canvasTex, type Textures } from './textures';
 import { addLights } from './lights';
 import { addEnvironment } from './environment';
 import { buildHatbot, type Hatbot } from './hatbot';
@@ -11,7 +11,7 @@ import { buildEye, buildZombie, buildCron, buildBomb } from './enemies';
 import { buildGate, buildVault, buildCommit, makeConfigBlockFactory, makeMiniRackFactory } from './props';
 import { buildDaemon, buildMonolith, buildRunaway, buildRootkit, makeLegacyFactory, makeFenceFactory, makeHotPathFactory, makeBridgeFactory, makeRayIcon, particleTexture } from './actors';
 import { theme, addBackdrop, type Theme } from './themes';
-import { DV, N, col, row, idx, blocksSight, CAPSULE_TICKS, BLINK_TICKS, type Level } from '../game/sim';
+import { DV, N, col, row, idx, blocksSight, decoyOpen, CAPSULE_TICKS, BLINK_TICKS, type Level } from '../game/sim';
 import type { Dir, GameEvent, Mob, State } from '../game/types';
 
 export const tileX = (c: number) => c - 5;
@@ -21,7 +21,33 @@ const EYE_YAW: Record<Dir, number> = { W: 0, S: Math.PI / 2, E: Math.PI, N: -Mat
 const ARROW_ROT: Record<string, number> = { '^': 0, '<': Math.PI / 2, v: Math.PI, '>': -Math.PI / 2 };
 const ease = (t: number) => t * t * (3 - 2 * t);
 
-export interface RoomViewOpts { shadows: boolean; shadowMapSize: number; reducedMotion: boolean; classic: boolean }
+/** Text shown over things on the board: the evidence the player checks (digests, builders, tags). */
+export interface RoomLabels { commits: string[]; tampered: string[]; vaults: string[]; decoys: string[] }
+export interface RoomViewOpts { shadows: boolean; shadowMapSize: number; reducedMotion: boolean; classic: boolean; labels?: RoomLabels }
+
+/** A flat text tag that always faces the camera. Text only, no colour code: the words are the evidence. */
+/** A label that always faces the camera, sized to its text (world units per canvas pixel x `scale`). */
+function textSprite(text: string, scale = 1): THREE.Sprite {
+  const lines = text.split('\n');
+  const px = 112, lh = 128, pad = 34;
+  const font = `800 ${px}px "Red Hat Mono", ui-monospace, monospace`;
+  const meas = document.createElement('canvas').getContext('2d')!;
+  meas.font = font;
+  const tw = Math.max(...lines.map((l) => meas.measureText(l).width));
+  const cw = Math.ceil(tw + pad * 2), ch = lh * lines.length + 24;
+  const tex = canvasTex(cw, ch, (g) => {
+    g.fillStyle = 'rgba(6,10,18,0.9)';
+    g.beginPath(); g.roundRect(5, 5, cw - 10, ch - 10, 30); g.fill();
+    g.strokeStyle = 'rgba(242,245,249,0.95)'; g.lineWidth = 7; g.stroke();
+    g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = font;
+    lines.forEach((l, i) => g.fillText(l, cw / 2, 12 + lh * i + lh / 2));
+  });
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false }));
+  const k = 0.0039 * scale;
+  sp.scale.set(cw * k, ch * k, 1);
+  sp.renderOrder = 10;
+  return sp;
+}
 
 interface MobView { root: THREE.Group; model: THREE.Object3D; shell: THREE.Mesh; ring: THREE.Mesh; zs: THREE.Sprite | null; spin?: THREE.Object3D; tip?: THREE.Object3D; baseScale: number; kind: string; dissolve: number }
 interface Particle { s: THREE.Sprite; v: THREE.Vector3; life: number; max: number; grow: number; fade: boolean; gravity: number }
@@ -41,6 +67,8 @@ export class RoomView {
   private blocks: THREE.Group[] = [];
   private commits: { root: THREE.Group; gem: THREE.Group; light: THREE.PointLight; core: THREE.Mesh; icon: THREE.Sprite | null; taken: boolean }[] = [];
   private vaults: { root: THREE.Group; pivot: THREE.Group; rays: THREE.Mesh; light: THREE.PointLight; plate: THREE.Mesh; open: number; target: number; signed: boolean }[] = [];
+  private decoys: { root: THREE.Group; pivot: THREE.Group; rays: THREE.Mesh; light: THREE.PointLight; open: number }[] = [];
+  private fakes: THREE.Group[] = [];
   private gate: ReturnType<typeof buildGate>;
   private gateOpen = 0;
   private mobs: MobView[] = [];
@@ -106,8 +134,24 @@ export class RoomView {
       const plate = v.root.children.find((c) => (c as THREE.Mesh).isMesh && c.position.z > 0.38 && c.position.y > 0.4) as THREE.Mesh;
       v.root.position.set(tileX(col(vi)), 0, tileZ(row(vi)));
       scene.add(v.root);
+      const vl = opts.labels?.vaults[this.vaults.length];
+      if (vl) { const t = textSprite(vl, 0.8); t.position.y = 1.9; v.root.add(t); }
       this.vaults.push({ root: v.root, pivot, rays, light, plate, open: 0, target: 0, signed: false });
     }
+    // decoy vaults: the same model as the real one; only the label (builder, digest) tells them apart
+    L.decoyCells.forEach((di, k) => {
+      const v = buildVault();
+      const pivot = new THREE.Group(); pivot.position.set(0, 0.66, -0.4);
+      v.root.remove(v.lid); v.lid.position.set(0, 0, 0.4); pivot.add(v.lid); v.root.add(pivot);
+      const rays = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.55, 2.4, 20, 1, true), new THREE.MeshBasicMaterial({ color: '#ffd76a', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+      rays.position.y = 1.7; v.root.add(rays);
+      const light = new THREE.PointLight('#ffcc4d', 0, 3, 2); light.position.y = 1; v.root.add(light);
+      v.root.position.set(tileX(col(di)), 0, tileZ(row(di)));
+      const dl = opts.labels?.decoys[k];
+      if (dl) { const t = textSprite(dl, 0.8); t.position.y = 1.9; v.root.add(t); }
+      scene.add(v.root);
+      this.decoys.push({ root: v.root, pivot, rays, light, open: 0 });
+    });
     // ---------- blocks ----------
     const block = makeConfigBlockFactory(tex);
     for (const bi of s.blocks) { const b = block(); b.position.set(tileX(col(bi)), 0, tileZ(row(bi))); scene.add(b); this.blocks.push(b); }
@@ -123,8 +167,19 @@ export class RoomView {
         c.light.color.set('#4ad8ff');
         icon = rayIcon(); c.root.add(icon);
       }
+      const lb = opts.labels?.commits[k];
+      if (lb) { const t = textSprite(lb); t.position.y = icon ? 1.45 : 1.25; c.root.add(t); }
       scene.add(c.root);
       this.commits.push({ root: c.root, gem: c.gem, light: c.light, core, icon, taken: false });
+    });
+    // tampered commits look exactly like reviewed ones; only the digest differs
+    L.tamperedCells.forEach((ti, j) => {
+      const c = buildCommit();
+      c.root.position.set(tileX(col(ti)), 0, tileZ(row(ti)));
+      const lb = opts.labels?.tampered[j];
+      if (lb) { const t = textSprite(lb); t.position.y = 1.25; c.root.add(t); }
+      scene.add(c.root);
+      this.fakes.push(c.gem);
     });
     // ---------- enemies ----------
     for (const mob of s.mobs) this.mobs.push(this.buildMob(mob));
@@ -153,6 +208,16 @@ export class RoomView {
     const bridge = makeBridgeFactory();
     const mudMat = std('#ffffff', { map: tex.mudTex, roughness: 0.95, metalness: 0 });
     const mudGeo = new THREE.BoxGeometry(0.98, 0.04, 0.98);
+    const relayTex = canvasTex(128, 128, (g, w, h) => {
+      g.fillStyle = '#1d1424'; g.fillRect(0, 0, w, h);
+      g.strokeStyle = '#ff9a3c'; g.lineWidth = 6; g.setLineDash([12, 8]); g.strokeRect(8, 8, w - 16, h - 16); g.setLineDash([]);
+      g.fillStyle = '#ffd2a6'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = '700 46px ui-monospace, monospace'; g.fillText('!', w / 2, h / 2 - 14);
+      g.font = '700 22px ui-monospace, monospace'; g.fillText('TRICK', w / 2, h / 2 + 30);
+    });
+    const relayMat = std('#ffffff', { map: relayTex, emissive: '#ffffff', emissiveMap: relayTex, emissiveIntensity: 0.55, roughness: 0.6, metalness: 0.2 });
+    const relayGeo = new THREE.BoxGeometry(0.96, 0.05, 0.96);
+    const relayTile = () => { const m = new THREE.Mesh(relayGeo, relayMat); m.receiveShadow = true; m.position.y = 0.025; return m; };
     const packetMat = glow('#bff4ff', 3), packetGeo = new THREE.BoxGeometry(0.12, 0.08, 0.12);
     const put = (o: THREE.Object3D, c: number, r: number, y = 0) => { o.position.set(tileX(c), y, tileZ(r)); this.terrain.add(o); };
     const at = (c: number, r: number) => tiles[idx(c, r)];
@@ -166,6 +231,7 @@ export class RoomView {
         const along = (c > 0 && '~x='.includes(at(c - 1, r))) || (c < N - 1 && '~x='.includes(at(c + 1, r)));
         put(bridge(along), c, r);
       } else if (ch === 'm') { const mud = new THREE.Mesh(mudGeo, mudMat); mud.receiveShadow = true; put(mud, c, r, 0.02); }
+      else if (ch === 't') put(relayTile(), c, r, 0.0);
       else if (ARROW_ROT[ch] !== undefined) {
         const a = new THREE.Mesh(new THREE.PlaneGeometry(0.86, 0.86), new THREE.MeshStandardMaterial({ color: '#2a2214', emissive: '#ffffff', emissiveMap: tex.arrowTex, emissiveIntensity: 1.6, roughness: 0.5 }));
         a.rotation.set(-Math.PI / 2, 0, ARROW_ROT[ch]); a.receiveShadow = true; put(a, c, r, 0.012);
@@ -394,6 +460,16 @@ export class RoomView {
       v.rays.rotation.y = this.time * 0.5;
       v.light.intensity = rays * 5;
       if (v.plate) (v.plate.material as THREE.MeshStandardMaterial).emissive.set(signed ? '#5cff8a' : '#ffcc4d');
+    });
+    this.fakes.forEach((g, j) => { const ci = this.L.tamperedCells[j]; const phase = col(ci) * 0.7 + row(ci) * 0.3; g.position.y = 0.55 + Math.sin(this.time * 2 + phase) * 0.05 * amount; g.rotation.y = 0.35 + Math.sin(this.time * 0.9 + phase) * 0.5 * amount; });
+    this.decoys.forEach((v, k) => {
+      const t = decoyOpen(this.L, s, k) && !s.released ? 1 : 0;
+      v.open += (t - v.open) * Math.min(1, dt * 4 || (amount === 0 ? 1 : 0));
+      if (amount === 0 && dt === 0) v.open = t;
+      v.pivot.rotation.x = -v.open * 1.9;
+      (v.rays.material as THREE.MeshBasicMaterial).opacity = v.open * (0.35 + 0.1 * Math.sin(this.time * 4));
+      v.rays.rotation.y = this.time * 0.5;
+      v.light.intensity = v.open * 5;
     });
     const gt = s.released ? 1 : 0;
     this.gateOpen += (gt - this.gateOpen) * Math.min(1, dt * 3);

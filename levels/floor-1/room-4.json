@@ -1,12 +1,12 @@
 {
   "id": "f1-r4",
-  "name": "One Shot Budget",
+  "name": "One Shot",
   "floor": 1,
   "room": 4,
   "theme": "source-repo",
   "music": "floor1",
-  "concept": "One ray, two eyes. Block the one you can; spend the ray where nothing else works.",
-  "takeaway": "Security budgets are finite: spend them where no cheaper control exists.",
+  "concept": "One capture ray, two Eyes. Block the one you can; shoot the other.",
+  "takeaway": "Save your one ray for where nothing else works.",
   "patterns": [
     "P8",
     "P1"
@@ -25,7 +25,7 @@
     "........##.",
     ".##.#.####.",
     "....#.##...",
-    ".H..#.#...E",
+    ".H.T#.#...E",
     ".##.#.#.#.#",
     "C...#.#C..."
   ],

@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
-    "validate": "node tools/solver/validate.ts && node tools/check-music.ts && node tests/rules-test.ts",
+    "validate": "node tools/solver/validate.ts && node tools/check-music.ts && node tests/rules-test.ts && node tests/learning-test.ts",
     "build": "npm run validate && tsc --noEmit && vite build && node tools/postbuild.mjs",
     "build:fast": "tsc --noEmit && vite build && node tools/postbuild.mjs",
     "build:open": "tsc --noEmit && vite build --mode open && node tools/postbuild.mjs --open",

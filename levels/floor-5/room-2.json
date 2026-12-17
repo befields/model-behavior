@@ -1,12 +1,12 @@
 {
   "id": "f5-r2",
-  "name": "Rootkit Quarantine",
+  "name": "Lurker Lockdown",
   "floor": 5,
   "room": 2,
   "theme": "cluster-admission",
   "music": "floor5",
-  "concept": "The rootkit wakes on your last commit. Charge the monolith into its doorway first.",
-  "takeaway": "Contain the threat first; then trigger the change.",
+  "concept": "The Lurker wakes on your last card. Push the Monolith into its doorway first.",
+  "takeaway": "Block the threat first, then set it off.",
   "patterns": [
     "P7",
     "P10"
@@ -25,7 +25,7 @@
     "#.x.#.#####",
     "#C..#M#####",
     "#.x.x######",
-    "#C.H..C####",
+    "#CTH..C####",
     "###########"
   ],
   "meta": {}

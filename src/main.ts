@@ -8,7 +8,7 @@ import { RoomView } from './render/roomView';
 import { HintGhost } from './render/hintGhost';
 import { theme as themeOf } from './render/themes';
 import { normalizeRoom, validateRoom } from './game/schema';
-import { watchedCells, idx, col, row, DIRS, TICK_MS, loadLevel, step as stepSim } from './game/sim';
+import { watchedCells, idx, col, row, DIRS, TICK_MS, loadLevel, step as stepSim, isRefusal } from './game/sim';
 import type { Action, Dir, RoomSpec, State, GameEvent } from './game/types';
 import { RoomSession, scoreRoom, type Par, type RoomScore } from './play/session';
 import { Input, attachSwipe, type Cmd } from './play/input';
@@ -22,6 +22,8 @@ import * as SC from './ui/screens';
 import { adminScreen, beatPreviewScreen } from './ui/admin';
 import { el } from './ui/dom';
 import { UI, FLOORS, GAME } from './content/content';
+import { lessonFor, refusalWhy, CAUGHT_WHY, dataCards, badCard, oneLine, MODEL_LABEL, DOCS_LABEL, DEFAULT_POLICY, NEXT_STEP, LESSONS, type Policy, type Question } from './content/learning';
+import type { RoomLabels } from './render/roomView';
 import * as store from './store';
 
 // ---------------------------------------------------------------- rooms
@@ -47,6 +49,14 @@ function parOf(id: string): Par {
   const s = SOL.rooms?.[id];
   if (!s) return { moves: 30, seconds: 30, solution: '' };
   return { moves: s.solution.replace(/\./g, '').length, seconds: s.parTime, solution: s.solution };
+}
+
+/** The labels printed on the board: a fact over each data card, a model or docs label over each lab. */
+function labelsFor(L: ReturnType<typeof loadLevel>['level'], reviewed: string[], tampered: string[]): RoomLabels {
+  const hasLaptop = L.decoyKind.includes('laptop'), hasSwap = L.decoyKind.includes('swap');
+  const vaults = L.vaultCells.map(() => (hasSwap ? DOCS_LABEL.current : hasLaptop ? MODEL_LABEL.open : ''));
+  const decoys = L.decoyKind.map((k) => (k === 'swap' ? DOCS_LABEL.outdated : MODEL_LABEL.mystery));
+  return { commits: reviewed, tampered, vaults, decoys };
 }
 
 // ---------------------------------------------------------------- setup
@@ -89,17 +99,28 @@ interface Run {
   mode: store.Mode; rooms: string[]; index: number; score: number; lives: number; stars: number[];
   hints: number; undos: number; runId: string; started: number; secondsBefore: number; threeStars: number; practice: boolean;
   seenTips: Set<string>;
+  /** Supply-chain mistakes and missed questions, for the why cards, the comeback and the end screen. */
+  misses: MissRec[];
+  /** Missed questions waiting for their second try. */
+  retry: Question[];
+  policy: Policy | null;
+  floorsSeen: Set<number>;
 }
+interface MissRec { key: string; floor: number; what: string; answer: string; why: string; fixed: boolean }
 let run: Run | null = null;
 
 function newRun(m: store.Mode, rooms: string[], practice = false): Run {
-  return { mode: m, rooms, index: 0, score: 0, lives: 3, stars: [], hints: 0, undos: 0, runId: store.uuid(), started: performance.now(), secondsBefore: 0, threeStars: 0, practice, seenTips: new Set() };
+  return { mode: m, rooms, index: 0, score: 0, lives: 3, stars: [], hints: 0, undos: 0, runId: store.uuid(), started: performance.now(), secondsBefore: 0, threeStars: 0, practice, seenTips: new Set(), misses: [], retry: [], policy: null, floorsSeen: new Set() };
 }
 
 // ---------------------------------------------------------------- room play
 interface Play {
   spec: RoomSpec; session: RoomSession; view: RoomView; ghost: HintGhost; camera: THREE.PerspectiveCamera;
-  phase: 'intro' | 'play' | 'caught' | 'cleared' | 'paused' | 'done';
+  phase: 'intro' | 'play' | 'caught' | 'cleared' | 'paused' | 'done' | 'lesson';
+  /** Labels of the good data cards (by commit index) and of the false ones (by tampered index). */
+  reviewed: string[]; tampered: string[];
+  /** Labels over commits and vaults (also read out in the HUD when Hatbot is next to one). */
+  labels: RoomLabels;
   phaseT: number; fly: number; tension: boolean; demo: Action[] | null; demoI: number; tips: string[]; tipT: number;
   /** Scripted input that still counts as normal play (tests). */
   scripted?: boolean;
@@ -126,11 +147,14 @@ function startRoom(id: string, opts: { intro?: boolean; demo?: Action[]; onDemoE
   if (!spec) { goTitle(); return; }
   disposePlay();
   const session = new RoomSession(spec, parOf(id));
-  const view = new RoomView(session.L, session.cur, roomViewOpts());
+  const reviewed = dataCards(spec.id, session.L.commitCells.length);
+  const tampered = session.L.tamperedCells.map((_, j) => badCard(spec.id, j, reviewed));
+  const labels = labelsFor(session.L, reviewed, tampered);
+  const view = new RoomView(session.L, session.cur, { ...roomViewOpts(), labels });
   const ghost = new HintGhost(view.scene);
   const camera = new THREE.PerspectiveCamera(REF.fov, 16 / 9, 0.1, 200);
   const intro = opts.intro !== false && !opts.demo;
-  const p: Play = { spec, session, view, ghost, camera, phase: intro ? 'intro' : 'play', phaseT: 0, fly: intro && !reducedMotion() ? 0 : 1, tension: false, demo: opts.demo ?? null, demoI: 0, tips: [], tipT: 0, onDemoEnd: opts.onDemoEnd };
+  const p: Play = { spec, session, view, ghost, camera, reviewed, tampered, labels, phase: intro ? 'intro' : 'play', phaseT: 0, fly: intro && !reducedMotion() ? 0 : 1, tension: false, demo: opts.demo ?? null, demoI: 0, tips: [], tipT: 0, onDemoEnd: opts.onDemoEnd };
   play = p;
   session.onTick = (prev, cur) => onTick(p, prev, cur);
   mode = opts.demo ? 'demo' : 'room';
@@ -143,9 +167,17 @@ function startRoom(id: string, opts: { intro?: boolean; demo?: Action[]; onDemoE
   hud.clearTip();
   audio.playTrack(trackFor(spec));
   audio.setLayers({ idle: false, tension: false, full: false });
-  if (intro) {
-    showScreen(SC.introCard(spec.floor, spec.room, spec.name, spec.concept, () => { if (play === p && p.phase === 'intro') beginPlay(p); }, 1500), false);
-  } else { showScreen(null); beginPlay(p); }
+  const newFloor = !!run && !run.floorsSeen.has(spec.floor) && !opts.demo;
+  if (run && !opts.demo) run.floorsSeen.add(spec.floor);
+  const begin = () => { if (play === p && p.phase === 'intro') beginPlay(p); };
+  const label = spec.floor === 6 ? 'FINAL ROOM' : `FLOOR ${spec.floor} | ROOM ${spec.room}`;
+  const floorName = FLOORS.find((x) => x.floor === spec.floor)?.name ?? '';
+  // floor 5: the player writes the admission policy before the first room of the floor
+  const afterCard = () => { if (spec.floor === 5 && run && !run.policy && !opts.demo) editPolicy(p, DEFAULT_POLICY, '', begin); else begin(); };
+  if (newFloor && opts.intro !== false) showScreen(SC.floorCard(lessonFor(spec.floor), label, floorName, afterCard));
+  else if (intro) showScreen(SC.introCard(spec.floor, spec.room, spec.name, spec.concept, afterCard, 2600), false);
+  else if (spec.floor === 5 && run && !run.policy && !opts.demo) afterCard();
+  else { showScreen(null); beginPlay(p); }
   if (opts.demo) hud.toast('DEMO · press any key', 4000);
   requestAnimationFrame(() => stage.resize());
 }
@@ -204,7 +236,7 @@ function frame(p: Play, t: number, dt: number) {
   } else if (p.phase === 'caught' || p.phase === 'cleared') s.advance(dt * 1000, null);
 
   p.phaseT += dt;
-  if (p.phase === 'caught' && p.phaseT > 1.0) afterCaught(p);
+  if (p.phase === 'caught' && p.phaseT > 0.7) afterCaught(p);
   if (p.phase === 'cleared' && p.phaseT > 1.1) afterCleared(p);
 
   p.view.update(s.prev, s.cur, s.alpha, t, dt, amount());
@@ -222,7 +254,8 @@ function frame(p: Play, t: number, dt: number) {
 
   // HUD
   const c = s.cur;
-  const objective = c.released ? UI.objectiveReleased : c.vaults ? UI.objectiveVaultOpen : UI.objective;
+  const lesson = lessonFor(p.spec.floor);
+  const objective = c.released ? UI.objectiveReleased : c.vaults ? UI.objectiveVaultOpen : lesson.objective;
   const pw = p.session.L.power;
   hud.update({
     score: run?.score ?? 0, hi: store.hiScore(run?.mode ?? 'booth'), floor: p.spec.floor, room: p.spec.room, name: p.spec.name, objective,
@@ -230,8 +263,53 @@ function frame(p: Play, t: number, dt: number) {
     powerArmed: !!pw && !c.powerGiven && c.taken === pw.after - 1,
     moves: s.stats.moves, par: s.par.moves, seconds: s.seconds, parSeconds: s.par.seconds,
     music: settings.music && !settings.mute, sfx: settings.sfx && !settings.mute, mode: run?.mode ?? 'booth',
+    reviewed: [],
+    release: releaseLine(p, c),
+    near: nearLabel(p, c),
   });
   fpsWatch(dt);
+}
+
+/** What the gate will check, in words (the evidence for this floor's decision). */
+/** What stands next to Hatbot, read out in the HUD so it can be compared with the list (no verdict). */
+function nearCells(c: State): number[] {
+  const out: number[] = [];
+  for (const [dc, dr] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) { const x = c.hc + dc, y = c.hr + dr; if (x >= 0 && y >= 0 && x < 11 && y < 11) out.push(idx(x, y)); }
+  return out;
+}
+function nearLabel(p: Play, c: State): string {
+  const L = p.session.L, around = nearCells(c);
+  for (const i of around) {
+    const k = L.commitCells.indexOf(i);
+    if (k >= 0 && c.commits & (1 << k)) return `Next to you: “${oneLine(p.reviewed[k])}”`;
+    const j = L.tamperedCells.indexOf(i);
+    if (j >= 0) return `Next to you: “${oneLine(p.tampered[j])}”`;
+    const v = L.vaultCells.indexOf(i);
+    if (v >= 0 && p.labels.vaults[v]) return `Next to you: ${oneLine(p.labels.vaults[v])}`;
+    const d = L.decoyCells.indexOf(i);
+    if (d >= 0 && p.labels.decoys[d]) return `Next to you: ${oneLine(p.labels.decoys[d])}`;
+  }
+  return '';
+}
+
+/** First floor-1 room of a run: the first time Hatbot stands next to a true data card, show the check once. */
+function guideCheck(p: Play, c: State) {
+  if (p.demo || !run || p.spec.floor !== 1 || run.seenTips.has('guide') || p.phase !== 'play') return;
+  const L = p.session.L;
+  const k = L.commitCells.findIndex((cell, k) => c.commits & (1 << k) && !(L.lateMask & (1 << k)) && nearCells(c).includes(cell));
+  if (k < 0) return;
+  run.seenTips.add('guide');
+  showTipText(p, L.commitCells[k], `Read it like this: this card says “${oneLine(p.reviewed[k])}”. That is true, so it is good training data: collect it. Read every card: one is false.`);
+}
+
+function releaseLine(p: Play, c: State): string {
+  const L = p.session.L;
+  if (L.lateMask && c.signed && !c.released) return c.commits ? 'New data arrived: collect it' : 'Fine-tune the model at the second lab';
+  if (c.released) return p.spec.floor === 3 ? 'Model ready · walk around the TRICK tiles' : 'Model ready · take it to the gate';
+  if (L.decoyKind.includes('swap')) return 'Gate checks: the model looks up current docs';
+  if (L.decoyKind.includes('laptop')) return 'Gate checks: you can see where the model came from';
+  if (p.spec.floor === 5) return 'Gate checks: your guardrails';
+  return 'Gate checks: the model learned only true data';
 }
 
 function onTick(p: Play, prev: State, cur: State) {
@@ -243,7 +321,13 @@ function onTick(p: Play, prev: State, cur: State) {
   p.tension = false;
   for (const d of DIRS) { const dc = d === 'E' ? 1 : d === 'W' ? -1 : 0, dr = d === 'S' ? 1 : d === 'N' ? -1 : 0; const c = cur.hc + dc, r = cur.hr + dr; if (c >= 0 && r >= 0 && c < 11 && r < 11 && watched.has(idx(c, r))) p.tension = true; }
   if (cur.status === 'caught' && prev.status === 'play') { p.phase = 'caught'; p.phaseT = 0; p.ghost.hide(); }
+  if (cur.events.some((e) => e.e === 'fix-landed') && !p.demo) {
+    p.phase = 'lesson';
+    const l = lessonFor(6);
+    showScreen(SC.whyCard({ title: 'New data arrived', what: 'Your model is trained, but there is something new it should know. You do not need a new model: train this one a little further.', answer: 'Collect the new data cards, then fine-tune the model at the second lab.', refused: false, note: l.rule }, () => { if (play === p) { p.phase = 'play'; showScreen(null); } }));
+  }
   if (cur.status === 'cleared' && prev.status === 'play') { p.phase = 'cleared'; p.phaseT = 0; p.ghost.hide(); }
+  guideCheck(p, cur);
 }
 
 function onEvent(p: Play, e: GameEvent, cur: State) {
@@ -255,9 +339,9 @@ function onEvent(p: Play, e: GameEvent, cur: State) {
       audio.sfx(e.ray ? 'commitRay' : 'commit'); audio.stinger(e.ray ? 'commitRay' : 'commit');
       if (e.ray) hud.toast('+2 container rays', 1400, 'ray');
       break;
-    case 'power-armed': hud.toast('Next commit awards a power', 1600); break;
+    case 'power-armed': hud.toast('Next data card awards a power', 1600); break;
     case 'power-ready': {
-      const name = e.power === 'bridge' ? 'Service Mesh Bridge' : e.power === 'hammer' ? 'Refactor Hammer' : 'Route Rewrite';
+      const name = e.power === 'bridge' ? 'Bridge' : e.power === 'hammer' ? 'Hammer' : 'Flip';
       hud.toast(`${name} ready: face a target and press E`, 2600, 'power');
       if (run && !run.seenTips.has(e.power)) { run.seenTips.add(e.power); p.tips.unshift(e.power); p.tipT = 0; }
       break;
@@ -276,8 +360,8 @@ function onEvent(p: Play, e: GameEvent, cur: State) {
     case 'asleep': audio.sfx('asleep'); break;
     case 'charge': audio.sfx('charge'); break;
     case 'shot': audio.sfx('shot'); break;
-    case 'wake': hud.toast('The vault is open, and late threats are awake!', 1800, 'warn'); break;
-    case 'caught': audio.sfx('caught'); audio.stinger('caught'); hud.toast(UI.caught, 1000, 'warn'); break;
+    case 'wake': hud.toast('The lab is open, and late threats are awake!', 1800, 'warn'); break;
+    case 'caught': audio.sfx(isRefusal(e.by) ? 'bump' : 'caught'); if (!isRefusal(e.by)) audio.stinger('caught'); hud.toast(isRefusal(e.by) ? 'Refused' : UI.caught, 1000, 'warn'); break;
     case 'cleared': audio.stinger('clear'); break;
   }
   void cur;
@@ -285,19 +369,71 @@ function onEvent(p: Play, e: GameEvent, cur: State) {
 
 function afterCaught(p: Play) {
   if (p.demo && !p.scripted) { p.session.reset(); p.demoI = 0; p.phase = 'play'; return; }
-  p.phase = 'done';
-  if (run && !run.practice) {
-    run.lives--;
-    if (run.lives <= 0) { endRun(false); return; }
+  const by = p.session.cur.caughtBy;
+  p.phase = 'lesson';
+  if (isRefusal(by)) {
+    // a supply-chain mistake: explain it, step back one move, no life lost (the trap is still there: try again)
+    const ti = p.session.L.tamperedCells.indexOf(idx(p.session.cur.hc, p.session.cur.hr));
+    const w = refusalWhy(by, { bad: ti >= 0 ? p.tampered[ti] : undefined });
+    if (run) {
+      const key = `room:${by}`;
+      const old = run.misses.find((m) => m.key === key);
+      if (old) old.fixed = false;
+      else run.misses.push({ key, floor: w.floor, what: `${w.title}: ${w.what}`, answer: w.answer, why: lessonFor(w.floor).rule, fixed: false });
+    }
+    showScreen(SC.whyCard({ title: w.title, what: w.what, answer: w.answer, refused: true, note: `Back one step. −${300} points.`, compare: w.compare }, () => {
+      if (play !== p) return;
+      p.session.rewind(); p.view.onTick(p.session.cur, p.session.cur);
+      showScreen(null); p.phase = 'play';
+    }));
+    return;
   }
-  p.session.reset();
-  audio.sfx('reset');
-  p.phase = 'play';
+  const w = CAUGHT_WHY[by] ?? { title: UI.caught, what: 'A threat caught you.', answer: 'Watch the threats and plan your route.' };
+  const lastLife = !!run && !run.practice && run.lives <= 1;
+  showScreen(SC.whyCard({ title: w.title, what: w.what, answer: w.answer, refused: false, note: run && !run.practice ? (lastLife ? 'That was your last life.' : `The room restarts. ${run.lives - 1} ${run.lives - 1 === 1 ? 'life' : 'lives'} left.`) : 'The room restarts.' }, () => {
+    if (play !== p) return;
+    showScreen(null);
+    if (run && !run.practice) {
+      run.lives--;
+      if (run.lives <= 0) { p.phase = 'done'; endRun(false); return; }
+    }
+    p.session.reset(); p.view.onTick(p.session.cur, p.session.cur);
+    audio.sfx('reset');
+    p.phase = 'play';
+  }));
+}
+
+/** Floor 5: edit the policy (again), then carry on. */
+function editPolicy(p: Play, start: Policy, note: string, then: () => void) {
+  p.phase = 'lesson';
+  showScreen(SC.policyScreen(start, p.spec.room, (pol) => { if (run) run.policy = pol; if (play !== p) return; p.phase = 'intro'; then(); }, note));
+}
+
+/** Floor 5, at the gate: run the player's policy on the arrivals; a wrong call is a miss and the policy is fixed until it is right. */
+function admissionCheck(p: Play, then: () => void) {
+  const r = run!;
+  const pol = r.policy ?? DEFAULT_POLICY;
+  showScreen(SC.admissionScreen(pol, p.spec.room, reducedMotion(), (right) => {
+    const key = 'policy';
+    const old = r.misses.find((m) => m.key === key);
+    if (right) { if (old) old.fixed = true; then(); return; }
+    if (!old) r.misses.push({ key, floor: 5, what: 'Guardrails: the assistant answered a request it should block, or blocked a good one.', answer: 'Block private data and harmful requests, answer long requests, and check requests from inside the company too.', why: 'A request can be harmful or try to trick the assistant wherever it comes from, and a long request can still be a good one.', fixed: false });
+    else old.fixed = false;
+    showScreen(SC.policyScreen(pol, p.spec.room, (np) => { r.policy = np; admissionCheck(p, then); }, 'Change the guardrails so the assistant answers only the good request, then the gate checks again.'));
+  }));
 }
 
 function afterCleared(p: Play) {
   p.phase = 'done';
   if (p.demo && !p.scripted) { const f = p.onDemoEnd; f ? f() : goTitle(); return; }
+  if (!run) { goTitle(); return; }
+  // the rule broken earlier in this room (or floor) was applied this time: mark it fixed
+  for (const m of run.misses) if (m.key.startsWith('room:') && m.floor === lessonFor(p.spec.floor).floor) m.fixed = true;
+  if (p.spec.floor === 5 && !run.practice) { mode = 'menu'; touchLayer.replaceChildren(); admissionCheck(p, () => finishClear(p)); return; }
+  finishClear(p);
+}
+
+function finishClear(p: Play) {
   if (!run) { goTitle(); return; }
   const st = p.session.stats;
   const sc = scoreRoom(st, p.session.cur.rays, p.session.par);
@@ -318,9 +454,39 @@ function showResults(p: Play, sc: RoomScore, extraLife: boolean, last: boolean) 
   mode = 'menu';
   touchLayer.replaceChildren();
   showScreen(SC.resultsScreen({
-    name: p.spec.name, takeaway: p.spec.takeaway, score: sc, total: run!.score, extraLife,
+    name: p.spec.name, takeaway: `AI terms: ${lessonFor(p.spec.floor).terms.join(', ')}`, rule: lessonFor(p.spec.floor).rule, score: sc, total: run!.score, extraLife,
     nextLabel: last ? 'Finish' : 'Next room',
-    next: () => { if (last) endRun(true); else startRoom(run!.rooms[run!.index]); },
+    next: () => {
+      const r = run!;
+      const nextFloor = last ? -1 : ROOMS.get(r.rooms[r.index])?.floor ?? -1;
+      const go = () => { if (last) endRun(true); else startRoom(r.rooms[r.index]); };
+      if (nextFloor !== p.spec.floor && !r.practice) floorReview(p.spec.floor, go); else go();
+    },
+  }));
+}
+
+/** After a floor: what the real tool does, then the check (missed questions from earlier come back first). */
+function floorReview(floor: number, then: () => void) {
+  const r = run!;
+  const l = lessonFor(floor);
+  const fresh = r.mode === 'booth' ? l.questions.slice(0, 1) : l.questions.slice(0, 2);
+  const qs = [...r.retry.splice(0), ...fresh];
+  showScreen(SC.productCard(l, () => askQuestions(qs, then)));
+}
+function askQuestions(qs: Question[], then: () => void, label = 'Check') {
+  const r = run!;
+  const q = qs.shift();
+  if (!q) { then(); return; }
+  const second = r.misses.some((m) => m.key === `q:${q.id}`);
+  showScreen(SC.questionScreen(q, second ? 'Second try' : label, (right) => {
+    const key = `q:${q.id}`;
+    const old = r.misses.find((m) => m.key === key);
+    if (right) { if (old) old.fixed = true; }
+    else {
+      if (!old) r.misses.push({ key, floor: LESSONS.find((x) => x.questions.includes(q))?.floor ?? 1, what: q.q, answer: q.right, why: q.why, fixed: false });
+      if (!old) r.retry.push(q); // comes back once, at the next check or before the end screen
+    }
+    askQuestions(qs, then, label);
   }));
 }
 
@@ -376,6 +542,13 @@ function tipCell(p: Play, id: string): number | null {
   }
 }
 
+function showTipText(p: Play, cell: number, text: string) {
+  const v = p.view.cellWorld(cell, 0.6).project(p.camera);
+  const r = canvas.getBoundingClientRect();
+  hud.tip('', { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height }, text, 'CHECK');
+  p.tipT = 10;
+}
+
 function showTip(p: Play, id: string) {
   const i = tipCell(p, id);
   let target: { x: number; y: number } | null = null;
@@ -385,7 +558,7 @@ function showTip(p: Play, id: string) {
     target = { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height };
   }
   hud.tip(id, target);
-  p.tipT = 4.5;
+  p.tipT = 8;
 }
 
 // ---------------------------------------------------------------- hints
@@ -447,7 +620,7 @@ const input = new Input({
     if (!p || mode !== 'room') return;
     if (p.phase === 'intro') { beginPlay(p); }
     if (p.fly < 1) p.fly = 1;
-    if (hud.tipShowing && p.tipT > 1) p.tipT = 1; // moving dismisses the tip shortly
+    // tips stay up for their full time while you move; any other key dismisses them
     if (p.phase === 'play') p.session.press(d);
   },
   cmd: doCmd,
@@ -477,8 +650,18 @@ function pauseGame() {
   showScreen(SC.pauseScreen({
     resume: () => { p.phase = 'play'; showScreen(null); input.lastActivity = performance.now(); },
     restart: () => { p.session.reset(); p.phase = 'play'; showScreen(null); p.view.onTick(p.session.cur, p.session.cur); },
+    how: () => showScreen(SC.howScreen(() => pauseGameAgain(p))),
     options: () => showOptions(() => pauseGameAgain(p)),
-    quit: () => { if (run?.mode === 'full' && !run.practice) store.saveProgress(progressOf(run)); goTitle(); },
+    rule: lessonFor(p.spec.floor).rule,
+    quit: () => {
+      const r = run;
+      if (r?.mode === 'full' && !r.practice) store.saveProgress(progressOf(r));
+      if (!r || r.practice) { goTitle(); return; }
+      // quitting still ends on the teaching screen
+      disposePlay(); mode = 'menu'; hudLayer.replaceChildren(); touchLayer.replaceChildren(); setTitleView(); audio.playTrack('title');
+      run = null;
+      showScreen(SC.endScreen(endInfo(r, 'You quit the run. Here is what it covered.'), goTitle));
+    },
   }));
 }
 function pauseGameAgain(p: Play) { p.phase = 'play'; pauseGame(); }
@@ -489,6 +672,7 @@ setInterval(() => {
   const idle = now - input.lastActivity;
   if (mode === 'room' && play) {
     if (play.phase === 'play' && idle > 90_000) pauseGame();
+    else if (play.phase === 'lesson' && idle > 120_000) goTitle();
     else if (play.phase === 'paused' && now - Math.max(pausedAt, input.lastActivity) > 30_000) goTitle();
   } else if (mode === 'menu' && idle > 60_000) goTitle();
   else if (mode === 'title' && now - Math.max(titleIdleSince, input.lastActivity) > (settings.kiosk ? 20_000 : 45_000)) startAttract();
@@ -585,7 +769,7 @@ function endRun(complete: boolean) {
     const base = { gameId: GAME.id, gameVersion: GAME.version, eventId: settings.eventId, mode: r.mode, playerName: name, score: r.score, roomsCleared, stars, hintsUsed: r.hints, undos: r.undos, durationSec: Math.round(r.secondsBefore), timestampISO: new Date().toISOString(), runId: r.runId };
     return { ...base, checksum: store.checksum(base) };
   };
-  const toEnd = () => showScreen(SC.endScreen(takeaways(r), goTitle));
+  const toEnd = () => showScreen(SC.endScreen(endInfo(r, complete ? 'Run complete: every model trained, checked and safe.' : 'Game over. You still learned something:'), goTitle));
   const afterName = (saved: boolean) => showScores(r.mode, toEnd, saved ? r.runId : undefined, 'Continue');
   const next = () => {
     if (!r.practice && store.qualifies(r.mode, r.score)) {
@@ -593,15 +777,20 @@ function endRun(complete: boolean) {
       showScreen(SC.nameEntryScreen({ score: r.score, check: (n) => checkName(n, settings.blocklist), save: (n) => { store.addScore(record(n)); afterName(true); }, skip: () => afterName(false) }));
     } else afterName(false);
   };
-  showScreen(SC.runOverScreen({ complete, score: r.score, rooms: roomsCleared, stars, next }));
+  const over = () => showScreen(SC.runOverScreen({ complete, score: r.score, rooms: roomsCleared, stars, next }));
+  // missed questions come back before the run ends
+  if (r.retry.length && !r.practice) { const qs = r.retry.splice(0); askQuestions(qs, over, 'Second try'); }
+  else over();
   run = null;
 }
 
-function takeaways(r: Run): string[] {
-  const floors = [...new Set(r.rooms.slice(0, Math.max(1, r.index)).map((id) => ROOMS.get(id)?.floor ?? 1))];
-  const out = floors.map((f) => FLOORS.find((x) => x.floor === f)?.takeaway).filter((x): x is string => !!x);
-  for (const f of FLOORS) { if (out.length >= 3) break; if (!out.includes(f.takeaway)) out.push(f.takeaway); }
-  return out.slice(0, 3);
+/** End screen content: what the player can now do, every miss with its answer, where to go next. */
+function endInfo(r: Run, outcome: string) {
+  const reached = [...r.floorsSeen].filter((f) => f >= 1).sort((a, b) => a - b);
+  const floors = reached.length ? reached : [1];
+  const youCan = floors.slice(-3).map((f) => `You can now ${lessonFor(f).youCan}`);
+  const docs = [...new Set([...floors.flatMap((f) => lessonFor(f).product.docs), ...NEXT_STEP.docs])].slice(0, 5);
+  return { outcome, youCan, misses: r.misses.map(({ what, answer, why, fixed }) => ({ what, answer, why, fixed })), docs };
 }
 
 // ---------------------------------------------------------------- attract mode
@@ -666,7 +855,11 @@ const fitProbe = new THREE.Vector3();
   get screen() { return mode; },
   get phase() { return play?.phase ?? null; },
   get state() { const s = play?.session.cur; return s ? { hints: play!.session.stats.hints, hc: s.hc, hr: s.hr, facing: s.facing, status: s.status, taken: s.taken, rays: s.rays, vaults: s.vaults, released: s.released, tick: s.tick, blocks: s.blocks.slice(), moves: play!.session.stats.moves, undos: play!.session.stats.undos } : null; },
-  get run() { return run ? { mode: run.mode, index: run.index, score: run.score, lives: run.lives, rooms: run.rooms.length } : null; },
+  get run() { return run ? { mode: run.mode, index: run.index, score: run.score, lives: run.lives, rooms: run.rooms.length, misses: run.misses.map((m) => ({ key: m.key, fixed: m.fixed })), retry: run.retry.map((q) => q.id), policy: run.policy } : null; },
+  /** Tests: the room's card labels and trap cells. */
+  get evidence() { return play ? { reviewed: play.reviewed, tampered: play.tampered, tamperedCells: play.session.L.tamperedCells.slice(), decoys: play.session.L.decoyCells.slice() } : null; },
+  /** Tests: jump to the review after a floor (product card + check). */
+  review: (floor: number) => floorReview(floor, goTitle),
   get audio() { return { level: audio.level(), state: audio.state, notes: audio.notes, sfx: audio.sfxCount, lastSfx: audio.lastSfx, track: audio.track }; },
   get quality() { return stage.quality; },
   rooms: () => ({ full: FULL_ORDER, booth: BOOTH_ORDER, all: [...ROOMS.keys()] }),

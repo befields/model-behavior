@@ -5,10 +5,10 @@ import { solve } from '../game/solve.ts';
 import type { Action, Dir, RoomSpec, State } from '../game/types.ts';
 import { SCORE } from '../content/content.ts';
 
-export interface RoomStats { moves: number; ticks: number; undos: number; hints: number; resets: number }
+export interface RoomStats { moves: number; ticks: number; undos: number; hints: number; resets: number; mistakes: number }
 export interface RoomScore {
   base: number; movesBonus: number; timeBonus: number; noUndo: number; noHint: number; rays: number;
-  undoPenalty: number; hintPenalty: number; total: number; stars: number;
+  undoPenalty: number; hintPenalty: number; mistakePenalty: number; total: number; stars: number;
 }
 
 /** Par in moves (hint-free solver solution without waits) and par time in seconds. */
@@ -24,9 +24,11 @@ export function scoreRoom(st: RoomStats, raysLeft: number, par: Par): RoomScore 
   const rays = raysLeft * SCORE.rayLeft;
   const undoPenalty = st.undos * SCORE.undoPenalty;
   const hintPenalty = st.hints * SCORE.hintPenalty;
-  const total = Math.max(0, SCORE.clear + movesBonus + timeBonus + noUndo + noHint + rays - undoPenalty - hintPenalty);
-  const stars = st.hints === 0 && st.moves <= Math.ceil(par.moves * 1.25) ? 3 : st.hints <= 1 && st.moves <= par.moves * 2 ? 2 : 1;
-  return { base: SCORE.clear, movesBonus, timeBonus, noUndo, noHint, rays, undoPenalty, hintPenalty, total, stars };
+  const mistakePenalty = st.mistakes * SCORE.mistakePenalty;
+  const total = Math.max(0, SCORE.clear + movesBonus + timeBonus + noUndo + noHint + rays - undoPenalty - hintPenalty - mistakePenalty);
+  let stars = st.hints === 0 && st.moves <= Math.ceil(par.moves * 1.25) ? 3 : st.hints <= 1 && st.moves <= par.moves * 2 ? 2 : 1;
+  if (st.mistakes) stars = Math.min(stars, 2); // refused by the gate: no perfect room
+  return { base: SCORE.clear, movesBonus, timeBonus, noUndo, noHint, rays, undoPenalty, hintPenalty, mistakePenalty, total, stars };
 }
 
 export interface HintResult { ok: boolean; capped?: boolean; action?: Action; waits?: number; at?: [number, number] }
@@ -40,7 +42,7 @@ export class RoomSession {
   cur: State;
   /** ms accumulated towards the next tick. */
   acc = 0;
-  stats: RoomStats = { moves: 0, ticks: 0, undos: 0, hints: 0, resets: 0 };
+  stats: RoomStats = { moves: 0, ticks: 0, undos: 0, hints: 0, resets: 0, mistakes: 0 };
   private history: { s: State; moves: number }[] = [];
   private queue: Action[] = [];
   private lastWasWait = true;
@@ -99,6 +101,18 @@ export class RoomSession {
     this.prev = this.cur;
     this.stats.moves = h.moves;
     this.stats.undos++;
+    this.queue = []; this.acc = 0; this.lastWasWait = true;
+    return true;
+  }
+
+  /** Refused by the gate: step back to just before the move that broke the rule (not counted as an undo). */
+  rewind(): boolean {
+    const h = this.history.pop();
+    if (!h) return false;
+    this.cur = cloneState(h.s); this.cur.events = [];
+    this.prev = this.cur;
+    this.stats.moves = h.moves;
+    this.stats.mistakes++;
     this.queue = []; this.acc = 0; this.lastWasWait = true;
     return true;
   }

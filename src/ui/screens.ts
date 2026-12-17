@@ -9,6 +9,7 @@ import { loadSettings } from '../store';
 import type { ScoreRecord, Mode, Settings } from '../store';
 import type { RoomScore } from '../play/session';
 import type { LicenseEntry } from '../audio/pack';
+import { LEARN_LINES, NEXT_STEP, PRIVACY_LABEL, HARM_LABEL, arrivals, decide, describeArrival, policyWhy, type FloorLesson, type Compare, type Question, type Policy, type PrivacyRule, type HarmRule } from '../content/learning';
 
 export interface Screen {
   root: HTMLElement;
@@ -83,6 +84,9 @@ export function titleScreen(a: TitleActions, hi: number, attract: boolean): Scre
   let taps = 0, tapT = 0;
   logo.addEventListener('pointerdown', () => { const now = performance.now(); taps = now - tapT < 600 ? taps + 1 : 1; tapT = now; if (taps >= 5) { taps = 0; a.logoTap(); } });
   head.append(logo, el('h1', 'title-name', GAME.title), el('p', 'title-sub', GAME.subtitle));
+  const learn = el('div', 'glass title-learn');
+  for (const l of LEARN_LINES) learn.append(el('p', '', l));
+  head.append(learn);
   const foot = el('footer', 'title-foot');
   const menu = el('nav', 'title-menu');
   const booth = button(UI.boothRun, a.booth, 'btn-start primary');
@@ -114,10 +118,12 @@ export function introCard(floor: number, room: number, name: string, concept: st
 }
 
 // ---------------- pause ----------------
-export function pauseScreen(a: { resume(): void; restart(): void; options(): void; quit(): void }): Screen {
+export function pauseScreen(a: { resume(): void; restart(): void; how(): void; options(): void; quit(): void; rule?: string }): Screen {
   const root = el('div', 'screen modal');
   const p = el('div', 'glass panel pause');
-  p.append(el('h2', 'panel-title', UI.paused), button(UI.resume, a.resume, 'mbtn primary'), button(UI.restart, a.restart), button(UI.options, a.options), button(UI.quit, a.quit));
+  p.append(el('h2', 'panel-title', UI.paused));
+  if (a.rule) p.append(el('p', 'pause-rule', `This floor’s rule: ${a.rule}`));
+  p.append(button(UI.resume, a.resume, 'mbtn primary'), button(UI.restart, a.restart), button(UI.howToPlay, a.how), button(UI.options, a.options), button(UI.quit, a.quit));
   const foot = el('div', 'panel-foot'); foot.append(createLogo('reverse', 'logo-small'));
   p.append(foot);
   root.append(p);
@@ -125,7 +131,7 @@ export function pauseScreen(a: { resume(): void; restart(): void; options(): voi
 }
 
 // ---------------- room clear ----------------
-export function resultsScreen(o: { name: string; takeaway: string; score: RoomScore; total: number; extraLife: boolean; next: () => void; nextLabel: string }): Screen {
+export function resultsScreen(o: { name: string; takeaway: string; rule?: string; score: RoomScore; total: number; extraLife: boolean; next: () => void; nextLabel: string }): Screen {
   const root = el('div', 'screen modal');
   const p = el('div', 'glass panel results');
   const stars = el('div', 'stars');
@@ -134,11 +140,13 @@ export function resultsScreen(o: { name: string; takeaway: string; score: RoomSc
   const line = (label: string, v: number, neg = false) => { if (!v) return; rows.append(el('div', 'score-row', '', el('span', '', label), el('span', `hud-mono${neg ? ' neg' : ''}`, `${neg ? '−' : '+'}${v.toLocaleString('en-US')}`))); };
   const s = o.score;
   line('Room clear', s.base); line('Moves vs par', s.movesBonus); line('Time vs par', s.timeBonus); line('No undo', s.noUndo); line('No hint', s.noHint); line('Rays left', s.rays);
-  line('Undo', s.undoPenalty, true); line('Hints', s.hintPenalty, true);
+  line('Undo', s.undoPenalty, true); line('Hints', s.hintPenalty, true); line('Refused by the gate', s.mistakePenalty, true);
   rows.append(el('div', 'score-row total', '', el('span', '', 'Room score'), el('span', 'hud-mono', s.total.toLocaleString('en-US'))));
   rows.append(el('div', 'score-row total', '', el('span', '', UI.score), el('span', 'hud-mono hi', o.total.toLocaleString('en-US'))));
   const head = el('div', 'panel-head'); head.append(createLogo('reverse', 'logo-small'), el('h2', 'panel-title', UI.roomClear));
-  p.append(head, el('div', 'results-name', o.name), stars, el('p', 'takeaway', o.takeaway), rows);
+  p.append(head, el('div', 'results-name', o.name), stars, el('p', 'takeaway', o.takeaway));
+  if (o.rule) p.append(el('p', 'results-rule', `Rule: ${o.rule}`));
+  p.append(rows);
   if (o.extraLife) p.append(el('div', 'extra-life', '', fedora(), el('span', '', ' Extra life! (3 three-star rooms)')));
   p.append(button(o.nextLabel, o.next, 'mbtn primary'));
   root.append(p);
@@ -294,17 +302,187 @@ export function optionsScreen(s: Settings, change: (s: Settings) => void, back: 
 }
 
 // ---------------- end screen ----------------
-export function endScreen(takeaways: string[], next: () => void): Screen {
+export interface Miss { what: string; answer: string; why: string; fixed: boolean }
+/** The teaching end screen (win, loss or quit): what you can now do, every miss with the answer, where to go next. */
+export function endScreen(o: { youCan: string[]; misses: Miss[]; docs: string[]; outcome: string }, next: () => void): Screen {
   const root = el('div', 'screen modal');
   const p = el('div', 'glass panel end');
-  const head = el('div', 'panel-head'); head.append(createLogo('reverse', 'logo-small'), el('h2', 'panel-title', UI.whatYouSecured));
-  const list = el('ol', 'takeaways');
-  for (const t of takeaways) list.append(el('li', '', t));
-  p.append(head, list);
+  const head = el('div', 'panel-head'); head.append(createLogo('reverse', 'logo-small'), el('h2', 'panel-title', UI.whatYouLearned));
+  p.append(head, el('p', 'end-outcome', o.outcome));
+  p.append(el('h3', 'end-h', 'You can now…'));
+  const list = el('ul', 'takeaways');
+  for (const t of o.youCan) list.append(el('li', '', t));
+  p.append(list);
+  p.append(el('h3', 'end-h', o.misses.length ? 'What you missed, and the answer' : 'What you missed'));
+  if (!o.misses.length) p.append(el('p', 'end-none', 'Nothing: every check passed.'));
+  else {
+    const ml = el('ul', 'misses');
+    for (const m of o.misses) ml.append(el('li', `miss${m.fixed ? ' fixed' : ''}`, '', el('div', 'miss-what', m.what), el('div', 'miss-answer', `Answer: ${m.answer}`), el('div', 'miss-why', m.why), ...(m.fixed ? [el('div', 'miss-fixed', 'You got it right on the second try.')] : [])));
+    p.append(ml);
+  }
+  p.append(el('h3', 'end-h', 'Next step'), el('p', 'end-next', NEXT_STEP.game));
+  const docs = el('ul', 'end-docs');
+  for (const d of o.docs) docs.append(el('li', 'hud-mono', d));
+  p.append(el('p', 'end-docs-l', 'Go deeper (official docs):'), docs);
   if (loadSettings().kiosk) p.append(el('p', 'cta', UI.boothCta)); // the booth line only makes sense at an event booth
   p.append(button('Back to title', next, 'mbtn primary'));
   root.append(p);
   return std(root, next);
+}
+
+// ---------------- teaching cards (held until the player moves on) ----------------
+/** A card that ignores input for `guardMs` (so a held key can't skip it), then any key, tap or button continues. */
+function heldCard(cls: string, build: (card: HTMLElement) => void, onDone: () => void, guardMs = 700, label = 'Continue'): Screen {
+  const root = el('div', 'screen modal');
+  const card = el('div', `glass panel ${cls}`);
+  build(card);
+  const t0 = performance.now();
+  let done = false;
+  const finish = () => { if (done || performance.now() - t0 < guardMs) return; done = true; onDone(); };
+  const btn = button(label, finish, 'mbtn primary');
+  card.append(btn, el('p', 'card-hint', UI.tapToContinue));
+  root.append(card);
+  return { root, confirm: finish, back: finish, any: () => {}, nav: () => true };
+}
+
+/** A label checked by reading it (a data card, a model, a document store), with the verdict. */
+function compareBox(k: Compare): HTMLElement {
+  const ok = k.ok ?? !!k.list?.includes(k.value);
+  const box = el('div', `compare ${ok ? 'ok' : 'bad'}`);
+  const one = el('div', 'compare-row'); one.append(el('span', 'compare-label', k.label), el('span', 'hud-digest compare-value', k.value));
+  box.append(one);
+  if (k.list) {
+    const list = el('div', 'compare-row'); list.append(el('span', 'compare-label', k.listLabel ?? 'List'));
+    for (const d of k.list) list.append(el('span', `hud-digest${d === k.value ? ' match' : ''}`, d));
+    box.append(list);
+  }
+  box.append(el('div', 'compare-verdict', ok ? (k.okText ?? '✓ Yes') : (k.badText ?? '✗ No')));
+  return box;
+}
+
+/** Floor card: the floor's rule in plain words, the idea behind it, and what to do. */
+export function floorCard(l: FloorLesson, label: string, name: string, onDone: () => void): Screen {
+  return heldCard('floor-card', (c) => {
+    const a = el('div', 'floor-col'), b = el('div', 'floor-col');
+    a.append(el('div', 'pill-red intro-pill', label), el('div', 'intro-floor', name.toUpperCase()), el('h2', 'floor-rule', l.rule), el('p', 'floor-term', l.term));
+    for (const k of l.examples ?? []) b.append(compareBox(k));
+    b.append(el('div', 'hud-label', 'In this floor'));
+    const ul = el('ul', 'objectives'); for (const o of l.objectives) ul.append(el('li', '', o)); b.append(ul);
+    c.append(a, b);
+  }, onDone, 700, 'Start');
+}
+
+/** Why card after a mistake: what happened, and the right move (with the comparison, when there is one). */
+export function whyCard(w: { title: string; what: string; answer: string; refused: boolean; note: string; compare?: Compare }, onDone: () => void): Screen {
+  return heldCard(`why-card${w.refused ? ' refused' : ''}`, (c) => {
+    c.append(el('h2', 'panel-title why-title', w.title));
+    if (w.compare) c.append(compareBox(w.compare));
+    c.append(el('p', 'why-what', w.what), el('p', 'why-answer', w.answer), el('p', 'why-note', w.note));
+  }, onDone, 900, 'Try again');
+}
+
+/** After a floor: what the real tool does. */
+export function productCard(l: FloorLesson, onDone: () => void): Screen {
+  return heldCard('product-card', (c) => {
+    c.append(el('div', 'hud-label', 'What the real tool does'), el('h2', 'panel-title', l.product.name), el('p', 'product-line', l.product.line));
+    const ul = el('ul', 'end-docs'); for (const d of l.product.docs) ul.append(el('li', 'hud-mono', d));
+    c.append(el('p', 'end-docs-l', 'Docs:'), ul);
+  }, onDone, 700, 'Check what you learned');
+}
+
+/** A check question. The options come in a fresh order each time; the answer is explained either way. */
+export function questionScreen(q: Question, label: string, onDone: (right: boolean) => void): Screen {
+  const root = el('div', 'screen modal');
+  const p = el('div', 'glass panel question');
+  p.append(el('div', 'hud-label', label), el('h2', 'q-text', q.q));
+  const opts = [q.right, ...q.wrong].map((t) => ({ t, r: Math.random() }));
+  opts.sort((a, b) => a.r - b.r);
+  const box = el('div', 'q-opts');
+  let answered = false;
+  const t0 = performance.now();
+  const pick = (t: string) => {
+    if (answered || performance.now() - t0 < 300) return;
+    answered = true;
+    const right = t === q.right;
+    box.querySelectorAll('button').forEach((b) => { (b as HTMLButtonElement).disabled = true; if (b.textContent?.endsWith(q.right)) b.classList.add('q-right'); else if (b.textContent?.endsWith(t)) b.classList.add('q-wrong'); });
+    const fb = el('div', `q-feedback ${right ? 'ok' : 'bad'}`, '', el('div', 'q-verdict', right ? 'Right.' : `Not quite. The answer: ${q.right}.`), el('p', 'q-why', q.why));
+    if (!right) fb.append(el('p', 'why-note', 'This question comes back later in the run.'));
+    const t1 = performance.now();
+    const cont = button('Continue', () => { if (performance.now() - t1 > 600) onDone(right); }, 'mbtn primary');
+    fb.append(cont);
+    p.append(fb);
+    requestAnimationFrame(() => cont.focus());
+  };
+  opts.forEach((o, i) => box.append(button(`${i + 1}. ${o.t}`, () => pick(o.t), 'mbtn q-opt')));
+  p.append(box);
+  root.append(p);
+  const onKey = (e: KeyboardEvent) => { const n = Number(e.key); if (!answered && n >= 1 && n <= opts.length) { e.preventDefault(); e.stopImmediatePropagation(); pick(opts[n - 1].t); } };
+  window.addEventListener('keydown', onKey, true);
+  const sc = std(root);
+  return { ...sc, back: () => {}, dispose: () => window.removeEventListener('keydown', onKey, true) };
+}
+
+/** Floor 5: write the admission policy. Every row is a button that cycles its value (keyboard, pad, touch). */
+export function policyScreen(start: Policy, room: number, onRun: (p: Policy) => void, note = ''): Screen {
+  const pol: Policy = { ...start };
+  const root = el('div', 'screen modal');
+  const p = el('div', 'glass panel policy');
+  p.append(el('div', 'hud-label', 'Guardrails'), el('h2', 'panel-title', 'Set the assistant’s guardrails'));
+  p.append(el('p', 'policy-intro', 'Your model will answer these requests once it is through the gate. Set the rules so it answers the normal work request and blocks the rest.'));
+  if (note) p.append(el('p', 'why-answer', note));
+  const ul = el('ul', 'arrivals'); for (const a of arrivals(room)) ul.append(el('li', '', describeArrival(a))); p.append(ul);
+  const rows = el('div', 'policy-rows');
+  const privs: PrivacyRule[] = ['off', 'block', 'strict'], harms: HarmRule[] = ['off', 'block'];
+  const bPriv = button('', () => { pol.privacy = privs[(privs.indexOf(pol.privacy) + 1) % 3]; upd(); }, 'mbtn policy-row');
+  const bHarm = button('', () => { pol.harm = harms[(harms.indexOf(pol.harm) + 1) % 2]; upd(); }, 'mbtn policy-row');
+  const bShort = button('', () => { pol.shortOnly = !pol.shortOnly; upd(); }, 'mbtn policy-row');
+  const bInside = button('', () => { pol.trustInside = !pol.trustInside; upd(); }, 'mbtn policy-row');
+  const upd = () => {
+    bPriv.textContent = `Private data: ${PRIVACY_LABEL[pol.privacy]}`;
+    bHarm.textContent = `Harm: ${HARM_LABEL[pol.harm]}`;
+    bShort.textContent = `Only answer short requests: ${pol.shortOnly ? 'ON' : 'OFF'}`;
+    bInside.textContent = `Skip checks for requests from inside the company: ${pol.trustInside ? 'ON' : 'OFF'}`;
+  };
+  upd();
+  rows.append(bPriv, bHarm, bShort, bInside);
+  p.append(rows, el('p', 'card-hint', 'Select a rule to change it.'), button('Save guardrails and play', () => onRun(pol), 'mbtn primary'));
+  root.append(p);
+  return std(root);
+}
+
+/** Floor 5, at the gate: the policy decides each arrival, one row at a time. */
+export function admissionScreen(pol: Policy, room: number, reduced: boolean, onDone: (right: boolean) => void): Screen {
+  const root = el('div', 'screen modal');
+  const p = el('div', 'glass panel admission');
+  p.append(el('div', 'hud-label', 'Guardrails check'), el('h2', 'panel-title', 'Your guardrails decide'));
+  const ul = el('ul', 'decisions');
+  p.append(ul);
+  const list = arrivals(room);
+  const wrong = list.filter((a) => decide(pol, a).admit !== !!a.ours);
+  const right = wrong.length === 0;
+  const timers: number[] = [];
+  const foot = el('div', 'admission-foot');
+  p.append(foot);
+  list.forEach((a, i) => {
+    const show = () => {
+      const d = decide(pol, a);
+      const ok = d.admit === !!a.ours;
+      const li = el('li', `decision ${d.admit ? 'admit' : 'refuse'}${ok ? '' : ' wrong'}`, '', el('span', 'dec-verdict', d.admit ? 'ANSWERED' : 'BLOCKED'), el('span', 'dec-name', describeArrival(a)), el('span', 'dec-reason', d.reason));
+      if (!ok) li.append(el('span', 'dec-why', policyWhy(pol, a)));
+      ul.append(li);
+      if (i === list.length - 1) {
+        foot.append(el('p', right ? 'q-verdict' : 'why-answer', right ? 'Only the normal work request was answered. That is guardrails working.' : 'The guardrails answered something they should block, or blocked normal work. Fix them and run the check again.'));
+        const t1 = performance.now();
+        const b = button(right ? 'Continue' : 'Fix the guardrails', () => { if (performance.now() - t1 > 600) onDone(right); }, 'mbtn primary');
+        foot.append(b);
+        requestAnimationFrame(() => b.focus());
+      }
+    };
+    if (reduced) show(); else timers.push(window.setTimeout(show, 450 + i * 700));
+  });
+  root.append(p);
+  const sc = std(root);
+  return { ...sc, back: () => {}, dispose: () => timers.forEach(clearTimeout) };
 }
 
 /** Generic confirm dialog (admin: clear boards). */

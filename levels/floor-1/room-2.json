@@ -5,8 +5,8 @@
   "room": 2,
   "theme": "source-repo",
   "music": "floor1",
-  "concept": "Capture a zombie and push its capsule into the gaze. Eight seconds: go!",
-  "takeaway": "Temporary controls buy time; plan what you do before they expire.",
+  "concept": "Capture a Stuck Process and push it into the Eye's line. Eight seconds: go!",
+  "takeaway": "A captured threat only helps for a few seconds.",
   "patterns": [
     "P2"
   ],
@@ -24,7 +24,7 @@
     "####Z.#####",
     "#.........#",
     "#R.V......#",
-    "#.........#",
+    "#.....T...#",
     "#####H#####"
   ],
   "meta": {

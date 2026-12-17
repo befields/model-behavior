@@ -1,6 +1,7 @@
 // The deterministic puzzle simulation. One call to step() = one tick (TICK_MS). The game runs it
 // in real time; the solver runs it as fast as it can. No randomness anywhere.
-import type { Action, Cell, Dir, EnemyKind, GameEvent, Mob, PowerType, RoomSpec, Shot, State } from './types.ts';
+import type { Action, Cell, DecoyKind, Dir, EnemyKind, GameEvent, Mob, PowerType, Refusal, RoomSpec, Shot, State } from './types.ts';
+import { REFUSALS } from './types.ts';
 
 export const N = 11;
 export const TICK_MS = 140;
@@ -40,7 +41,18 @@ export interface Level {
   cronLoops: Record<number, number[]>; // mob id -> loop cell indices
   eyeDirs: Record<number, Dir[]>;
   power: { type: PowerType; after: number } | null;
+  /** Tampered commits: digest not on the reviewed list. Stepping onto one is refused. */
+  tamperedCells: number[];
+  /** Decoy vaults and what is wrong with each. */
+  decoyCells: number[];
+  decoyKind: DecoyKind[];
+  /** Commit bits that appear only after the first release (the fix that forces a re-sign). */
+  lateMask: number;
+  /** Tests only: a player who ignores the labels (decoys count as real vaults, relays as floor). */
+  blind?: boolean;
 }
+
+export const isRefusal = (by: string): by is Refusal => (REFUSALS as readonly string[]).includes(by);
 
 export function loadLevel(spec: RoomSpec): { level: Level; state: State } {
   const flowAt: Dir[] = new Array(N * N).fill(spec.flow ?? 'E');
@@ -48,6 +60,7 @@ export function loadLevel(spec: RoomSpec): { level: Level; state: State } {
   const level: Level = {
     spec, commitCells: [], commitRay: [], vaultCells: [], flowAt,
     gateCell: 0, gateDir: spec.gate.side, cronLoops: {}, eyeDirs: {}, power: spec.power ?? null,
+    tamperedCells: [], decoyCells: [], decoyKind: [], lateMask: 0,
   };
   const g = spec.gate;
   level.gateCell = g.side === 'N' ? idx(g.at, 0) : g.side === 'S' ? idx(g.at, N - 1) : g.side === 'E' ? idx(N - 1, g.at) : idx(0, g.at);
@@ -61,9 +74,14 @@ export function loadLevel(spec: RoomSpec): { level: Level; state: State } {
     const i = idx(e.at[0], e.at[1]);
     switch (e.type) {
       case 'hatbot': state.hc = e.at[0]; state.hr = e.at[1]; state.facing = e.facing ?? 'S'; break;
-      case 'vault': level.vaultCells.push(i); break;
+      case 'vault': if (e.decoy) { level.decoyCells.push(i); level.decoyKind.push(e.decoy); } else level.vaultCells.push(i); break;
       case 'block': state.blocks.push(i); break;
-      case 'commit': state.commits |= 1 << level.commitCells.length; level.commitCells.push(i); level.commitRay.push(!!e.ray); break;
+      case 'commit':
+        if (e.tampered) { level.tamperedCells.push(i); break; }
+        if (e.late) level.lateMask |= 1 << level.commitCells.length;
+        else state.commits |= 1 << level.commitCells.length;
+        level.commitCells.push(i); level.commitRay.push(!!e.ray);
+        break;
       default: {
         const m: Mob = {
           id: id++, kind: e.type, c: e.at[0], r: e.at[1], sc: e.at[0], sr: e.at[1],
@@ -94,6 +112,10 @@ export function mobAt(s: State, i: number): Mob | undefined {
 }
 export const blockAt = (s: State, i: number) => s.blocks.indexOf(i);
 export const vaultIndexAt = (L: Level, i: number) => L.vaultCells.indexOf(i);
+/** Real or decoy vault on cell i (both are solid for everything but Hatbot's hand). */
+export const isVaultCell = (L: Level, i: number) => L.vaultCells.includes(i) || L.decoyCells.includes(i);
+/** A laptop build sits open from the start; a swapped image opens with the real vault. */
+export function decoyOpen(L: Level, s: State, d: number): boolean { return L.decoyKind[d] === 'laptop' || !!(s.vaults & 1); }
 export const raftOf = (s: State) => s.mobs.find((m) => m.state === 'raft');
 export const tileAt = (s: State, c: number, r: number) => (inside(c, r) ? s.tiles[idx(c, r)] : 'W');
 const vaultClosed = (s: State, v: number) => !(s.vaults & (1 << v));
@@ -107,6 +129,8 @@ export function blocksSight(L: Level, s: State, c: number, r: number): boolean {
   if (s.blocks.includes(i)) return true;
   const v = vaultIndexAt(L, i);
   if (v >= 0 && vaultClosed(s, v)) return true;
+  const d = L.decoyCells.indexOf(i);
+  if (d >= 0 && !decoyOpen(L, s, d)) return true;
   const m = mobAt(s, i);
   return !!m && (m.state === 'capsule' || m.state === 'raft' || m.state === 'asleep');
 }
@@ -134,10 +158,10 @@ function pushTarget(L: Level, s: State, c: number, r: number, d: Dir, capsule: b
   if (!inside(c, r)) return 'no';
   const ch = s.tiles[idx(c, r)];
   const i = idx(c, r);
-  if (s.blocks.includes(i) || mobAt(s, i) || vaultIndexAt(L, i) >= 0) return 'no';
+  if (s.blocks.includes(i) || mobAt(s, i) || isVaultCell(L, i)) return 'no';
   if (i === idx(s.hc, s.hr)) return 'no';
   if (ARROW[ch] && ARROW[ch] !== d) return 'no';
-  if (ch === '.' || ch === 'm' || ch === '=' || ARROW[ch]) return 'ok';
+  if (ch === '.' || ch === 'm' || ch === '=' || ch === 't' || ARROW[ch]) return 'ok';
   if (ch === '~' && capsule) return 'stream';
   return 'no';
 }
@@ -148,14 +172,16 @@ function enemyCanEnter(L: Level, s: State, from: number, c: number, r: number, d
   const here = s.tiles[from];
   if (ARROW[here] && ARROW[here] !== d) return false;
   const ch = s.tiles[idx(c, r)];
-  if (!(ch === '.' || ch === 'm' || ch === '=' || ARROW[ch])) return false;
+  if (!(ch === '.' || ch === 'm' || ch === '=' || ch === 't' || ARROW[ch])) return false;
   if (ARROW[ch] && ARROW[ch] !== d) return false;
   const i = idx(c, r);
-  if (s.blocks.includes(i) || mobAt(s, i) || vaultIndexAt(L, i) >= 0) return false;
+  if (s.blocks.includes(i) || mobAt(s, i) || isVaultCell(L, i)) return false;
   return true;
 }
 
 function emit(s: State, e: GameEvent) { s.events.push(e); }
+/** Refused: the gate or the vault rejected what Hatbot did (a supply-chain mistake). */
+function refuse(s: State, by: Refusal) { catchHatbot(s, by); }
 function catchHatbot(s: State, by: string) {
   if (s.status !== 'play') return;
   s.status = 'caught'; s.caughtBy = by; emit(s, { e: 'caught', by });
@@ -205,6 +231,12 @@ function hatbotAct(L: Level, s: State, a: Action) {
     else bump();
     return;
   }
+  const dv = L.decoyCells.indexOf(i);
+  if (dv >= 0) {
+    if (!decoyOpen(L, s, dv) || s.released) return bump();
+    if (L.blind) { if (!(s.signed & 1)) takeRelease(L, s, 0); else bump(); return; }
+    return refuse(s, L.decoyKind[dv] === 'laptop' ? 'laptop-build' : 'swapped-image');
+  }
   // block
   const b = s.blocks.indexOf(i);
   if (b >= 0) {
@@ -241,6 +273,8 @@ function moveHatbot(L: Level, s: State, from: number, to: number) {
   const mud = s.tiles[to] === 'm';
   if (mud) s.slow = 1;
   emit(s, { e: 'move', from, to, mud });
+  if (L.tamperedCells.includes(to)) return refuse(s, 'tampered-commit');
+  if (s.tiles[to] === 't' && s.signed && !L.blind) return refuse(s, 'tamper-relay');
   const k = L.commitCells.indexOf(to);
   if (k >= 0 && s.commits & (1 << k)) collect(L, s, k);
 }
@@ -254,8 +288,9 @@ function collect(L: Level, s: State, k: number) {
   if (L.power && !s.powerGiven && s.taken >= L.power.after) {
     s.power = L.power.type; s.powerGiven = true; emit(s, { e: 'power-ready', power: L.power.type });
   } else if (L.power && !s.powerGiven && s.taken === L.power.after - 1 && s.commits) emit(s, { e: 'power-armed' });
-  if (s.commits === 0) openVault(L, s, 0);
+  if (s.commits === 0) openVault(L, s, popcount(s.signed));
 }
+const popcount = (x: number) => { let n = 0; while (x) { n += x & 1; x >>>= 1; } return n; };
 
 function openVault(L: Level, s: State, v: number) {
   if (v >= L.vaultCells.length) return;
@@ -270,7 +305,11 @@ function takeRelease(L: Level, s: State, v: number) {
   s.signed |= 1 << v;
   const last = v === L.vaultCells.length - 1;
   emit(s, { e: 'release', v, final: last });
-  if (!last) { openVault(L, s, v + 1); return; }
+  if (!last) {
+    // a fix lands after the first signing: the build changes, so it must be signed again
+    if (v === 0 && L.lateMask) { s.commits |= L.lateMask; emit(s, { e: 'fix-landed' }); return; }
+    openVault(L, s, v + 1); return;
+  }
   s.released = true;
   for (const m of s.mobs) if (m.state !== 'gone') m.state = 'gone';
   s.shots = [];
@@ -288,7 +327,7 @@ function fireRay(L: Level, s: State) {
     const i = idx(c, r);
     const stop = (hit: 'capture' | 'eject' | 'none' | 'block', mob?: number) => emit(s, { e: 'ray', from, to: inside(c, r) ? i : idx(c - dx, r - dy), dir: d, hit, mob });
     if (ch === 'W' || ch === '#' || ch === 'L') return stop('block');
-    if (s.blocks.includes(i) || vaultIndexAt(L, i) >= 0) return stop('block');
+    if (s.blocks.includes(i) || isVaultCell(L, i)) return stop('block');
     const m = mobAt(s, i);
     if (m) {
       if (m.state === 'active' && CAPTURABLE[m.kind]) { m.state = 'capsule'; m.t = CAPSULE_TICKS; m.charging = null; return stop('capture', m.id); }
@@ -349,7 +388,7 @@ function world(L: Level, s: State, h0: number) {
       case 'respawn':
         if (--m.t <= 0) {
           const i = idx(m.sc, m.sr);
-          if (s.blocks.includes(i) || mobAt(s, i) || vaultIndexAt(L, i) >= 0) { m.state = 'gone'; emit(s, { e: 'denied', mob: m.id }); break; }
+          if (s.blocks.includes(i) || mobAt(s, i) || isVaultCell(L, i)) { m.state = 'gone'; emit(s, { e: 'denied', mob: m.id }); break; }
           m.state = 'active'; m.c = m.sc; m.r = m.sr; m.step = 0; m.li = 0; m.charging = null;
           emit(s, { e: 'respawn', mob: m.id });
           if (LETHAL[m.kind] && i === idx(s.hc, s.hr)) catchHatbot(s, m.kind);
@@ -440,7 +479,7 @@ function enemyAct(L: Level, s: State, m: Mob) {
           const c = s.hc + dx, r = s.hr + dy;
           const ch = tileAt(s, c, r);
           if (ch === 'x') { s.hc = c; s.hr = r; m.c += dx; m.r += dy; catchHatbot(s, 'hot-path'); return; }
-          if (enemyCanEnter(L, s, h, c, r, d) && !(L.vaultCells.includes(idx(c, r)))) { s.hc = c; s.hr = r; m.c += dx; m.r += dy; collectIfAny(L, s); return; }
+          if (enemyCanEnter(L, s, h, c, r, d) && !isVaultCell(L, idx(c, r))) { s.hc = c; s.hr = r; m.c += dx; m.r += dy; collectIfAny(L, s); return; }
         }
         m.charging = null; m.step = 0;
         return;

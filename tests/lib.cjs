@@ -4,7 +4,7 @@ const fs = require('fs');
 const { chromium } = require('playwright-core');
 
 const ROOT = path.resolve(__dirname, '..');
-const GAME = path.join(ROOT, 'signed-and-sealed.html');
+const GAME = path.join(ROOT, process.env.SNS_EDITION === 'open' ? 'signed-and-sealed-open.html' : 'signed-and-sealed.html');
 const GAME_URL = `file://${GAME}`;
 const SHOTS = path.join(ROOT, 'shots');
 

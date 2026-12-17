@@ -5,8 +5,8 @@
   "room": 1,
   "theme": "image-registry",
   "music": "floor4",
-  "concept": "A runaway rules the aisle. Bait it down the one-way chute and leave it there.",
-  "takeaway": "Steer a reckless process into a contained space instead of fighting it.",
+  "concept": "A Runaway Bot rules the aisle. Lure it down the one-way chute and leave it there.",
+  "takeaway": "Steer a wild threat somewhere it can't get out.",
   "patterns": [
     "P10"
   ],
@@ -25,7 +25,7 @@
     "##..#.C####",
     "###.#.##...",
     "...........",
-    "..V.....H.."
+    "..V..S..H.."
   ],
   "meta": {
     "5,4": {

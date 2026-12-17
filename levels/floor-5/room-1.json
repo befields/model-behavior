@@ -1,12 +1,12 @@
 {
   "id": "f5-r1",
-  "name": "Admission Hall",
+  "name": "Front Desk",
   "floor": 5,
   "room": 1,
   "theme": "cluster-admission",
   "music": "floor5",
-  "concept": "The bomb wakes on your last commit. Make that last commit the one beside the vault.",
-  "takeaway": "Order your steps so the risky moment comes when you are already safe.",
+  "concept": "The Turret wakes on your last card. Make that last card the one beside the lab.",
+  "takeaway": "Save the risky moment for when you are already safe.",
   "patterns": [
     "P7"
   ],

@@ -7,7 +7,7 @@ export const GAME = {
   id: 'signed-and-sealed',
   version: '1.0.0',
   storagePrefix: 'sns.',
-  title: 'SIGNED & SEALED',
+  title: 'MODEL BEHAVIOR',
   subtitle: 'Open Source Tech Arcade',
 } as const;
 
@@ -30,8 +30,8 @@ export const UI = {
   score: 'Score',
   hi: 'HI',
   lives: 'Lives',
-  commits: 'Commits',
-  rays: 'Container rays',
+  commits: 'Data cards',
+  rays: 'Capture rays',
   power: 'Power',
   moves: 'Moves',
   par: 'Par',
@@ -51,12 +51,12 @@ export const UI = {
   save: 'Save',
   skip: 'Skip',
   back: 'Back',
-  objective: 'Collect every commit, take the signed release, exit through the deploy gate.',
-  objectiveReleased: 'Release signed. Walk out through the deploy gate.',
-  objectiveVaultOpen: 'Vault open. Take the signed release.',
+  objective: 'Collect the true data cards, train the model in the lab, leave through the gate.',
+  objectiveReleased: 'Model ready. Take it out through the gate.',
+  objectiveVaultOpen: 'Lab open. Walk in to train the model.',
   caught: 'Caught!',
   logoPlaceholder: 'LOGO PLACEHOLDER',
-  whatYouSecured: 'What you secured today',
+  whatYouLearned: 'What you learned',
   boothCta: 'Want the real thing? Ask us for a demo at the booth.',
   tapToContinue: 'Press any key or tap to continue',
   attractPress: 'Press Start to play',
@@ -66,48 +66,50 @@ export interface Tip { id: string; text: string }
 
 /** One-line tech tips (≤ 14 words) shown the first time each enemy, tile or power appears. */
 export const TIPS: Record<string, Tip> = {
-  commit: { id: 'commit', text: 'Every change starts as a commit. Collect them all to open the vault.' },
-  vault: { id: 'vault', text: 'The pipeline vault holds the signed release. Your commits unlock it.' },
-  gate: { id: 'gate', text: 'Only a signed release may pass the deploy gate.' },
-  block: { id: 'block', text: 'Config blocks can be pushed. Use them to block a line of sight.' },
-  zombie: { id: 'zombie', text: 'Zombie processes linger after their parent exits. Contain them or work around them.' },
-  eye: { id: 'eye', text: 'A zero-day is a flaw nobody has patched yet. Limit its exposure.' },
-  daemon: { id: 'daemon', text: 'Patrol daemons watch straight ahead. Cross while their back is turned.' },
-  cron: { id: 'cron', text: 'Cron jobs run on a schedule. Make one stall where it shields you.' },
-  monolith: { id: 'monolith', text: 'Legacy monoliths resist change, but you can steer where they land.' },
-  runaway: { id: 'runaway', text: 'Runaway processes charge anything in line. Stay out of their path.' },
-  rootkit: { id: 'rootkit', text: 'Rootkits hide until the end. Plan your last commit before they wake.' },
-  bomb: { id: 'bomb', text: 'Logic bombs fire on a trigger. Block their line before the last commit.' },
-  capsule: { id: 'capsule', text: 'Containers isolate workloads: a captured process is harmless for eight seconds.' },
+  commit: { id: 'commit', text: 'Each data card says something. Collect the true ones: the model learns from them.' },
+  vault: { id: 'vault', text: 'The lab opens when you have the data. Walk in to train the model.' },
+  gate: { id: 'gate', text: 'Take the trained model out through the gate. There it starts answering people.' },
+  relay: { id: 'relay', text: 'Orange TRICK tiles slip hidden instructions into the model. Carry it around them.' },
+  block: { id: 'block', text: 'Crates can be pushed. Use them to block a line of sight.' },
+  zombie: { id: 'zombie', text: 'A Stuck Process has frozen in place. It just blocks the way.' },
+  eye: { id: 'eye', text: 'Watcher Eyes see along their lines. Block their view with a crate.' },
+  daemon: { id: 'daemon', text: 'Patrol Bots watch straight ahead. Cross while their back is turned.' },
+  cron: { id: 'cron', text: 'Clockwork Bots walk the same loop on a timer. Make one stop where it shields you.' },
+  monolith: { id: 'monolith', text: 'Monoliths are big and slow, but you can steer where they land.' },
+  runaway: { id: 'runaway', text: 'Runaway Bots charge anything in line. Stay out of their path.' },
+  rootkit: { id: 'rootkit', text: 'Lurkers hide until the end. Plan which data card you pick up last.' },
+  bomb: { id: 'bomb', text: 'Turrets fire once the lab opens. Block their line before the last card.' },
+  capsule: { id: 'capsule', text: 'A capture ray locks a bot in a capsule for eight seconds.' },
   stream: { id: 'stream', text: 'Data streams flow one way. A capsule makes a short-lived raft.' },
-  mud: { id: 'mud', text: 'Latency slows everyone down. Allow extra time when you cross.' },
-  fence: { id: 'fence', text: 'Segmentation stops movement, not visibility. Gazes pass through network fences.' },
-  hot: { id: 'hot', text: 'Overheated nodes are off limits. Only a bridge gets you across.' },
-  oneway: { id: 'oneway', text: 'One-way routes are hard to undo. Push with care.' },
-  legacy: { id: 'legacy', text: 'Legacy blocks bar the way. One refactor can open the right path.' },
-  ray: { id: 'ray', text: 'Ray commits add two container rays. Spend them wisely.' },
-  bridge: { id: 'bridge', text: 'Service Mesh Bridge: span one data stream or hot path tile.' },
-  hammer: { id: 'hammer', text: 'Refactor Hammer: break one legacy block. Only one is the right one.' },
-  rewrite: { id: 'rewrite', text: 'Route Rewrite: reverse the direction of one one-way tile.' },
+  mud: { id: 'mud', text: 'Slow tiles slow everyone down. Allow extra time when you cross.' },
+  fence: { id: 'fence', text: 'Glass fences stop movement, not sight: gazes, rays and shots pass through.' },
+  hot: { id: 'hot', text: 'Overheated tiles are off limits. Only a bridge gets you across.' },
+  oneway: { id: 'oneway', text: 'One-way tiles only go with the arrow. Push with care.' },
+  legacy: { id: 'legacy', text: 'Old blocks bar the way. One hammer hit can open the right path.' },
+  ray: { id: 'ray', text: 'Blue data cards also give two capture rays. Spend them wisely.' },
+  bridge: { id: 'bridge', text: 'Bridge: span one data stream or hot tile.' },
+  hammer: { id: 'hammer', text: 'Hammer: break one old block. Only one is the right one.' },
+  rewrite: { id: 'rewrite', text: 'Flip: reverse the direction of one one-way tile.' },
   hint: { id: 'hint', text: 'Hint: here is a next move that still wins.' },
 };
 
-export interface FloorInfo { floor: number; name: string; product: string; takeaway: string }
-/** Floor names and the product area each floor nods to (intro cards, end screen). */
+export interface FloorInfo { floor: number; name: string }
+/** Floor names (intro and floor cards). What each floor teaches, and the real tools, are in learning.ts. */
 export const FLOORS: FloorInfo[] = [
-  { floor: 1, name: 'Source Repo', product: 'Source control', takeaway: 'Every change starts as a commit you can trace.' },
-  { floor: 2, name: 'Build Pipeline', product: 'Red Hat OpenShift Pipelines', takeaway: 'Pipelines turn commits into builds, step by step.' },
-  { floor: 3, name: 'Signing Vault', product: 'Red Hat Trusted Artifact Signer', takeaway: 'Signing shows who signed a release and that it was not changed.' },
-  { floor: 4, name: 'Image Registry', product: 'Red Hat Quay', takeaway: 'A registry stores the images you deploy; keep them trusted.' },
-  { floor: 5, name: 'Cluster Admission', product: 'Red Hat Advanced Cluster Security for Kubernetes', takeaway: 'Admission checks decide what is allowed to run.' },
-  { floor: 6, name: 'The Tampered Build', product: 'Software supply chain security', takeaway: 'A release must be re-signed whenever the build changes.' },
+  { floor: 1, name: 'Training Data' },
+  { floor: 2, name: 'The LLM' },
+  { floor: 3, name: 'Inference' },
+  { floor: 4, name: 'Hallucinations & RAG' },
+  { floor: 5, name: 'Guardrails' },
+  { floor: 6, name: 'Fine-Tuning' },
 ];
 
 export const HOW_TO_PLAY = [
   { title: 'Move', text: 'Arrows / WASD, D-pad or swipe. One tile at a time.' },
-  { title: 'Push', text: 'Walk into config blocks and capsules to push them. No pulling.' },
-  { title: 'Ray', text: 'Space / A fires a container ray: capture an enemy for 8 seconds.' },
-  { title: 'Commits → vault → gate', text: 'Collect every commit, take the signed release, exit through the gate.' },
+  { title: 'Push', text: 'Walk into crates and capsules to push them. No pulling.' },
+  { title: 'Ray', text: 'Space / A fires a capture ray: lock a bot in a capsule for 8 seconds.' },
+  { title: 'Data → lab → gate', text: 'Collect the data cards, walk into the lab to train the model, take it out through the gate.' },
+  { title: 'Read before you take', text: 'Every card, model and document store has a label. Read it: the gate stops a false card, a mystery model or old documents.' },
 ] as const;
 
 export const CREDITS: readonly string[] = OPEN_EDITION ? [
@@ -127,5 +129,5 @@ export const CREDITS: readonly string[] = OPEN_EDITION ? [
 /** Room score: clear + up to parMoves / parTime (full at or under par, zero at 2× par) + bonuses. */
 export const SCORE = {
   clear: 1000, parMoves: 500, parTime: 500, noUndo: 300, noHint: 300, rayLeft: 100,
-  undoPenalty: 25, hintPenalty: 500,
+  undoPenalty: 25, hintPenalty: 500, mistakePenalty: 300,
 } as const;

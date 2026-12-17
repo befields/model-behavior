@@ -8,6 +8,7 @@ const GROUPS = {
   play: T('play-test.cjs'),
   parity: T('parity-test.cjs'),
   offline: T('offline-test.cjs'),
+  learning: T('learning-test.cjs'),
   'sizes-a': T('sizes-test.cjs', 'a'),
   'sizes-b': T('sizes-test.cjs', 'b'),
 };

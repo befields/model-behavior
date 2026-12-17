@@ -1,4 +1,4 @@
-# Security review: Signed & Sealed 1.0
+# Security review: Model Behavior 1.0 (first released as Signed & Sealed)
 
 Reviewed 2026-12-15 against the OWASP Top 10:2025 and ASVS 5.0, for a single offline HTML game.
 

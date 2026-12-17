@@ -1,5 +1,12 @@
 # Rules as implemented (src/game/sim.ts)
 
+Internal names in the code and room files still use the game's first theme. On screen they read:
+commit = data card, vault = lab, release = trained model, tampered commit = false data card,
+laptop-build vault = mystery model, swapped-image vault = old docs, tamper relay = TRICK tile,
+fix commit = new data (fine-tuning). Threats: Zombie Process = Stuck Process, Zero-Day Eye = Watcher
+Eye, Patrol Daemon = Patrol Bot, Cron Job = Clockwork Bot, Legacy Monolith = Monolith, Runaway Process
+= Runaway Bot, Rootkit = Lurker, Logic Bomb = Turret. Powers: rewrite = Flip.
+
 Everything runs in **ticks of 140 ms**. Each tick Hatbot takes one action, then the world reacts.
 The game runs ticks in real time (holding a direction = one tile per tick; no input = wait); the
 solver runs the same code as fast as it can. No randomness.
@@ -16,12 +23,15 @@ Tiles: `.` floor · `#` server rack (solid, blocks sight) · `L` legacy block (l
 Hammer breaks it) · `~` data stream (not walkable; capsules become rafts) · `m` latency mud ·
 `f` network fence (blocks movement of everyone and pushes; sight, shots and rays pass) ·
 `x` hot path (impassable; Bridge spans it) · `^ > v <` one-way (enter and leave only moving with
-the arrow; applies to Hatbot, enemies, blocks, capsules) · `=` bridge.
+the arrow; applies to Hatbot, enemies, blocks, capsules) · `=` bridge · `t` tamper relay (plain
+floor for everything; Hatbot stepping on it while carrying a signed release is refused).
 
 ## Map form (room files)
 `map`: 11 strings, terrain plus entity letters: `H` Hatbot · `V` vault · `B` config block ·
 `C` commit · `R` ray commit (+2 rays) · `Z` Zombie Process · `E` Zero-Day Eye · `D` Patrol Daemon ·
-`J` Cron Job · `M` Legacy Monolith · `U` Runaway Process · `K` Rootkit · `O` Logic Bomb.
+`J` Cron Job · `M` Legacy Monolith · `U` Runaway Process · `K` Rootkit · `O` Logic Bomb ·
+`T` tampered commit · `F` fix commit (appears after the first release is taken) · `Y` laptop-build
+vault (open from the start) · `S` swapped-image vault (opens with the real vault 0).
 `meta` keyed `"c,r"`: `facing`, `dirs` (eye), `loop` (cron; list of adjacent cells starting at the
 cron), `tile` (terrain under an entity, e.g. `m`), `state` (`capsule`/`raft`/`asleep`).
 Room fields: `rays` (start), `power {type: bridge|hammer|rewrite, after: N commits}`, `flow`
@@ -77,6 +87,26 @@ step onto the raft and rides it; still aboard when it sinks = caught. One raft a
 Standing in an active eye's or daemon's line of sight (no blocker), touching a daemon, runaway or
 rootkit, a packet shot reaching Hatbot, a monolith shoving him onto hot path, sinking on a raft.
 
+## Refused (the AI rules; Hatbot goes back one step, no life lost)
+Each floor adds one rule. Breaking it is a refusal: the simulation reports `caught` with `by` set to
+the refusal (so the solver treats it as a dead end), and the game shows why, rewinds one move, adds a
+300-point penalty and caps the room at 2 stars. The trap is still there afterwards.
+- `tampered-commit` (`T`, a false data card): stepping onto it. It is drawn like a true card; only
+  what it says ("Ice is hot") tells them apart. It does not count toward opening the lab.
+- `laptop-build` (`Y`, the mystery model): walking into it. It is open from the start; like an open
+  lab it blocks movement and pushes but not sight.
+- `tamper-relay` (`t`, a TRICK tile): stepping onto one after the model is trained.
+- `swapped-image` (`S`, old docs): walking into it once it is open (it opens with the real lab 0, and
+  is closed and solid before that).
+- Fix commit (`F`, new data for fine-tuning): not a refusal. In a room with one, the first training
+  does not open the next lab; it makes the new cards appear, and collecting them opens the next lab
+  (fine-tune there).
+Floor 5 has no trap in the board; its rule is the guardrails the player sets before the floor
+(block private data, block harmful requests), checked on four arriving requests after each room.
+In tests, `blind` loads a room as if the rules did not exist (decoys count as the lab, TRICK tiles
+are floor, false cards are real) to prove that ignoring the rule does not win.
+
 ## Sight blockers
-Walls, racks, legacy blocks, config blocks, capsules, rafts, closed vaults, sleeping Cron Jobs.
+Walls, racks, legacy blocks, config blocks, capsules, rafts, closed vaults (and closed decoy vaults),
+sleeping Cron Jobs.
 Not: fences, open vaults, other enemies.

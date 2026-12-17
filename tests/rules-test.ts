@@ -186,6 +186,56 @@ const at = (s: State) => `${s.hc},${s.hr}`;
   t = run(r2.L, r2.s, '......');
   check(t.mobs[0].c === 4 && at(t) === '5,2' && t.mobs[0].charging === null, 'against a rack the monolith pins Hatbot');
 }
+// ---------- the supply-chain rules (one per floor) ----------
+// tampered commit: not needed for the vault; stepping onto it is refused
+{
+  const { L, s } = room(['.....V.....', '.....C.....', '....TH.....'], {}, { gate: { side: 'N', at: 4 } });
+  let t = run(L, s, 'W');
+  check(t.status === 'caught' && t.caughtBy === 'tampered-commit', 'taking a tampered commit is refused (tampered-commit)');
+  t = run(L, s, 'N');
+  check(t.vaults === 1, 'a tampered commit is not needed to open the vault');
+}
+// laptop build: open from the start, taking it is refused; solid for blocks
+{
+  const { L, s } = room(['V..........', '...........', '...YH......', '...........', '..........C']);
+  let t = run(L, s, 'W');
+  check(t.status === 'caught' && t.caughtBy === 'laptop-build', 'the laptop build is open from the start and refused (laptop-build)');
+  const r2 = room(['V..........', '...........', '..YBH......', '...........', '..........C']);
+  t = run(r2.L, r2.s, 'W');
+  check(t.status === 'play' && at(t) === '4,2', 'a decoy vault stops pushed blocks like a vault');
+}
+// swapped image: closed until the commits are in, then refused
+{
+  const { L, s } = room(['.....V.....', '.....C.....', '....SH.....'], {}, { gate: { side: 'N', at: 4 } });
+  let t = run(L, s, 'W');
+  check(t.status === 'play' && at(t) === '5,2', 'the swapped image is closed before the last commit');
+  t = run(L, s, 'NSW');
+  check(t.status === 'caught' && t.caughtBy === 'swapped-image', 'after the last commit, pulling the swapped image is refused (swapped-image)');
+  t = run(L, s, 'NN');
+  check(t.released, 'the real vault still gives the signed release');
+}
+// tamper relay: harmless before signing, refused after
+{
+  const { L, s } = room(['....tV.....', '....tC.....', '....tH.....'], {}, { gate: { side: 'N', at: 4 } });
+  let t = run(L, s, 'W');
+  check(t.status === 'play' && at(t) === '4,2', 'a tamper relay is plain floor before signing');
+  t = run(L, s, 'NN');
+  check(t.released, 'signed release taken');
+  t = run(L, t, 'W');
+  check(t.status === 'caught' && t.caughtBy === 'tamper-relay', 'crossing a relay with the signed release is refused (tamper-relay)');
+}
+// fix commit: appears after the first signing; the second vault opens only once it is taken
+{
+  const { L, s } = room(['V...F...V..', 'C..........', 'H..........'], {}, { gate: { side: 'N', at: 1 } });
+  let t = run(L, s, 'N');
+  check(t.vaults === 1 && (t.commits & L.lateMask) === 0, 'the fix commit is hidden at the start');
+  t = run(L, t, 'N');
+  check(t.signed === 1 && (t.commits & L.lateMask) !== 0 && t.vaults === 1 && t.events.some((e) => e.e === 'fix-landed'), 'after the first signing the fix lands and the second vault stays shut');
+  t = run(L, t, 'ENEEE');
+  check(t.vaults === 3 && !t.released, 'taking the fix opens the second vault: sign again');
+  t = run(L, t, 'EEEE');
+  check(t.released, 're-signing at the second vault opens the gate');
+}
 // solver on a small room
 {
   const { L, s } = room(['....V......', '...........', '..C...C....', '...........', '.....H.....']);

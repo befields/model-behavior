@@ -5,20 +5,25 @@ Automated checks (`npm test`) cover Chromium only: play-through, offline/CSP, pa
 Browsers: Chrome · Edge · Firefox · Safari. Open `signed-and-sealed.html` **by double-clicking it** with Wi-Fi off.
 
 ## Start and offline
-- [ ] Title shows the official logo, "SIGNED & SEALED" and "Open Source Tech Arcade"; Hatbot hovers.
+- [ ] Title shows the official logo, "MODEL BEHAVIOR" and "Open Source Tech Arcade"; Hatbot hovers.
 - [ ] No sound before the first key or tap; the first key or tap starts the title beat (with a scratch intro).
 - [ ] DevTools Network panel: zero requests. Console: no errors.
 
 ## Keyboard
 - [ ] Enter starts the Booth Run; the intro card shows "FLOOR n | ROOM n | name" and can be skipped with any key.
 - [ ] Arrows and WASD move one tile; holding keeps moving; a quick tap always moves exactly one tile.
-- [ ] Walking into a config block pushes it; you can't push it into a wall, enemy, vault or a second block.
+- [ ] Walking into a config block pushes it; you can't push it into a wall, enemy, lab or a second block.
 - [ ] Space fires a container ray (only with rays); E uses a power when facing a valid target.
 - [ ] Z undoes one move (the world rewinds); R restarts the room; H shows a ghost Hatbot and an arrow for 2 s and costs 500.
 - [ ] P / Esc pauses; Resume, Restart room, Options and Quit all work.
 - [ ] M and N toggle music and sound (the HUD shows ON/OFF); F toggles fullscreen.
 - [ ] Getting caught: hat pops, a life is lost, the room restarts at once. At 0 lives: Game over.
-- [ ] Clearing a room: walk-out, Room clear screen with takeaway, score breakdown and stars.
+- [ ] Clearing a room: walk-out, Room clear screen with takeaway, floor rule, score breakdown and stars.
+- [ ] First room of each floor: the floor card stays up at least 0.8 s, then any key continues.
+- [ ] Each trap (false data card, mystery model, TRICK tile, old docs) shows a why card, steps back one move and costs no life.
+- [ ] After each floor: the "What the real tool does" card (Red Hat product in the Red Hat edition, upstream project in the general edition), then the check; a wrong answer explains the right one and comes back at the next check.
+- [ ] Floor 5: the guardrails screen, then the guardrails check after each room; wrong guardrails show why and return to the guardrails screen.
+- [ ] End screen after a win, a loss and a quit: "You can now" lines, what to revisit, Gatekeeper and docs.
 
 ## Gamepad (Xbox or PlayStation layout)
 - [ ] D-pad and left stick move; A ray, X power, B undo, Y hint, Start pause; holding Select for 1 s resets.
@@ -37,8 +42,8 @@ Browsers: Chrome · Edge · Firefox · Safari. Open `signed-and-sealed.html` **b
 
 ## Audio
 - [ ] Each floor has its own beat; moving to a new floor crossfades on a bar line; rooms on the same floor keep the loop.
-- [ ] Idle 5 s: drums thin out. Standing next to a gaze: tension layer and warning hum. All commits taken: full beat.
-- [ ] Stingers: commit, vault opens, release, gate, caught, room clear, stars, new high score.
+- [ ] Idle 5 s: drums thin out. Standing next to a gaze: tension layer and warning hum. All data cards taken: full beat.
+- [ ] Stingers: data card, lab opens, model trained, gate, caught, room clear, stars, new high score.
 - [ ] Options: music, effects and mute toggles and three volume sliders, in every combination; settings survive a reload.
 - [ ] Admin → Beat Preview plays every track, stinger and layer.
 

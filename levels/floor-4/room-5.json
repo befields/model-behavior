@@ -1,12 +1,12 @@
 {
   "id": "f4-r5",
-  "name": "Registry Showroom",
+  "name": "Showroom",
   "floor": 4,
   "room": 5,
   "theme": "image-registry",
   "music": "floor4",
-  "concept": "Two monoliths, one hammer. Run the right one into the glass, then shoot the far eye through glass.",
-  "takeaway": "Glass walls keep you out but not the gaze, and not your shots either.",
+  "concept": "Two Monoliths, one Hammer. Run the right one into the glass, then shoot the far Eye through it.",
+  "takeaway": "Your capture ray goes through glass too.",
   "patterns": [
     "P10",
     "P11",
@@ -28,7 +28,7 @@
     "##ML..f....",
     "####.....##",
     "##ML..f....",
-    "#####f....f",
+    "#####f..S.f",
     "#####f....E",
     "#####f.V.C#",
     "#####E#####"

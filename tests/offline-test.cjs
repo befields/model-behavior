@@ -27,7 +27,7 @@ const { GAME, GAME_URL, launch, waitFrames, check, done } = require('./lib.cjs')
   await page.goto(GAME_URL);
   await waitFrames(page, 3);
   check(await page.evaluate(() => window.__sns.screen) === 'title', 'opens on the title screen');
-  check(await page.locator('.title-name').textContent() === 'SIGNED & SEALED', 'title reads SIGNED & SEALED');
+  check(await page.locator('.title-name').textContent() === 'MODEL BEHAVIOR', 'title reads MODEL BEHAVIOR');
   check(await page.locator('.title-sub').textContent() === 'Open Source Tech Arcade', 'subtitle reads Open Source Tech Arcade');
   const logo = await page.locator('.logo-title img').evaluate((i) => ({ ok: i.complete && i.naturalWidth > 0, w: i.naturalWidth, h: i.naturalHeight }));
   check(logo.ok, `official logo decoded (${logo.w}x${logo.h})`);
@@ -36,20 +36,30 @@ const { GAME, GAME_URL, launch, waitFrames, check, done } = require('./lib.cjs')
   const f = await page.evaluate(() => window.__sns.frames);
   await waitFrames(page, f + 3);
   check(true, 'Enter starts the Booth Run');
+  await page.waitForTimeout(900);
+  await page.keyboard.press('Enter'); // the floor card
   await page.waitForFunction(() => window.__sns.phase === 'play', null, { timeout: 10000 });
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => window.__sns.phase === 'paused');
   check(true, 'Esc pauses');
   await page.locator('.pause button', { hasText: 'Quit' }).click();
+  await page.waitForFunction(() => !!document.querySelector('.end'), null, { timeout: 10000 });
+  check(/You can now/.test(await page.locator('.end').textContent()), 'Quit shows the end screen: what you learned');
+  await page.locator('.end button.primary').last().click();
   await page.waitForFunction(() => window.__sns.screen === 'title');
-  check(true, 'Quit returns to the title');
+  check(true, 'then returns to the title');
   await page.locator('.btn-start').click({ force: true }); // it pulses, so never "stable"
   await page.waitForFunction(() => window.__sns.screen === 'room');
   check(true, 'Booth Run button starts a room');
   // every menu screen opens and closes without errors
+  await page.waitForTimeout(900);
+  await page.keyboard.press('Enter'); // the floor card
   await page.waitForFunction(() => window.__sns.phase === 'play', null, { timeout: 10000 });
   await page.keyboard.press('Escape'); await page.waitForFunction(() => window.__sns.phase === 'paused');
   await page.locator('.pause button', { hasText: 'Quit' }).click();
+  await page.waitForFunction(() => !!document.querySelector('.end'), null, { timeout: 10000 });
+  await page.locator('.end button.primary').last().click();
+  await page.waitForFunction(() => window.__sns.screen === 'title');
   for (const label of ['How to play', 'High scores', 'Options', 'Credits']) {
     await page.locator('.title-row button', { hasText: label }).click();
     await page.waitForTimeout(150);

@@ -4,6 +4,11 @@
 export type Dir = 'N' | 'E' | 'S' | 'W';
 export type Cell = [number, number]; // [col, row], 0..10
 export type PowerType = 'bridge' | 'hammer' | 'rewrite';
+/** A vault that looks like the real one but fails the gate's check: a laptop build (no provenance) or a swapped image (same tag, other digest). */
+export type DecoyKind = 'laptop' | 'swap';
+/** Why the gate (or the vault) refused: the supply-chain mistakes. Getting refused is a teaching moment, not a death. */
+export const REFUSALS = ['tampered-commit', 'laptop-build', 'swapped-image', 'tamper-relay'] as const;
+export type Refusal = (typeof REFUSALS)[number];
 export type EnemyKind = 'zombie' | 'eye' | 'daemon' | 'cron' | 'monolith' | 'runaway' | 'rootkit' | 'bomb';
 
 /**
@@ -13,12 +18,17 @@ export type EnemyKind = 'zombie' | 'eye' | 'daemon' | 'cron' | 'monolith' | 'run
  *   x  hot path (deadly, impassable; Bridge spans it)
  *   ^ > v <  one-way route (cross only in the arrow's direction)
  *   =  bridge (made by the Bridge power; plain floor)
+ *   t  tamper relay (plain floor, but carrying a signed release across it changes the release, so its
+ *      signature no longer verifies: refused)
+ * Map letters on top of the board: T tampered commit (its digest is not on the reviewed list; taking it
+ * is refused), F fix commit (appears after the first signing; the build changes and must be re-signed),
+ * Y laptop-build vault (open from the start, no provenance), S swapped-image vault (same tag, other digest).
  */
 export type EntitySpec =
   | { type: 'hatbot'; at: Cell; facing?: Dir }
-  | { type: 'vault'; at: Cell }
+  | { type: 'vault'; at: Cell; decoy?: DecoyKind }
   | { type: 'block'; at: Cell }
-  | { type: 'commit'; at: Cell; ray?: boolean }
+  | { type: 'commit'; at: Cell; ray?: boolean; tampered?: boolean; late?: boolean }
   | { type: 'zombie'; at: Cell; state?: StartState }
   | { type: 'eye'; at: Cell; dirs?: Dir[]; facing?: Dir; state?: StartState }
   | { type: 'daemon'; at: Cell; facing: Dir }
@@ -115,6 +125,7 @@ export type GameEvent =
   | { e: 'vault-open'; v: number }
   | { e: 'release'; v: number; final: boolean }
   | { e: 'gate-open' }
+  | { e: 'fix-landed' } // final room: a fix commit appeared after signing; re-sign before the gate opens
   | { e: 'ray'; from: number; to: number; dir: Dir; hit: 'capture' | 'eject' | 'none' | 'block'; mob?: number }
   | { e: 'ray-empty' }
   | { e: 'power-use'; power: PowerType; at: number; ok: boolean }

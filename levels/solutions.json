@@ -4,7 +4,7 @@
   "f1-r2",
   "f2-r1",
   "f3-r4",
-  "f4-r4",
+  "f4-r1",
   "f5-r3"
  ],
  "rooms": {
@@ -41,8 +41,8 @@
   "f1-r5": {
    "par": 49,
    "parTime": 28,
-   "difficulty": 117,
-   "solution": "EESSESSSSWENNNEEEEESRSSESESSNNWNWNNNNEENNWWWSEEEN"
+   "difficulty": 113,
+   "solution": "EESSESSSSWENNEENEEESRSSESESSNNWNWNNNNEENNWWWSEEEN"
   },
   "f2-r1": {
    "par": 78,
@@ -53,68 +53,68 @@
   "f2-r2": {
    "par": 65,
    "parTime": 33,
-   "difficulty": 98,
-   "solution": "NNNNNNNNNNNNNNNNNNNNNNNEENNEEENNEENNNWNNWWWWWWNNEEEEEEEEEEWWWWWSN"
+   "difficulty": 97,
+   "solution": "NNNNNNNNNNNNNNNNNNNNNNNEEENNEENNEENNNWNNWWWWWWNNEEEEEEEEEEWWWWWSN"
   },
   "f2-r3": {
    "par": 83,
    "parTime": 40,
-   "difficulty": 147,
+   "difficulty": 148,
    "solution": "EEENERESWWWNEENNENNNNNNEEEEEESSWWWSSEEESSWWWSSEEESSWWWWWWWNNNWNWWNNNNNNEESSSSSNNWWW"
   },
   "f2-r4": {
    "par": 47,
    "parTime": 27,
    "difficulty": 127,
-   "solution": "NEEEENEENNWNNEREEENNENNENNWWWWSSWWNNWWWWEEEEESN"
+   "solution": "NEEEENEENNWNNEREEENNENNENNWWWWWWSSNNWWWWEEEEESN"
   },
   "f2-r5": {
    "par": 84,
    "parTime": 40,
    "difficulty": 154,
-   "solution": "EEEREEEEEEEEENNNNNNNNESWWWWWNWNWNWWNNNNEWSSEENSEEEENNWWNNWWNWWNNNEEEEEEEEWWWWSWWWWWW"
+   "solution": "EEEREEEEEEEEENNNNNNNNESWWWWWNWNWNWWNNNNEWSSEENSEEEENNWWNNWWWWNNNNEEEEEEEEWWWWSWWWWWW"
   },
   "f3-r1": {
-   "par": 38,
-   "parTime": 24,
-   "difficulty": 75,
-   "solution": "NWWWEEENNNNNNNEENNEEEWWWWWWWWWWEEEEESN"
-  },
-  "f3-r2": {
    "par": 46,
    "parTime": 27,
-   "difficulty": 119,
-   "solution": "NNNNNNNNSWWWNEEEEEEENNNNNNNNESSSWWNWWWWNNWWWSN"
+   "difficulty": 88,
+   "solution": "NWWWEEENNNNNNNNNWWWWWEEEEEEEEEESSWSWWWWWWNNEEN"
+  },
+  "f3-r2": {
+   "par": 56,
+   "parTime": 30,
+   "difficulty": 125,
+   "solution": "NWWWNEEEEEEENNNNNNNNESSSWWESSSWWWWWEEEENNENNWWWWWWNNWWWN"
   },
   "f3-r3": {
-   "par": 39,
-   "parTime": 24,
-   "difficulty": 81,
-   "solution": "NWWWWNEEEEEEEENNNNPNNNNWWWWWWWWWEEEEESN"
+   "par": 45,
+   "parTime": 26,
+   "difficulty": 85,
+   "solution": "NWWWWNEEEEEEEENNNNPNNWWWWWWNWNWWEESESEENNWWEN"
   },
   "f3-r4": {
-   "par": 47,
-   "parTime": 27,
-   "difficulty": 93,
-   "solution": "NNNNEEEWWNNNNNWSSSSSESSEESEPEEEENNNNNNEENNNNWSN"
-  },
-  "f3-r5": {
    "par": 59,
    "parTime": 31,
-   "difficulty": 121,
-   "solution": "WNNNNNNWWNNNWWEEEEEENEEEEWWWWWWWWWNPNNNNNNWEESEEEESESEENNEE"
+   "difficulty": 94,
+   "solution": "NNNNNNNNNESSSSSSSEESEPEEEEWWWWWNNNNWSSESEEEEENNNNNNEENNNNWN"
+  },
+  "f3-r5": {
+   "par": 57,
+   "parTime": 30,
+   "difficulty": 108,
+   "solution": "NNSWWWNNNEEEEEEEEWWWWWWWWWWENPNNNNNNWEESEESEEWNSSEENEENEE"
   },
   "f4-r1": {
-   "par": 67,
-   "parTime": 34,
-   "difficulty": 95,
-   "solution": "NNNNNNNNNNNNNNSWWWNNEWSSWWNNWNNNEEEEEEEEWWWWWWWWWWEESSSESSSWEEEEEES"
+   "par": 69,
+   "parTime": 35,
+   "difficulty": 96,
+   "solution": "NNNNNNNNNNNNNNSWWWNNEWSSWWNNWNNNEEEEEEEEWWWWWWWWWWEESSSESSSWNEEEEEESS"
   },
   "f4-r2": {
-   "par": 42,
-   "parTime": 25,
-   "difficulty": 125,
-   "solution": "EESEENEESWWWWSPSENNSRWSSSWSSWESEEEEENEWWSS"
+   "par": 46,
+   "parTime": 27,
+   "difficulty": 128,
+   "solution": "EESEENEESWWWWSPSENNSRWSSSWSSWESEEEEENEWSWWNEES"
   },
   "f4-r3": {
    "par": 38,
@@ -125,14 +125,14 @@
   "f4-r4": {
    "par": 52,
    "parTime": 29,
-   "difficulty": 99,
+   "difficulty": 92,
    "solution": "NNESSPSSSSEESEEENNNNNNNESSWSSSSEEESSWNNWWSSWNNEENNEE"
   },
   "f4-r5": {
    "par": 53,
    "parTime": 29,
    "difficulty": 123,
-   "solution": "ESSESSSWPNNSSERNEEENEENNNNWWEESSSSWSSEESRWSSSWWNNNEEE"
+   "solution": "ESSESSSWPNNSSERNEEENEENNNNWWEESSSSWSSEESRWSSSWWNENNEE"
   },
   "f5-r1": {
    "par": 50,
@@ -143,7 +143,7 @@
   "f5-r2": {
    "par": 43,
    "parTime": 26,
-   "difficulty": 77,
+   "difficulty": 83,
    "solution": "EEEWWWNNWWNNNEEEEWWWWSSSSSNNNNNEEEEEEEEESEE"
   },
   "f5-r3": {

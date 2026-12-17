@@ -3,9 +3,9 @@ import type { Dir, EntitySpec, RoomSpec } from './types.ts';
 import { PATTERNS } from './types.ts';
 
 const DIR = new Set(['N', 'E', 'S', 'W']);
-const TILE = /^[.#~mfxL^>v<=]{11}$/;
-const MAPROW = /^[.#~mfxL^>v<=HVBCRZEDJMUKO]{11}$/;
-const LETTER: Record<string, EntitySpec['type']> = { H: 'hatbot', V: 'vault', B: 'block', C: 'commit', R: 'commit', Z: 'zombie', E: 'eye', D: 'daemon', J: 'cron', M: 'monolith', U: 'runaway', K: 'rootkit', O: 'bomb' };
+const TILE = /^[.#~mfxtL^>v<=]{11}$/;
+const MAPROW = /^[.#~mfxtL^>v<=HVBCRZEDJMUKOTFYS]{11}$/;
+const LETTER: Record<string, EntitySpec['type']> = { H: 'hatbot', V: 'vault', B: 'block', C: 'commit', R: 'commit', Z: 'zombie', E: 'eye', D: 'daemon', J: 'cron', M: 'monolith', U: 'runaway', K: 'rootkit', O: 'bomb', T: 'commit', F: 'commit', Y: 'vault', S: 'vault' };
 
 const KINDS = new Set(['hatbot', 'vault', 'block', 'commit', 'zombie', 'eye', 'daemon', 'cron', 'monolith', 'runaway', 'rootkit', 'bomb']);
 const isCell = (v: unknown): v is [number, number] => Array.isArray(v) && v.length === 2 && v.every((n) => Number.isInteger(n) && n >= 0 && n <= 10);
@@ -29,7 +29,8 @@ export function normalizeRoom(raw: RoomSpec): RoomSpec {
       const at: [number, number] = [c, r];
       let e: EntitySpec;
       switch (type) {
-        case 'commit': e = { type, at, ray: ch === 'R' }; break;
+        case 'commit': e = { type, at, ray: ch === 'R', ...(ch === 'T' ? { tampered: true } : {}), ...(ch === 'F' ? { late: true } : {}) }; break;
+        case 'vault': e = ch === 'Y' ? { type, at, decoy: 'laptop' } : ch === 'S' ? { type, at, decoy: 'swap' } : { type, at }; break;
         case 'daemon': e = { type, at, facing: m.facing ?? 'E' }; break;
         case 'runaway': e = { type, at, facing: m.facing ?? 'E', state: m.state }; break;
         case 'bomb': e = { type, at, facing: m.facing ?? 'S', state: m.state }; break;
@@ -67,7 +68,7 @@ export function validateRoom(x: unknown): string[] {
   if (r.solve !== undefined && (r.solve !== false || r.floor !== 0)) e.push('solve: false is only for floor 0 visual test rooms');
   if (!Array.isArray(r.entities) || r.entities.length > 60) { e.push('entities'); return e; }
   const seen = new Map<string, string>();
-  let hatbots = 0, vaults = 0, commits = 0, enemies = 0;
+  let hatbots = 0, vaults = 0, commits = 0, enemies = 0, decoys = 0, genuine = 0;
   for (const en of r.entities) {
     if (!en || !KINDS.has(en.type) || !isCell(en.at)) { e.push(`bad entity ${JSON.stringify(en).slice(0, 60)}`); continue; }
     const k = en.at.join(',');
@@ -77,8 +78,8 @@ export function validateRoom(x: unknown): string[] {
     const tile = r.tiles?.[en.at[1]]?.[en.at[0]];
     if (tile && '#Lx~f'.includes(tile) && !(tile === '~' && 'state' in en && en.state === 'raft')) e.push(`${en.type} on blocked tile ${k}`);
     if (en.type === 'hatbot') hatbots++;
-    else if (en.type === 'vault') vaults++;
-    else if (en.type === 'commit') commits++;
+    else if (en.type === 'vault') { if (en.decoy) { decoys++; if (en.decoy !== 'laptop' && en.decoy !== 'swap') e.push('vault decoy: laptop or swap'); } else vaults++; }
+    else if (en.type === 'commit') { commits++; if (!en.tampered && !en.late) genuine++; if (en.tampered && (en.late || en.ray)) e.push('a tampered commit is never late or a ray commit'); }
     else if (en.type !== 'block') enemies++;
     if ('facing' in en && en.facing !== undefined && !DIR.has(en.facing)) e.push(`${en.type} facing`);
     if (en.type === 'eye' && en.dirs && (!Array.isArray(en.dirs) || !en.dirs.every((d) => DIR.has(d)))) e.push('eye dirs');
@@ -96,6 +97,9 @@ export function validateRoom(x: unknown): string[] {
   if (hatbots !== 1) e.push('exactly one hatbot');
   if (vaults < 1 || vaults > 3) e.push('1..3 vaults');
   if (commits < 1 || commits > 20) e.push('1..20 commits');
+  if (genuine < 1) e.push('at least one reviewed (not tampered, not late) commit');
+  if (decoys > 2) e.push('at most 2 decoy vaults');
+  if (r.entities.some((x) => x.type === 'commit' && x.late) && vaults < 2) e.push('fix commits (F) need a second vault to re-sign at');
   if (enemies > 8) e.push('at most 8 enemies');
   return e;
 }
