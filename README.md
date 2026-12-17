@@ -72,18 +72,26 @@ Progress is saved in this browser.
 <table>
   <tr>
     <td width="50%"><img src="docs/screenshots/floor-1.webp" alt="Floor 1, room 1, First Card: Hatbot on a green-lit board with data cards labelled Grass is green, Snow is white, The sun is hot and Bees make milk, and a Watcher Eye's line of sight across the room"></td>
-    <td width="50%"><img src="docs/screenshots/floor-3.webp" alt="Floor 3, room 1, Rounds: Patrol Bots' yellow lines of sight and orange TRICK tiles on a blue-lit board, with data cards such as Ice is cold and Sugar is salty"></td>
+    <td width="50%"><img src="docs/screenshots/floor-2.webp" alt="Floor 2, room 1, Downstream: a lab labelled Mystery LLM, source ??? near the top and the Open LLM, source listed lab further away, with data cards and a data stream on an amber-lit board"></td>
   </tr>
   <tr>
     <td align="center">Floor 1: Training Data</td>
-    <td align="center">Floor 3: Inference (TRICK tiles)</td>
+    <td align="center">Floor 2: The LLM</td>
   </tr>
   <tr>
+    <td width="50%"><img src="docs/screenshots/floor-3.webp" alt="Floor 3, room 1, Rounds: Patrol Bots' yellow lines of sight and orange TRICK tiles on a blue-lit board, with data cards such as Ice is cold and Sugar is salty"></td>
     <td width="50%"><img src="docs/screenshots/floor-4.webp" alt="Floor 4, room 1, Loading Bay: two labs labelled Company docs, up to date and Old docs, out of date, with data cards on a purple-lit board"></td>
+  </tr>
+  <tr>
+    <td align="center">Floor 3: Inference (TRICK tiles)</td>
+    <td align="center">Floor 4: Hallucinations &amp; RAG</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/floor-5.webp" alt="Floor 5, room 1, Front Desk: the Set the assistant's guardrails panel, listing four requests and the rules to switch, over a dimmed red-lit board"></td>
     <td width="50%"><img src="docs/screenshots/final.webp" alt="The final room, Model Behavior: two labs, one-way arrows, hot tiles, a glass wall and data cards on a magenta-lit board"></td>
   </tr>
   <tr>
-    <td align="center">Floor 4: Hallucinations &amp; RAG</td>
+    <td align="center">Floor 5: Guardrails</td>
     <td align="center">Final room: Fine-Tuning</td>
   </tr>
 </table>
