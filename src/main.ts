@@ -22,7 +22,7 @@ import * as SC from './ui/screens';
 import { adminScreen, beatPreviewScreen } from './ui/admin';
 import { el } from './ui/dom';
 import { UI, FLOORS, GAME } from './content/content';
-import { lessonFor, refusalWhy, CAUGHT_WHY, commitDigest, tamperedDigest, releaseDigest, alteredDigest, IMAGE_TAG, SIGNING_KEY, DEFAULT_POLICY, NEXT_STEP, LESSONS, type Policy, type Question } from './content/learning';
+import { lessonFor, refusalWhy, CAUGHT_WHY, dataCards, badCard, oneLine, MODEL_LABEL, DOCS_LABEL, DEFAULT_POLICY, NEXT_STEP, LESSONS, type Policy, type Question } from './content/learning';
 import type { RoomLabels } from './render/roomView';
 import * as store from './store';
 
@@ -51,11 +51,11 @@ function parOf(id: string): Par {
   return { moves: s.solution.replace(/\./g, '').length, seconds: s.parTime, solution: s.solution };
 }
 
-/** The evidence printed on the board: digests over commits, builder or tag + digest over vaults. */
-function labelsFor(spec: RoomSpec, L: ReturnType<typeof loadLevel>['level'], reviewed: string[], tampered: string[]): RoomLabels {
+/** The labels printed on the board: a fact over each data card, a model or docs label over each lab. */
+function labelsFor(L: ReturnType<typeof loadLevel>['level'], reviewed: string[], tampered: string[]): RoomLabels {
   const hasLaptop = L.decoyKind.includes('laptop'), hasSwap = L.decoyKind.includes('swap');
-  const vaults = L.vaultCells.map(() => (hasSwap ? `${IMAGE_TAG}\n${releaseDigest(spec.id)}` : hasLaptop ? 'builder:\npipeline' : ''));
-  const decoys = L.decoyKind.map((k) => (k === 'swap' ? `${IMAGE_TAG}\n${alteredDigest(spec.id)}` : 'builder:\nlaptop'));
+  const vaults = L.vaultCells.map(() => (hasSwap ? DOCS_LABEL.current : hasLaptop ? MODEL_LABEL.open : ''));
+  const decoys = L.decoyKind.map((k) => (k === 'swap' ? DOCS_LABEL.outdated : MODEL_LABEL.mystery));
   return { commits: reviewed, tampered, vaults, decoys };
 }
 
@@ -117,7 +117,7 @@ function newRun(m: store.Mode, rooms: string[], practice = false): Run {
 interface Play {
   spec: RoomSpec; session: RoomSession; view: RoomView; ghost: HintGhost; camera: THREE.PerspectiveCamera;
   phase: 'intro' | 'play' | 'caught' | 'cleared' | 'paused' | 'done' | 'lesson';
-  /** Digests shown in this room: reviewed commits (by commit index) and tampered ones. */
+  /** Labels of the good data cards (by commit index) and of the false ones (by tampered index). */
   reviewed: string[]; tampered: string[];
   /** Labels over commits and vaults (also read out in the HUD when Hatbot is next to one). */
   labels: RoomLabels;
@@ -147,10 +147,9 @@ function startRoom(id: string, opts: { intro?: boolean; demo?: Action[]; onDemoE
   if (!spec) { goTitle(); return; }
   disposePlay();
   const session = new RoomSession(spec, parOf(id));
-  const reviewed = session.L.commitCells.map((_, k) => commitDigest(spec.id, k));
-  const genuine = reviewed.filter((_, k) => !(session.L.lateMask & (1 << k)));
-  const tampered = session.L.tamperedCells.map((_, j) => tamperedDigest(spec.id, j, genuine));
-  const labels = labelsFor(spec, session.L, reviewed, tampered);
+  const reviewed = dataCards(spec.id, session.L.commitCells.length);
+  const tampered = session.L.tamperedCells.map((_, j) => badCard(spec.id, j, reviewed));
+  const labels = labelsFor(session.L, reviewed, tampered);
   const view = new RoomView(session.L, session.cur, { ...roomViewOpts(), labels });
   const ghost = new HintGhost(view.scene);
   const camera = new THREE.PerspectiveCamera(REF.fov, 16 / 9, 0.1, 200);
@@ -264,7 +263,7 @@ function frame(p: Play, t: number, dt: number) {
     powerArmed: !!pw && !c.powerGiven && c.taken === pw.after - 1,
     moves: s.stats.moves, par: s.par.moves, seconds: s.seconds, parSeconds: s.par.seconds,
     music: settings.music && !settings.mute, sfx: settings.sfx && !settings.mute, mode: run?.mode ?? 'booth',
-    reviewed: p.reviewed.map((d, k) => ({ d, k })).filter(({ k }) => !(p.session.L.lateMask & (1 << k)) || c.signed).map(({ d, k }) => ({ d, taken: !(c.commits & (1 << k)) && (!(p.session.L.lateMask & (1 << k)) || !!c.signed) })),
+    reviewed: [],
     release: releaseLine(p, c),
     near: nearLabel(p, c),
   });
@@ -282,9 +281,9 @@ function nearLabel(p: Play, c: State): string {
   const L = p.session.L, around = nearCells(c);
   for (const i of around) {
     const k = L.commitCells.indexOf(i);
-    if (k >= 0 && c.commits & (1 << k)) return `Next to you: commit ${p.reviewed[k]}`;
+    if (k >= 0 && c.commits & (1 << k)) return `Next to you: “${oneLine(p.reviewed[k])}”`;
     const j = L.tamperedCells.indexOf(i);
-    if (j >= 0) return `Next to you: commit ${p.tampered[j]}`;
+    if (j >= 0) return `Next to you: “${oneLine(p.tampered[j])}”`;
     const v = L.vaultCells.indexOf(i);
     if (v >= 0 && p.labels.vaults[v]) return `Next to you: ${p.labels.vaults[v].replace('\n', ' ')}`;
     const d = L.decoyCells.indexOf(i);
@@ -293,26 +292,24 @@ function nearLabel(p: Play, c: State): string {
   return '';
 }
 
-/** First floor-1 room of a run: the first time Hatbot stands next to a reviewed commit, show the check once. */
+/** First floor-1 room of a run: the first time Hatbot stands next to a true data card, show the check once. */
 function guideCheck(p: Play, c: State) {
   if (p.demo || !run || p.spec.floor !== 1 || run.seenTips.has('guide') || p.phase !== 'play') return;
   const L = p.session.L;
   const k = L.commitCells.findIndex((cell, k) => c.commits & (1 << k) && !(L.lateMask & (1 << k)) && nearCells(c).includes(cell));
   if (k < 0) return;
   run.seenTips.add('guide');
-  const list = p.reviewed.filter((_, i) => !(L.lateMask & (1 << i))).join(', ');
-  showTipText(p, L.commitCells[k], `Check it like this: the commit next to you is ${p.reviewed[k]}. That is on the reviewed list (${list}), so it is safe to take. Check every commit: one is not on the list.`);
+  showTipText(p, L.commitCells[k], `Read it like this: this card says “${oneLine(p.reviewed[k])}”. That is true, so it is good training data: collect it. Read every card: one is false.`);
 }
 
 function releaseLine(p: Play, c: State): string {
-  const L = p.session.L, id = p.spec.id;
-  if (L.lateMask && c.signed && !c.released) return c.commits ? `Signed fingerprint ${releaseDigest(id)} is out of date: the build changed` : `Sign the new build ${releaseDigest(id, 1)} at the second vault`;
-  if (c.released) return `Release ${releaseDigest(id, L.lateMask ? 1 : 0)} · signed with ${SIGNING_KEY}`;
-  if (L.decoyKind.includes('swap')) return `Signed: ${IMAGE_TAG} with fingerprint ${releaseDigest(id)}`;
-  if (L.decoyKind.includes('laptop')) return 'Gate checks: built by the pipeline';
-  if (c.signed) return `Release ${releaseDigest(id)} · signed with ${SIGNING_KEY}`;
-  if (p.spec.floor === 5) return 'Gate checks: your admission policy';
-  return 'Gate checks: the release is signed and unchanged';
+  const L = p.session.L;
+  if (L.lateMask && c.signed && !c.released) return c.commits ? 'New data arrived: collect it' : 'Fine-tune the model at the second lab';
+  if (c.released) return p.spec.floor === 3 ? 'Model ready · walk around the TRICK tiles' : 'Model ready · take it to the gate';
+  if (L.decoyKind.includes('swap')) return 'Gate checks: the model looks up current docs';
+  if (L.decoyKind.includes('laptop')) return 'Gate checks: you can see where the model came from';
+  if (p.spec.floor === 5) return 'Gate checks: your guardrails';
+  return 'Gate checks: the model learned only true data';
 }
 
 function onTick(p: Play, prev: State, cur: State) {
@@ -327,7 +324,7 @@ function onTick(p: Play, prev: State, cur: State) {
   if (cur.events.some((e) => e.e === 'fix-landed') && !p.demo) {
     p.phase = 'lesson';
     const l = lessonFor(6);
-    showScreen(SC.whyCard({ title: 'A fix landed after signing', what: `The fix changed the build, so its fingerprint changed: ${releaseDigest(p.spec.id)} is now ${releaseDigest(p.spec.id, 1)}. The old signature fits only the old fingerprint.`, answer: 'Take the fix commit, then sign again at the second vault.', refused: false, note: l.rule }, () => { if (play === p) { p.phase = 'play'; showScreen(null); } }));
+    showScreen(SC.whyCard({ title: 'New data arrived', what: 'Your model is trained, but there is something new it should know. You do not need a new model: train this one a little further.', answer: 'Collect the new data cards, then fine-tune the model at the second lab.', refused: false, note: l.rule }, () => { if (play === p) { p.phase = 'play'; showScreen(null); } }));
   }
   if (cur.status === 'cleared' && prev.status === 'play') { p.phase = 'cleared'; p.phaseT = 0; p.ghost.hide(); }
   guideCheck(p, cur);
@@ -342,9 +339,9 @@ function onEvent(p: Play, e: GameEvent, cur: State) {
       audio.sfx(e.ray ? 'commitRay' : 'commit'); audio.stinger(e.ray ? 'commitRay' : 'commit');
       if (e.ray) hud.toast('+2 container rays', 1400, 'ray');
       break;
-    case 'power-armed': hud.toast('Next commit awards a power', 1600); break;
+    case 'power-armed': hud.toast('Next data card awards a power', 1600); break;
     case 'power-ready': {
-      const name = e.power === 'bridge' ? 'Service Mesh Bridge' : e.power === 'hammer' ? 'Refactor Hammer' : 'Route Rewrite';
+      const name = e.power === 'bridge' ? 'Bridge' : e.power === 'hammer' ? 'Hammer' : 'Flip';
       hud.toast(`${name} ready: face a target and press E`, 2600, 'power');
       if (run && !run.seenTips.has(e.power)) { run.seenTips.add(e.power); p.tips.unshift(e.power); p.tipT = 0; }
       break;
@@ -363,7 +360,7 @@ function onEvent(p: Play, e: GameEvent, cur: State) {
     case 'asleep': audio.sfx('asleep'); break;
     case 'charge': audio.sfx('charge'); break;
     case 'shot': audio.sfx('shot'); break;
-    case 'wake': hud.toast('The vault is open, and late threats are awake!', 1800, 'warn'); break;
+    case 'wake': hud.toast('The lab is open, and late threats are awake!', 1800, 'warn'); break;
     case 'caught': audio.sfx(isRefusal(e.by) ? 'bump' : 'caught'); if (!isRefusal(e.by)) audio.stinger('caught'); hud.toast(isRefusal(e.by) ? 'Refused' : UI.caught, 1000, 'warn'); break;
     case 'cleared': audio.stinger('clear'); break;
   }
@@ -377,7 +374,7 @@ function afterCaught(p: Play) {
   if (isRefusal(by)) {
     // a supply-chain mistake: explain it, step back one move, no life lost (the trap is still there: try again)
     const ti = p.session.L.tamperedCells.indexOf(idx(p.session.cur.hc, p.session.cur.hr));
-    const w = refusalWhy(by, { roomId: p.spec.id, reviewed: p.reviewed.filter((_, k) => !(p.session.L.lateMask & (1 << k))), tampered: ti >= 0 ? p.tampered[ti] : undefined });
+    const w = refusalWhy(by, { bad: ti >= 0 ? p.tampered[ti] : undefined });
     if (run) {
       const key = `room:${by}`;
       const old = run.misses.find((m) => m.key === key);
@@ -420,9 +417,9 @@ function admissionCheck(p: Play, then: () => void) {
     const key = 'policy';
     const old = r.misses.find((m) => m.key === key);
     if (right) { if (old) old.fixed = true; then(); return; }
-    if (!old) r.misses.push({ key, floor: 5, what: 'Admission policy: it let the wrong image in, or kept your release out.', answer: 'Require a signature from your own key and block critical CVEs; no tag or registry shortcuts.', why: 'A signature from any key proves nothing, tags can move, and a trusted registry can still hold a bad image.', fixed: false });
+    if (!old) r.misses.push({ key, floor: 5, what: 'Guardrails: the assistant answered a request it should block, or blocked a good one.', answer: 'Block private data and harmful requests, answer long requests, and check requests from inside the company too.', why: 'A request can be harmful or try to trick the assistant wherever it comes from, and a long request can still be a good one.', fixed: false });
     else old.fixed = false;
-    showScreen(SC.policyScreen(pol, p.spec.room, (np) => { r.policy = np; admissionCheck(p, then); }, 'Change the rules so only your release gets in, then the gate checks again.'));
+    showScreen(SC.policyScreen(pol, p.spec.room, (np) => { r.policy = np; admissionCheck(p, then); }, 'Change the guardrails so the assistant answers only the good request, then the gate checks again.'));
   }));
 }
 
@@ -457,7 +454,7 @@ function showResults(p: Play, sc: RoomScore, extraLife: boolean, last: boolean) 
   mode = 'menu';
   touchLayer.replaceChildren();
   showScreen(SC.resultsScreen({
-    name: p.spec.name, takeaway: p.spec.takeaway, rule: lessonFor(p.spec.floor).rule, score: sc, total: run!.score, extraLife,
+    name: p.spec.name, takeaway: `AI terms: ${lessonFor(p.spec.floor).terms.join(', ')}`, rule: lessonFor(p.spec.floor).rule, score: sc, total: run!.score, extraLife,
     nextLabel: last ? 'Finish' : 'Next room',
     next: () => {
       const r = run!;
@@ -772,7 +769,7 @@ function endRun(complete: boolean) {
     const base = { gameId: GAME.id, gameVersion: GAME.version, eventId: settings.eventId, mode: r.mode, playerName: name, score: r.score, roomsCleared, stars, hintsUsed: r.hints, undos: r.undos, durationSec: Math.round(r.secondsBefore), timestampISO: new Date().toISOString(), runId: r.runId };
     return { ...base, checksum: store.checksum(base) };
   };
-  const toEnd = () => showScreen(SC.endScreen(endInfo(r, complete ? 'Run complete: every release signed and verified.' : 'Game over. You still learned something:'), goTitle));
+  const toEnd = () => showScreen(SC.endScreen(endInfo(r, complete ? 'Run complete: every model trained, checked and safe.' : 'Game over. You still learned something:'), goTitle));
   const afterName = (saved: boolean) => showScores(r.mode, toEnd, saved ? r.runId : undefined, 'Continue');
   const next = () => {
     if (!r.practice && store.qualifies(r.mode, r.score)) {
@@ -859,7 +856,7 @@ const fitProbe = new THREE.Vector3();
   get phase() { return play?.phase ?? null; },
   get state() { const s = play?.session.cur; return s ? { hints: play!.session.stats.hints, hc: s.hc, hr: s.hr, facing: s.facing, status: s.status, taken: s.taken, rays: s.rays, vaults: s.vaults, released: s.released, tick: s.tick, blocks: s.blocks.slice(), moves: play!.session.stats.moves, undos: play!.session.stats.undos } : null; },
   get run() { return run ? { mode: run.mode, index: run.index, score: run.score, lives: run.lives, rooms: run.rooms.length, misses: run.misses.map((m) => ({ key: m.key, fixed: m.fixed })), retry: run.retry.map((q) => q.id), policy: run.policy } : null; },
-  /** Tests: the room's evidence (digests) and trap cells. */
+  /** Tests: the room's card labels and trap cells. */
   get evidence() { return play ? { reviewed: play.reviewed, tampered: play.tampered, tamperedCells: play.session.L.tamperedCells.slice(), decoys: play.session.L.decoyCells.slice() } : null; },
   /** Tests: jump to the review after a floor (product card + check). */
   review: (floor: number) => floorReview(floor, goTitle),

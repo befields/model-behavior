@@ -39,7 +39,7 @@ const path = require('path');
   await page.waitForTimeout(1500);
   s = await S();
   const floorCard = await page.evaluate(() => document.querySelector('.floor-card')?.textContent || '');
-  check(s.phase === 'intro' && /reviewed/i.test(floorCard) && /fingerprint/i.test(floorCard), `the floor card states the rule and objectives and waits (${s.phase})`);
+  check(s.phase === 'intro' && /training data/i.test(floorCard) && /AI model/i.test(floorCard), `the floor card states the rule and objectives and waits (${s.phase})`);
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => __sns.phase === 'play', null, { timeout: 4000 }).catch(() => {});
   check((await S()).phase === 'play', 'Enter on the floor card begins play');
@@ -153,7 +153,7 @@ const path = require('path');
   check(await page.locator('.end').count() === 1, 'end screen "What you learned" follows');
   const youCan = await page.locator('.takeaways li').count();
   check(youCan >= 2 && youCan <= 3, `2–3 "You can now" lines (${youCan})`);
-  check(/Gatekeeper/.test(await page.locator('.end').textContent()), 'the end screen names the next step');
+  check(/Next step: (see these ideas at work in Red Hat AI|try the open source AI projects)/.test(await page.locator('.end').textContent()), 'the end screen names the next step');
 
   check(errors.length === 0, `no page errors (${errors.slice(0, 3).join(' | ')})`);
   await browser.close();

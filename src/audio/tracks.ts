@@ -36,7 +36,7 @@ export const TRACKS: Record<TrackId, TrackDef> = {
     lofi: 7000, crackle: 0.25, tremolo: 0.25, wow: 0.0006, keyRoot: 57,
   },
   floor1: {
-    id: 'floor1', name: 'Source Repo', style: 'Lo-fi hip hop, Rhodes chords, vinyl crackle', bpm: 82, tempoLabel: '82 BPM', swing: 0.6,
+    id: 'floor1', name: 'Training Data', style: 'Lo-fi hip hop, Rhodes chords, vinyl crackle', bpm: 82, tempoLabel: '82 BPM', swing: 0.6,
     kick: 'boom', snareTone: 180,
     roots: [41, 40, 38, 43],
     chords: [[53, 57, 60, 64, 67], [52, 55, 59, 62], [50, 53, 57, 60, 64], [55, 59, 60, 64]],
@@ -47,7 +47,7 @@ export const TRACKS: Record<TrackId, TrackDef> = {
     lofi: 3400, crackle: 0.55, tremolo: 0.3, wow: 0.0009, keyRoot: 53,
   },
   floor2: {
-    id: 'floor2', name: 'Build Pipeline', style: 'Boom bap with industrial percussion', bpm: 88, tempoLabel: '88 BPM', swing: 0.55,
+    id: 'floor2', name: 'The LLM', style: 'Boom bap with industrial percussion', bpm: 88, tempoLabel: '88 BPM', swing: 0.55,
     kick: 'boom', clap: true, snareTone: 210, perc: 'metal',
     roots: [36, 44, 41, 43],
     chords: [[55, 58, 62, 63], [55, 56, 60, 63], [53, 56, 60, 63, 67], [55, 59, 62, 65]],
@@ -58,7 +58,7 @@ export const TRACKS: Record<TrackId, TrackDef> = {
     lofi: 9000, crackle: 0.1, tremolo: 0, wow: 0.0003, keyRoot: 48,
   },
   floor3: {
-    id: 'floor3', name: 'Signing Vault', style: 'Jazz-hop, upright-bass-style plucks, bell motifs', bpm: 86, tempoLabel: '86 BPM', swing: 0.62,
+    id: 'floor3', name: 'Inference', style: 'Jazz-hop, upright-bass-style plucks, bell motifs', bpm: 86, tempoLabel: '86 BPM', swing: 0.62,
     kick: 'boom', snareTone: 170,
     roots: [38, 43, 36, 45],
     chords: [[53, 57, 60, 64], [53, 57, 59, 64], [52, 55, 59, 62], [55, 58, 61, 65]],
@@ -69,7 +69,7 @@ export const TRACKS: Record<TrackId, TrackDef> = {
     lofi: 6000, crackle: 0.3, tremolo: 0.35, wow: 0.0006, keyRoot: 50,
   },
   floor4: {
-    id: 'floor4', name: 'Image Registry', style: 'West Coast synth funk, whistle and talkbox-style leads (no vocals)', bpm: 92, tempoLabel: '92 BPM', swing: 0.57,
+    id: 'floor4', name: 'Hallucinations & RAG', style: 'West Coast synth funk, whistle and talkbox-style leads (no vocals)', bpm: 92, tempoLabel: '92 BPM', swing: 0.57,
     kick: 'boom', clap: true, snareTone: 220,
     roots: [40, 45, 36, 35],
     chords: [[55, 59, 62, 66], [57, 60, 64, 67], [55, 59, 60, 64], [54, 57, 59, 63]],
@@ -80,7 +80,7 @@ export const TRACKS: Record<TrackId, TrackDef> = {
     lofi: 12000, crackle: 0, tremolo: 0.2, wow: 0.0004, keyRoot: 52,
   },
   floor5: {
-    id: 'floor5', name: 'Cluster Admission', style: 'Dark minimal trap, half-time, 808 glides, sparse hi-hat rolls', bpm: 140, tempoLabel: '70/140 BPM half-time', swing: 0.5,
+    id: 'floor5', name: 'Guardrails', style: 'Dark minimal trap, half-time, 808 glides, sparse hi-hat rolls', bpm: 140, tempoLabel: '70/140 BPM half-time', swing: 0.5,
     kick: '808', clap: true, snareTone: 230,
     roots: [36, 32, 34, 31],
     chords: [[60, 63, 67], [60, 63, 68], [58, 62, 65], [59, 62, 67]],
@@ -91,7 +91,7 @@ export const TRACKS: Record<TrackId, TrackDef> = {
     lofi: 14000, crackle: 0, tremolo: 0, wow: 0, keyRoot: 48,
   },
   final: {
-    id: 'final', name: 'The Tampered Build', style: 'Cinematic trap, half-time, orchestral synth stabs, big 808s', bpm: 150, tempoLabel: '75/150 BPM half-time', swing: 0.5,
+    id: 'final', name: 'Fine-Tuning', style: 'Cinematic trap, half-time, orchestral synth stabs, big 808s', bpm: 150, tempoLabel: '75/150 BPM half-time', swing: 0.5,
     kick: '808', clap: true, snareTone: 240,
     roots: [38, 34, 31, 33],
     chords: [[62, 65, 69], [62, 65, 70], [62, 67, 70], [61, 64, 69]],

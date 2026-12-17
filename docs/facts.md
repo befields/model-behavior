@@ -1,51 +1,50 @@
 # Facts and sources
 
-Every technical line the player reads is in `src/content/learning.ts` (floor rules, floor cards, "What the real tool does" cards, check questions, why cards, end screen) and `src/content/content.ts` (tips and floor names). Each claim below was checked on 2026-12-16 against the official documentation linked next to it. docs.redhat.com pages were opened and read in a browser (they refuse scripted fetches). If a line changes, check it again and update its source and date here. There are no TODO-VERIFY lines left.
+Every technical line the player reads is in `src/content/learning.ts` (floor rules, floor cards, "What the real tool does" cards, check questions, why cards, end screen), `src/content/cards.ts` (data cards and lab labels), `src/content/policy.ts` (the floor 5 guardrails) and `src/content/content.ts` (tips and floor names). Each claim below was checked on 2026-12-16 against the official page linked next to it. Those pages were fetched by a script, not read in a browser, so open each one in a browser again before a pull request and update the date here. Rows marked "paraphrase" have no exact quote yet. If a line changes, check it again and update its source and date.
 
-The Red Hat edition names Red Hat products; the general edition (`OPEN_EDITION`) names the upstream open source projects instead and shows no Red Hat product name in any learning card.
+The Red Hat edition names Red Hat products. The general edition (`OPEN_EDITION`) names upstream open source projects instead and shows no Red Hat product name in any learning card.
 
-## The rules the puzzles enforce
+## The AI terms each floor teaches
 
 | # | Claim in the game | Where | Source (checked 2026-12-16) | Supporting line |
 | --- | --- | --- | --- | --- |
-| 1 | A digest is a hash of the content: change the content and the digest changes. | Floor 1 rule, card, q1a, q1b, tampered-commit why | OCI image spec, descriptor: https://github.com/opencontainers/image-spec/blob/main/descriptor.md | A digest "uniquely identifies content by taking a collision-resistant hash of the bytes". |
-| 2 | Git names every commit by a hash of its contents. | Floor 1 product card | Pro Git, Git Objects: https://git-scm.com/book/en/v2/Git-Internals-Git-Objects | Objects are "named with the SHA-1 checksum of the content and its header". |
-| 3 | Provenance records the builder, the inputs (with digests) and the build parameters. | Floor 2 rule, card, q2a | SLSA v1.2 build provenance: https://slsa.dev/spec/v1.2/build-provenance | The predicate records the builder id, the external parameters and the resolved dependencies (each with a digest). v1.2 is current; v1.1 is retired. |
-| 4 | Tekton Chains watches pipeline runs, records provenance for what they built, and signs it. | Floor 2 product card | Red Hat edition: OpenShift Pipelines 1.24, "Configure Tekton Chains for supply chain security": https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24/secure-con_configure_tekton_chains_for_supply_chain_security. General edition: https://tekton.dev/docs/chains/ | Chains "observes all task run executions", generates provenance and signs it. |
-| 5 | A signature binds a key to one digest; a changed image no longer verifies. | Floor 3 rule, q3a, q3b, tamper-relay why | Sigstore cosign, signing containers: https://docs.sigstore.dev/cosign/signing/signing_with_containers/ | The signature payload cosign creates includes the image digest; verification checks it against the image. |
-| 6 | Red Hat Trusted Artifact Signer is a production-ready Sigstore deployment; sign and verify with cosign; signatures go to the Rekor transparency log. | Floor 3 and 6 product card (Red Hat edition) | RHTAS 1.5, "What is Red Hat Trusted Artifact Signer": https://docs.redhat.com/en/documentation/red_hat_trusted_artifact_signer/1.5/discover-what_is_red_hat_trusted_artifact_signer | Described as a "production-ready Sigstore deployment". |
-| 7 | cosign signs an image by its digest; cosign verify checks it against a key or identity. | Floor 3 and 6 product card (general edition) | https://docs.sigstore.dev/cosign/signing/signing_with_containers/ and https://docs.sigstore.dev/cosign/verifying/verify/ | – |
-| 8 | A tag is a movable name; a digest names exactly one image. Verify by digest. | Floor 4 rule, card, q4a, q4b, swapped-image why | Red Hat Developer, "How to name, version, and reference container images" (2025-01-28): https://developers.redhat.com/articles/2025/01/28/how-name-version-and-reference-container-images | "An important attribute of tags is that they are mutable." |
-| 9 | A registry stores images by digest; a tag only points at an image. | Floor 4 product card | Red Hat edition: Quay 5.0, "View and manage image tag information": https://docs.redhat.com/en/documentation/red_hat_quay/5.0/administer-view_and_manage_image_tag_information. General edition: https://github.com/opencontainers/distribution-spec/blob/main/spec.md | "Digests provide an immutable reference" to an image. |
-| 10 | Admission control checks each request before the object is stored, so a refused workload never starts. | Floor 5 rule, q5b | Kubernetes, admission controllers: https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/ | An admission controller "intercepts requests to the Kubernetes API server prior to persistence of the resource". |
-| 11 | ACS policies can require signatures verified with your keys and block serious vulnerabilities; the admission controller enforces them when a workload is created. | Floor 5 product card (Red Hat edition) | ACS 5.0, "Verify image signatures": https://docs.redhat.com/en/documentation/red_hat_advanced_cluster_security_for_kubernetes/5.0/administer-verify_image_signatures_overview; policy criteria ("Image Signature Verified By", severity): https://docs.redhat.com/en/documentation/red_hat_advanced_cluster_security_for_kubernetes/5.0/reference-policy_criteria; admission enforcement: https://docs.redhat.com/en/documentation/red_hat_advanced_cluster_security_for_kubernetes/5.0/administer-understand_admission_controller_enforcement | "RHACS supports Cosign signature verification"; you can "create policies to block unsigned images"; on a violation "the API server rejects the request". ACS severities are Low, Moderate, Important, Critical. |
-| 12 | policy-controller admits only images whose signatures match a policy naming the keys you trust. | Floor 5 product card (general edition) | https://docs.sigstore.dev/policy-controller/overview/ | Namespaces opt in; a `ClusterImagePolicy` names the trusted keys or identities. |
-| 13 | A signature from an untrusted key is valid for that key; it means nothing unless you check it against a key you trust. | q5a, policy why lines | Same as 7 and 12 (verification is always against a given key or identity). | – |
-| 14 | When the build changes, its digest changes, so it must be signed again. | Floor 6 rule, card, q6a | Inference from 1 and 5: a new build is new content, so a new digest, and a signature covers one digest. | – |
+| 1 | An AI model learns patterns from examples, its training data. Wrong data teaches wrong answers. | Floor 1 rule, card, q1a, q1b, false-card why | https://www.redhat.com/en/topics/ai | Paraphrase: models are trained on data and learn patterns from it. |
+| 2 | An LLM is an AI model trained on huge amounts of text, so it can understand and write language. | Floor 2 card, q2a | https://www.redhat.com/en/topics/ai/what-are-large-language-models | LLMs "understand and generate human language". |
+| 3 | An open model shares how it was built, so you can check it. | Floor 2 rule, card, q2b, mystery-model why | https://www.ibm.com/granite | Granite shares "models, code, training recipes, documentation, and datasets". |
+| 4 | Inference is using a trained model: a prompt goes in, an answer comes out. | Floor 3 rule, card, q3a | https://www.redhat.com/en/topics/ai/what-is-ai-inference | Inference is "the AI model in action". |
+| 5 | Prompt injection: instructions hidden in a prompt, or in content the model reads, trick it into breaking its rules. | Floor 3 card, q3b, TRICK-tile why | https://www.redhat.com/en/blog/ai-security-defending-against-prompt-injection-and-unsafe-actions | Paraphrase: instructions hidden in user input or in retrieved content. |
+| 6 | A hallucination is an answer that sounds right but is false or made up. | Floor 4 card, q4a | https://www.redhat.com/en/topics/ai/what-is-retrieval-augmented-generation | Paraphrase; check the wording on this page. Red Hat has no separate hallucination topic page (a 404 when checked). |
+| 7 | RAG lets a model look up current documents before it answers. That makes wrong answers less likely, not impossible. | Floor 4 rule, card, q4b, old-docs why | https://www.redhat.com/en/topics/ai/what-is-retrieval-augmented-generation and https://www.redhat.com/en/topics/ai/rag-vs-fine-tuning | RAG "reduces" wrong information. The game never says it prevents it. |
+| 8 | Guardrails check what goes into a model and what comes out, and block harmful requests and private-data leaks. | Floor 5 rule, card, q5a, q5b, guardrails screen | https://www.redhat.com/en/products/ai/openshift-ai and https://trustyai.org/docs/main/main | The OpenShift AI page names guardrails (TrustyAI, NeMo Guardrails). |
+| 9 | Fine-tuning trains an existing model further with a smaller, focused data set, instead of training a new one. | Floor 6 rule, card, q6a, "New data arrived" card | https://www.redhat.com/en/topics/ai/rag-vs-fine-tuning | Fine-tuning is "training a pretrained model further with a smaller, more targeted data set". |
 
-## Tips that state a fact
+## The "What the real tool does" cards
 
-| Key (`content.ts`) | Line | Source (checked 2026-12-16) |
-| --- | --- | --- |
-| `TIPS.zombie` | A zombie process has exited, but its parent hasn't collected it yet. | wait(2) man page: https://man7.org/linux/man-pages/man2/wait.2.html ("A child that terminates, but has not been waited for becomes a "zombie".") |
-| `TIPS.fence` | Glass fences stop movement, not sight. | Game rule only, no real-world claim. Replaces the old "segmentation" wording, which read like a claim about network segmentation. Room takeaways for floor 3 room 5 and floor 4 room 3 were reworded the same way. |
+| Floor | Red Hat edition | General edition | Source (checked 2026-12-16) | Supporting line |
+| --- | --- | --- | --- | --- |
+| 1 | InstructLab | InstructLab | https://www.redhat.com/en/topics/ai/what-is-instructlab and https://github.com/instructlab | Generates training data from a small set of examples written by people. Most InstructLab repositories are now archived (the work continues in sdg_hub and training_hub), so the card calls it a community project, never "active" or "new". |
+| 2 | IBM Granite models | IBM Granite models | https://www.ibm.com/granite | "Released under the permissive Apache 2.0 license". |
+| 3 | Red Hat AI Inference | vLLM | https://www.redhat.com/en/products/ai/inference-server and https://vllm.ai | Red Hat AI Inference is powered by vLLM (and llm-d). RHEL AI is "no longer available for new customers", so the game does not name it. |
+| 4 | Red Hat OpenShift AI | Kubeflow | https://www.redhat.com/en/products/ai/openshift-ai and https://www.kubeflow.org | Kubeflow calls itself "The Open Source AI Platform". Open Data Hub was not checked, so the general edition names Kubeflow. |
+| 5 | Guardrails in Red Hat OpenShift AI (TrustyAI, NeMo Guardrails) | TrustyAI | https://www.redhat.com/en/products/ai/openshift-ai and https://trustyai.org/docs/main/main | TrustyAI is "an open source Responsible AI toolkit supported by Red Hat and IBM". |
+| 6 | Red Hat AI (Red Hat AI Enterprise, Red Hat AI Inference, Red Hat OpenShift AI) | InstructLab | https://www.redhat.com/en/products/ai | The products page lists these three. |
 
-The other tips (`block`, `eye`, `daemon`, `cron`, `monolith`, `runaway`, `rootkit`, `bomb`, `capsule`, `stream`, `mud`, `hot`, `oneway`, `legacy`, `ray`, `bridge`, `hammer`, `rewrite`, `relay`) explain game mechanics and make no product claims. `bridge` names "Service Mesh Bridge", a game power, not a claim about any service mesh product.
+Versions seen on 2026-12-16 (not shown in the game): Red Hat AI 3.6, vLLM v0.35.0, Granite 4.2.
 
-## Product names
+## Tips
 
-Exact names and capitalisation, checked 2026-12-16 on the docs pages above: Red Hat OpenShift Pipelines, Tekton Chains, Red Hat Trusted Artifact Signer, Sigstore cosign, Red Hat Quay, Project Quay, Red Hat Advanced Cluster Security for Kubernetes, Sigstore policy-controller. `FLOORS` in `content.ts` holds only the floor names; the product cards come from `learning.ts`, so the general edition's file contains no Red Hat product name.
+Every tip in `content.ts` explains a game mechanic (data cards, labs, the gate, TRICK tiles, threats, powers) and makes no claim about any product. The threat names (Watcher Eye, Patrol Bot, Clockwork Bot, Stuck Process, Monolith, Runaway Bot, Lurker, Turret) are the game's own.
 
 ## Simplifications (on purpose)
 
-- **"Fingerprint" for digest.** The game says "fingerprint" in plain text and names the real term (digest, provenance, tag, admission policy) once on each floor card.
-- **Digests are 4 hex digits.** Real digests are sha256 (64 hex digits). Short ones are readable on a phone; the rule (changed content gives a new digest) is the same. The reviewed digests in a room each start with a different digit so the list is easy to scan; a tampered digest shares its first two digits with one of them, so the player has to read the whole digest.
-- **Tamper relays** stand for anything that changes an artifact after signing (a rebuild, a modified layer). Real files do not change by moving; the relay is a metaphor for "changed after signing".
-- **The laptop build** is refused for having no provenance. A real gate refuses it only if a policy requires provenance from a trusted builder; the game always does.
-- **Floor 5 policy:** "block critical CVEs" is the recommended setting. "Block every CVE" would also refuse your own release (it has two low-severity findings), and the game calls that too strict. That is the game's judgment, not a rule from any product. ACS names its levels Low, Moderate, Important and Critical; the game uses only "critical".
-- **"Build settings":** the floor 2 card says "build settings"; SLSA calls them external parameters.
-- **The admission gate** in the game checks images as they arrive; real admission control checks workload requests (Pods, Deployments) and the images they name.
+- **Data cards are tiny facts anyone can check** ("Ice is cold"). Real training data is millions of examples; one false card ("Ice is hot") stands for bad data in a data set.
+- **The lab** stands for training. Walking into it trains the model on the cards you collected.
+- **The mystery model** on floor 2 is refused because you cannot check its source. Real teams can still choose a closed model; the game's rule is "use a model you can check".
+- **TRICK tiles** stand for prompt injection: carrying the model across one means hidden instructions got in. Real injection arrives as text, not by walking.
+- **Old docs** on floor 4: answering from out-of-date documents gives a wrong answer that sounds right. Real hallucinations can also happen with no documents at all.
+- **Floor 5 guardrails** are four simple switches. The right setting (block private data, block harm, answer long requests, check inside requests too) is the game's judgment, not a setting from any product.
+- **Fine-tuning** on the final floor: new data cards appear after the first training, and you train again at the second lab.
 
 ## Rules
 
-The puzzle mechanics (see `docs/rules.md`) are the game's own. The supply-chain rules above are the real rules each floor enforces: the tampered commit, the laptop build, the tamper relay, the swapped image and the policy screen each refuse a player who ignores the rule.
+The puzzle mechanics (see `docs/rules.md`) are the game's own. The false card, the mystery model, the TRICK tiles, the old docs and the guardrails screen each refuse a player who ignores that floor's rule. `tests/learning-test.ts` checks that.

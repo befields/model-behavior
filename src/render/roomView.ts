@@ -212,8 +212,8 @@ export class RoomView {
       g.fillStyle = '#1d1424'; g.fillRect(0, 0, w, h);
       g.strokeStyle = '#ff9a3c'; g.lineWidth = 6; g.setLineDash([12, 8]); g.strokeRect(8, 8, w - 16, h - 16); g.setLineDash([]);
       g.fillStyle = '#ffd2a6'; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.font = '700 46px ui-monospace, monospace'; g.fillText('⇄', w / 2, h / 2 - 14);
-      g.font = '700 22px ui-monospace, monospace'; g.fillText('RELAY', w / 2, h / 2 + 30);
+      g.font = '700 46px ui-monospace, monospace'; g.fillText('!', w / 2, h / 2 - 14);
+      g.font = '700 22px ui-monospace, monospace'; g.fillText('TRICK', w / 2, h / 2 + 30);
     });
     const relayMat = std('#ffffff', { map: relayTex, emissive: '#ffffff', emissiveMap: relayTex, emissiveIntensity: 0.55, roughness: 0.6, metalness: 0.2 });
     const relayGeo = new THREE.BoxGeometry(0.96, 0.05, 0.96);

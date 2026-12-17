@@ -5,8 +5,8 @@
   "room": 2,
   "theme": "build-pipeline",
   "music": "floor2",
-  "concept": "Hold the Cron Job up where the gaze crosses its loop, then take its next step.",
-  "takeaway": "Put recurring jobs where they protect you, not where they block your work.",
+  "concept": "Stop the Clockwork Bot where the Eye looks across its loop, then take its next step.",
+  "takeaway": "Put a moving helper where it shields you.",
   "patterns": ["P5"],
   "gate": { "side": "N", "at": 5 },
   "map": [

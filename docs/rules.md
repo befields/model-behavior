@@ -1,5 +1,12 @@
 # Rules as implemented (src/game/sim.ts)
 
+Internal names in the code and room files still use the game's first theme. On screen they read:
+commit = data card, vault = lab, release = trained model, tampered commit = false data card,
+laptop-build vault = mystery model, swapped-image vault = old docs, tamper relay = TRICK tile,
+fix commit = new data (fine-tuning). Threats: Zombie Process = Stuck Process, Zero-Day Eye = Watcher
+Eye, Patrol Daemon = Patrol Bot, Cron Job = Clockwork Bot, Legacy Monolith = Monolith, Runaway Process
+= Runaway Bot, Rootkit = Lurker, Logic Bomb = Turret. Powers: rewrite = Flip.
+
 Everything runs in **ticks of 140 ms**. Each tick Hatbot takes one action, then the world reacts.
 The game runs ticks in real time (holding a direction = one tile per tick; no input = wait); the
 solver runs the same code as fast as it can. No randomness.
@@ -80,23 +87,24 @@ step onto the raft and rides it; still aboard when it sinks = caught. One raft a
 Standing in an active eye's or daemon's line of sight (no blocker), touching a daemon, runaway or
 rootkit, a packet shot reaching Hatbot, a monolith shoving him onto hot path, sinking on a raft.
 
-## Refused (the supply-chain rules; Hatbot goes back one step, no life lost)
+## Refused (the AI rules; Hatbot goes back one step, no life lost)
 Each floor adds one rule. Breaking it is a refusal: the simulation reports `caught` with `by` set to
 the refusal (so the solver treats it as a dead end), and the game shows why, rewinds one move, adds a
 300-point penalty and caps the room at 2 stars. The trap is still there afterwards.
-- `tampered-commit` (`T`): stepping onto a tampered commit. It is drawn like a real commit; only its
-  digest (not on the reviewed list) tells them apart. It does not count toward opening the vault.
-- `laptop-build` (`Y`): walking into the laptop-build vault. It is open from the start; like an open
-  vault it blocks movement and pushes but not sight.
-- `tamper-relay` (`t`): stepping onto a relay after any release has been taken.
-- `swapped-image` (`S`): walking into the swapped-image vault once it is open (it opens with the real
-  vault 0, and is closed and solid before that).
-- Fix commit (`F`): not a refusal. In a room with one, taking the first release does not open the next
-  vault; it makes the fix commits appear, and collecting them opens the next vault (sign again).
-Floor 5 has no trap in the board; its rule is the admission policy the player sets before the floor
-(require a signature from your key, block critical CVEs), checked on four arriving images after each
-room. In tests, `blind` loads a room as if the rules did not exist (decoys count as the release,
-relays are floor, tampered commits are real) to prove that ignoring the rule does not win.
+- `tampered-commit` (`T`, a false data card): stepping onto it. It is drawn like a true card; only
+  what it says ("Ice is hot") tells them apart. It does not count toward opening the lab.
+- `laptop-build` (`Y`, the mystery model): walking into it. It is open from the start; like an open
+  lab it blocks movement and pushes but not sight.
+- `tamper-relay` (`t`, a TRICK tile): stepping onto one after the model is trained.
+- `swapped-image` (`S`, old docs): walking into it once it is open (it opens with the real lab 0, and
+  is closed and solid before that).
+- Fix commit (`F`, new data for fine-tuning): not a refusal. In a room with one, the first training
+  does not open the next lab; it makes the new cards appear, and collecting them opens the next lab
+  (fine-tune there).
+Floor 5 has no trap in the board; its rule is the guardrails the player sets before the floor
+(block private data, block harmful requests), checked on four arriving requests after each room.
+In tests, `blind` loads a room as if the rules did not exist (decoys count as the lab, TRICK tiles
+are floor, false cards are real) to prove that ignoring the rule does not win.
 
 ## Sight blockers
 Walls, racks, legacy blocks, config blocks, capsules, rafts, closed vaults (and closed decoy vaults),

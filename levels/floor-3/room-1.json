@@ -5,8 +5,8 @@
   "room": 1,
   "theme": "signing-vault",
   "music": "floor3",
-  "concept": "Each Patrol Daemon watches only where it faces. Cross behind its back.",
-  "takeaway": "Monitoring has rhythms; learn them and plan around blind spots.",
+  "concept": "Each Patrol Bot sees only straight ahead. Cross behind its back.",
+  "takeaway": "Learn the pattern, then move.",
   "patterns": ["P6"],
   "gate": { "side": "N", "at": 5 },
   "map": [

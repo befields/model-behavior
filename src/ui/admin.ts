@@ -42,7 +42,7 @@ export function adminScreen(a: AdminActions): Screen {
     t('Kiosk mode', () => (s.kiosk ? 'ON' : 'OFF'), () => { s.kiosk = !s.kiosk; }),
     t('Default mode', () => (s.defaultMode === 'booth' ? 'Booth Run' : 'Full Run'), () => { s.defaultMode = (s.defaultMode === 'booth' ? 'full' : 'booth') as Mode; }),
     t('Quality', () => s.quality, () => { s.quality = s.quality === 'auto' ? 'high' : s.quality === 'high' ? 'low' : 'auto'; }),
-    t('Classic mode (ray commits look normal)', () => (s.classic ? 'ON' : 'OFF'), () => { s.classic = !s.classic; }));
+    t('Classic mode (ray cards look normal)', () => (s.classic ? 'ON' : 'OFF'), () => { s.classic = !s.classic; }));
 
   // scores
   const sc = sec('Scores');
@@ -50,7 +50,7 @@ export function adminScreen(a: AdminActions): Screen {
   file.addEventListener('change', () => {
     const f = file.files?.[0]; if (!f) return;
     if (f.size > 1_000_000) { msg.textContent = 'File too large.'; return; }
-    void f.text().then((txt) => { const r = a.importJSON(txt); msg.textContent = r.rejected < 0 ? 'Import failed: not a Signed & Sealed score file.' : `Imported ${r.added}, rejected ${r.rejected}.`; });
+    void f.text().then((txt) => { const r = a.importJSON(txt); msg.textContent = r.rejected < 0 ? 'Import failed: not a Model Behavior score file.' : `Imported ${r.added}, rejected ${r.rejected}.`; });
   });
   let confirmClear = false;
   const clear = button('Clear boards', () => {

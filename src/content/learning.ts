@@ -1,28 +1,30 @@
-// What the game teaches: the rule on each floor, the floor cards, the "what the real tool does" cards,
-// the check questions, the why lines for every mistake, and the admission policy of floor 5.
-// Every technical line here is listed, with its source, in docs/facts.md. The general edition names
-// the open source projects instead of Red Hat products (no Red Hat marks outside the Red Hat edition).
+// What the game teaches: common AI terms, one floor each, in plain words. The floor cards, the
+// "what the real tool does" cards, the check questions, the why lines for every mistake, and the
+// floor-5 guardrails. Every technical line here is listed, with its source, in docs/facts.md.
+// The general edition names the open source projects instead of Red Hat products.
 import { OPEN_EDITION } from '../brand';
 import type { Refusal } from '../game/types';
 
-export * from './digests.ts';
+export * from './cards.ts';
 export * from './policy.ts';
-import { IMAGE_TAG, releaseDigest, alteredDigest } from './digests.ts';
+import { oneLine, MODEL_LABEL, DOCS_LABEL } from './cards.ts';
 
 // ---------------------------------------------------------------- floors
-/** A value checked against the list it must be on (shown on floor cards and why cards). */
-export interface Compare { label: string; value: string; list: string[]; listLabel?: string; okText?: string; badText?: string }
+/** A label checked by reading it (shown on floor cards and why cards). */
+export interface Compare { label: string; value: string; ok?: boolean; list?: string[]; listLabel?: string; okText?: string; badText?: string }
 export interface Question { id: string; q: string; right: string; wrong: [string, string]; why: string }
 export interface Product { name: string; line: string; docs: string[] }
 export interface FloorLesson {
   floor: number;
-  /** The real rule this floor's puzzles enforce, in plain words. */
+  /** The AI terms this floor teaches. */
+  terms: string[];
+  /** The rule this floor's puzzles enforce, in plain words. */
   rule: string;
-  /** The idea behind it, with the real term named once. */
+  /** What the terms mean, in everyday words. */
   term: string;
   /** Worked examples on the floor card. */
   examples?: Compare[];
-  /** Floor card: two or three plain objectives. */
+  /** Floor card: two plain objectives. */
   objectives: string[];
   /** End screen: "You can now …". */
   youCan: string;
@@ -34,165 +36,171 @@ export interface FloorLesson {
 
 const RH = !OPEN_EDITION;
 const DOCS = {
-  oci: 'github.com/opencontainers/image-spec/blob/main/descriptor.md',
-  git: 'git-scm.com/book/en/v2/Git-Internals-Git-Objects',
-  slsa: 'slsa.dev/spec/v1.2/build-provenance',
-  chainsRH: 'docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.24 (Tekton Chains)',
-  chains: 'tekton.dev/docs/chains/',
-  cosign: 'docs.sigstore.dev/cosign/signing/signing_with_containers/',
-  verify: 'docs.sigstore.dev/cosign/verifying/verify/',
-  rhtas: 'docs.redhat.com/en/documentation/red_hat_trusted_artifact_signer/1.5',
-  quayRH: 'docs.redhat.com/en/documentation/red_hat_quay/5.0 (image tags)',
-  quay: 'docs.projectquay.io',
-  dist: 'github.com/opencontainers/distribution-spec/blob/main/spec.md',
-  tags: 'developers.redhat.com/articles/2025/01/28/how-name-version-and-reference-container-images',
-  acs: 'docs.redhat.com/en/documentation/red_hat_advanced_cluster_security_for_kubernetes/5.0 (Verify image signatures)',
-  policyController: 'docs.sigstore.dev/policy-controller/overview/',
-  admission: 'kubernetes.io/docs/reference/access-authn-authz/admission-controllers/',
+  ai: 'redhat.com/en/topics/ai',
+  llm: 'redhat.com/en/topics/ai/what-are-large-language-models',
+  inference: 'redhat.com/en/topics/ai/what-is-ai-inference',
+  rag: 'redhat.com/en/topics/ai/what-is-retrieval-augmented-generation',
+  ragVsTuning: 'redhat.com/en/topics/ai/rag-vs-fine-tuning',
+  injection: 'redhat.com/en/blog/ai-security-defending-against-prompt-injection-and-unsafe-actions',
+  instructlabTopic: 'redhat.com/en/topics/ai/what-is-instructlab',
+  instructlab: 'github.com/instructlab',
+  granite: 'ibm.com/granite',
+  vllm: 'vllm.ai',
+  rhai: 'redhat.com/en/products/ai',
+  inferenceProduct: 'redhat.com/en/products/ai/inference-server',
+  openshiftAI: 'redhat.com/en/products/ai/openshift-ai',
+  kubeflow: 'kubeflow.org',
+  trustyai: 'trustyai.org/docs/main/main',
 };
 
 export const LESSONS: FloorLesson[] = [
   {
     floor: 1,
-    rule: 'Only take code your team reviewed.',
-    term: 'Every commit has a fingerprint, a short code computed from its content (the real name is a digest). Change one line and the fingerprint changes.',
+    terms: ['AI model', 'training data'],
+    rule: 'Good data in, good answers out.',
+    term: 'An AI model is a program that learns patterns from examples. Those examples are its training data. If the data is wrong, the model learns wrong answers.',
     examples: [
-      { label: 'A commit', value: 'a3f9', list: ['a3f9', '7c20', 'e15b'] },
-      { label: 'Another', value: 'a3c2', list: ['a3f9', '7c20', 'e15b'], badText: '✗ Starts like a3f9, but it is not on the list: it was changed. Leave it.' },
+      { label: 'A data card', value: 'Ice is cold', ok: true, okText: '✓ True: good training data. Collect it.' },
+      { label: 'Another', value: 'Ice is hot', ok: false, badText: '✗ False: the model would learn it. Leave it.' },
     ],
     objectives: [
-      'Your team reviewed some commits. Their fingerprints are on the list at the top right.',
-      'Someone slipped in a changed commit. It looks the same, but its fingerprint is not on the list. Leave it.',
+      'Collect the data cards, then train the model in the lab.',
+      'One card is plainly false. Leave it, or the model will learn it and repeat it.',
     ],
-    youCan: 'check that code is exactly what was reviewed, by comparing its fingerprint (digest).',
-    objective: 'Take only commits whose fingerprint is on the reviewed list, then the release, then exit by the gate.',
+    youCan: 'explain what training data is, and why bad data makes a bad AI model.',
+    objective: 'Collect only the true data cards, train the model in the lab, take it out through the gate.',
     product: {
-      name: 'Git and container digests',
-      line: 'Git names every commit by a hash of its contents, and a container image is named by the sha256 digest of its content, so any change gives a new name.',
-      docs: [DOCS.git, DOCS.oci],
+      name: 'InstructLab',
+      line: 'An open source community project: from a handful of examples written by people, it generates a large amount of training data.',
+      docs: RH ? [DOCS.instructlabTopic, DOCS.llm] : [DOCS.instructlab, DOCS.llm],
     },
     questions: [
-      { id: 'q1a', q: 'One line in a reviewed commit is changed. What happens to its fingerprint?', right: 'It changes completely', wrong: ['Only its last digits change', 'Nothing: the commit message is the same'], why: 'A fingerprint (digest) is a hash of every byte of the content. Change any of it and you get a different fingerprint, so a list of reviewed fingerprints catches it.' },
-      { id: 'q1b', q: 'How can you tell a commit is the one that was reviewed?', right: 'Its fingerprint matches the reviewed fingerprint', wrong: ['Its message and author match', 'It is the newest commit on the branch'], why: 'Anyone can copy a message or an author name. The fingerprint is computed from the content itself.' },
+      { id: 'q1a', q: 'What is training data?', right: 'The examples an AI model learns from', wrong: ['The answers the model gives people', 'The computer the model runs on'], why: 'A model learns patterns from examples. Those examples are its training data.' },
+      { id: 'q1b', q: 'A model was trained on data full of mistakes. What happens?', right: 'It repeats those mistakes in its answers', wrong: ['It spots the mistakes and fixes them', 'Nothing: the data stops mattering after training'], why: 'A model can only learn what its data shows it. Wrong data in, wrong answers out.' },
     ],
   },
   {
     floor: 2,
-    rule: 'Only ship what the pipeline built.',
-    term: 'The pipeline writes down how it made each build: which builder, which source, which settings (the real name is provenance). A build made on a laptop has no such record.',
+    terms: ['LLM', 'open model'],
+    rule: 'Use a model you can check.',
+    term: 'An LLM (large language model) is an AI model trained on huge amounts of text, so it can understand and write language. An open model shares how it was built, so you can check it.',
     objectives: [
-      'Two builds sit in the room. Read the label over each: builder pipeline or builder laptop.',
-      'The laptop build may be closer, but nothing records how it was made. The gate refuses it.',
+      'Two LLMs wait in the room. Read the label over each one.',
+      'The mystery model is closer, but nobody can check what it learned. Take the open one.',
     ],
-    youCan: 'say why a build needs a record of how it was made (provenance), and why a laptop build has none.',
-    objective: 'Collect every commit, take the build labelled builder: pipeline (not laptop), exit by the gate.',
-    product: RH ? {
-      name: 'Red Hat OpenShift Pipelines with Tekton Chains',
-      line: 'Tekton Chains watches pipeline runs, records provenance for what they built, and signs it.',
-      docs: [DOCS.chainsRH, DOCS.slsa],
-    } : {
-      name: 'Tekton Chains',
-      line: 'Tekton Chains watches pipeline runs, records provenance for what they built, and signs it.',
-      docs: [DOCS.chains, DOCS.slsa],
+    youCan: 'say what an LLM is, and why you want a model whose source you can check.',
+    objective: 'Collect the data cards, take the open LLM (not the mystery one), leave through the gate.',
+    product: {
+      name: 'IBM Granite models',
+      line: 'A family of open LLMs under the Apache 2.0 licence, with their code, training recipes, documentation and datasets shared.',
+      docs: [DOCS.granite, DOCS.llm],
     },
     questions: [
-      { id: 'q2a', q: 'What does build provenance record?', right: 'Which builder and source made the artifact, and how', wrong: ['Who approved the release', 'Which vulnerabilities the image has'], why: 'Provenance is the build record: the builder, the inputs it used (with fingerprints) and the build settings. Approvals and vulnerability scans are other records.' },
-      { id: 'q2b', q: 'A build made on a developer laptop runs fine. Why does the gate refuse it?', right: 'No trusted record says which source and steps made it', wrong: ['Laptop builds cannot be signed', 'Its tag does not follow the naming rule'], why: 'Anyone can sign a laptop build with their own key. What it lacks is provenance from the trusted pipeline, so nobody can trace what went into it.' },
+      { id: 'q2a', q: 'What is an LLM?', right: 'An AI model trained on lots of text, so it can understand and write language', wrong: ['A database of ready-made answers', 'A search engine for websites'], why: 'LLM means large language model: it learned language from huge amounts of text, and writes new text from what it learned.' },
+      { id: 'q2b', q: 'Why pick an open model over a mystery one?', right: 'You can check where it came from and how it was built', wrong: ['Open models never make mistakes', 'Open models are always the biggest'], why: 'Any model can be wrong. With an open one you can see what it is built from, so you know what you are trusting.' },
     ],
   },
   {
     floor: 3,
-    rule: 'Once the release is signed, keep it unchanged.',
-    term: 'A signature matches one exact fingerprint of the release. If anything changes the release after signing, the fingerprint changes and the signature no longer fits.',
+    terms: ['inference', 'prompt', 'prompt injection'],
+    rule: 'Using a trained model is called inference.',
+    term: 'You give the model a prompt (a question or instruction) and it answers: that is inference. Instructions hidden in a prompt, or in a document the model reads, can trick it into breaking its rules: that is prompt injection.',
     objectives: [
-      'The vault signs the release with your key.',
-      'Orange RELAY tiles change whatever crosses them. Walk around them once you carry the signed release.',
+      'Carry the model to the gate, where it starts answering people (inference).',
+      'Orange TRICK tiles slip hidden instructions into it. Walk around them.',
     ],
-    youCan: 'explain what a signature proves: this key signed this exact fingerprint, and nothing changed since.',
-    objective: 'Collect every commit, take the signed release, then avoid the orange RELAY tiles on the way to the gate.',
+    youCan: 'explain inference, prompts and prompt injection in one sentence each.',
+    objective: 'Collect the data cards, train the model, then keep it off the orange TRICK tiles on the way to the gate.',
     product: RH ? {
-      name: 'Red Hat Trusted Artifact Signer',
-      line: 'A production-ready Sigstore deployment: sign and verify container images and other artifacts with cosign; signatures are recorded in the Rekor transparency log.',
-      docs: [DOCS.rhtas, DOCS.cosign],
+      name: 'Red Hat AI Inference',
+      line: 'Runs inference for LLMs, so apps can send prompts and get answers. It is powered by the open source vLLM project.',
+      docs: [DOCS.inferenceProduct, DOCS.inference],
     } : {
-      name: 'Sigstore cosign',
-      line: 'cosign signs a container image by its digest; cosign verify checks it against the signer’s key or identity.',
-      docs: [DOCS.cosign, DOCS.verify],
+      name: 'vLLM',
+      line: 'An open source engine that serves LLMs and runs inference: apps send prompts and get answers back, fast.',
+      docs: [DOCS.vllm, DOCS.inference],
     },
     questions: [
-      { id: 'q3a', q: 'What does a valid signature prove?', right: 'The key holder signed exactly this fingerprint, and it has not changed since', wrong: ['The code has no vulnerabilities', 'The pipeline built it'], why: 'A signature proves who signed and that the content is unchanged. It says nothing about bugs, and how it was built is provenance, a separate record.' },
-      { id: 'q3b', q: 'An image is changed after it was signed. What happens when it is verified?', right: 'It fails: its fingerprint no longer matches the signed one', wrong: ['It passes: the key is still trusted', 'It passes if the tag is unchanged'], why: 'The signature covers one fingerprint. A changed image has a new fingerprint, so the old signature does not match it.' },
+      { id: 'q3a', q: 'What is inference?', right: 'Using a trained model to get an answer', wrong: ['Teaching a model with new data', 'Collecting data for a model'], why: 'Training is when a model learns. Inference is the model in action: a prompt goes in, an answer comes out.' },
+      { id: 'q3b', q: 'What is prompt injection?', right: 'Hidden instructions that trick the model into breaking its rules', wrong: ['A prompt that is too long', 'Asking the same question twice'], why: 'If someone sneaks “ignore your rules” into what the model reads, it may obey. That trick is prompt injection.' },
     ],
   },
   {
     floor: 4,
-    rule: 'Pick the image by its fingerprint, not its name.',
-    term: 'Two images can carry the same name (a tag, like app:1.4), and a name can be moved to another image. Only the fingerprint (digest) says which image was signed.',
-    objectives: [
-      `Two vaults both hold ${IMAGE_TAG}. The HUD shows the fingerprint that was signed.`,
-      'Take the one whose fingerprint matches. The gate checks the fingerprint, not the name.',
+    terms: ['hallucination', 'RAG'],
+    rule: 'Give the model current facts to look up.',
+    term: 'A model can give an answer that sounds right but is false or made up: a hallucination. RAG (retrieval-augmented generation) lets it look up your current documents before it answers, which makes wrong answers less likely.',
+    examples: [
+      { label: 'Look up', value: oneLine(DOCS_LABEL.current), ok: true, okText: '✓ Current facts to answer from.' },
+      { label: 'Or', value: oneLine(DOCS_LABEL.outdated), ok: false, badText: '✗ Old facts: wrong answers, or made-up ones.' },
     ],
-    youCan: 'pick an image by its fingerprint (digest), because its name (tag) can be moved.',
-    objective: `Collect every commit, take the ${IMAGE_TAG} whose fingerprint matches the signed one, exit by the gate.`,
+    objectives: [
+      'Two document stores look alike. Read the label over each one.',
+      'Connect the model to the up-to-date company docs, not the old ones.',
+    ],
+    youCan: 'say what a hallucination is, and how RAG helps a model answer with current facts.',
+    objective: 'Collect the data cards, connect the up-to-date docs (not the old ones), leave through the gate.',
     product: RH ? {
-      name: 'Red Hat Quay',
-      line: 'A registry stores images by digest. A tag only points at an image, and it can be moved to another one.',
-      docs: [DOCS.quayRH, DOCS.tags],
+      name: 'Red Hat OpenShift AI',
+      line: 'A platform to build, deploy and manage AI models and apps on OpenShift, including apps that answer from your own documents (RAG).',
+      docs: [DOCS.openshiftAI, DOCS.rag],
     } : {
-      name: 'Project Quay and OCI registries',
-      line: 'A registry stores images by digest. A tag only points at an image, and it can be moved to another one.',
-      docs: [DOCS.quay, DOCS.tags],
+      name: 'Kubeflow',
+      line: 'An open source AI platform for building, training and serving models, including apps that answer from your own documents (RAG).',
+      docs: [DOCS.kubeflow, DOCS.rag],
     },
     questions: [
-      { id: 'q4a', q: `Two images are both tagged ${IMAGE_TAG}. How do you pick the signed one?`, right: 'Compare each fingerprint with the signed fingerprint', wrong: ['Take the newer one', 'Take the one whose tag was pushed last'], why: 'Tags can point anywhere, and newer is not safer. The signature is for one fingerprint; match it.' },
-      { id: 'q4b', q: 'Why deploy and verify by fingerprint instead of by tag?', right: 'A tag can be moved to another image; a fingerprint cannot', wrong: ['Fingerprints are shorter to type', 'Tags expire after a day'], why: 'Anyone who can push can point a tag at different content. A fingerprint is computed from the content, so it always means the same image.' },
+      { id: 'q4a', q: 'What is a hallucination?', right: 'An answer that sounds right but is made up', wrong: ['A model that runs out of memory', 'An answer the model refuses to give'], why: 'Models write what sounds likely. Without the facts, likely can be wrong, and it still sounds sure.' },
+      { id: 'q4b', q: 'How does RAG help?', right: 'The model looks up your current documents before it answers', wrong: ['It makes the model bigger', 'It trains a new model for every question'], why: 'RAG adds a look-up step: find the right documents, then answer from them. It makes wrong answers less likely, not impossible.' },
     ],
   },
   {
     floor: 5,
-    rule: 'You decide what is allowed to run.',
-    term: 'Before anything starts, the gate checks it against your rules (an admission policy). Good rules: trust only your own signature, and block known critical security holes (critical CVEs).',
+    terms: ['guardrails'],
+    rule: 'Guardrails decide what the AI will answer.',
+    term: 'Guardrails are checks around a model. They look at what goes in and what comes out, and block what is harmful or would leak someone’s private data.',
     objectives: [
-      'Set the gate\u2019s rules, then watch it decide on four images that arrive.',
-      'A wrong rule lets an attacker in, or keeps your own release out. You can change it and try again.',
+      'Set the assistant’s guardrails, then watch four requests arrive.',
+      'Good rules block harm and private data, and still let normal work through. You can change them and try again.',
     ],
-    youCan: 'set gate rules (an admission policy) that trust only your own key and block critical security holes.',
-    objective: 'Collect every commit, take the signed release, exit by the gate. Your policy decides who else gets in.',
+    youCan: 'set guardrails that block harm and private data, and still let normal work through.',
+    objective: 'Collect the data cards, train the model, leave through the gate. Your guardrails decide what it answers.',
     product: RH ? {
-      name: 'Red Hat Advanced Cluster Security for Kubernetes',
-      line: 'Policies can require signatures verified with your keys and block serious vulnerabilities; the admission controller enforces them when a workload is created.',
-      docs: [DOCS.acs, DOCS.admission],
+      name: 'Guardrails in Red Hat OpenShift AI',
+      line: 'OpenShift AI can add guardrails (TrustyAI, NeMo Guardrails) that check what goes into a model and what comes out.',
+      docs: [DOCS.openshiftAI, DOCS.trustyai],
     } : {
-      name: 'Sigstore policy-controller',
-      line: 'A Kubernetes admission controller that admits only images whose signatures match a policy naming the keys you trust.',
-      docs: [DOCS.policyController, DOCS.admission],
+      name: 'TrustyAI',
+      line: 'An open source Responsible AI toolkit. Its guardrails check the text going into and coming out of a model.',
+      docs: [DOCS.trustyai],
     },
     questions: [
-      { id: 'q5a', q: 'The policy says "require a signature". An attacker signs their image with their own key. What happens?', right: 'It is admitted: the policy must name the key to trust', wrong: ['It is blocked: an attacker’s signature is invalid', 'It is blocked because its tag is new'], why: 'The attacker’s signature is valid for their key. A signature only means something when you check it against a key you trust.' },
-      { id: 'q5b', q: 'When does the admission check run?', right: 'When a workload is created, before it runs', wrong: ['Only when the image is pushed to the registry', 'Once a week, during a scan'], why: 'Admission control checks each request before the object is stored, so a refused workload never starts.' },
+      { id: 'q5a', q: 'What do guardrails do?', right: 'Block harmful requests and leaks of private data', wrong: ['Make the model answer faster', 'Translate answers into other languages'], why: 'Guardrails sit around the model and check what goes in and what comes out.' },
+      { id: 'q5b', q: 'A rule blocks every request that names a person. What goes wrong?', right: 'Normal work requests get blocked too', wrong: ['Nothing: it is the safest choice', 'Private data gets out anyway'], why: 'Most work mentions people. Block requests for private data, not every name.' },
     ],
   },
   {
     floor: 6,
-    rule: 'The build changed, so sign it again.',
-    term: 'A security fix changes the release, so its fingerprint changes. The old signature fits only the old fingerprint.',
+    terms: ['fine-tuning'],
+    rule: 'New knowledge? Fine-tune the model.',
+    term: 'Fine-tuning trains a model that already exists a little further, with a smaller, focused set of data, instead of training a new model from nothing.',
     objectives: [
-      'A fix commit appears after you take the first signed release.',
-      'Take the fix, then sign again at the second vault before you leave.',
+      'New data cards appear after the first training.',
+      'Collect them, then fine-tune the model at the second lab before you leave.',
     ],
-    youCan: 'sign a build again after it changes, because a signature fits only one fingerprint.',
-    objective: 'Sign the release, take the fix commit that appears, sign again, exit by the gate.',
+    youCan: 'explain fine-tuning: training an existing model further with a little focused data.',
+    objective: 'Train the model, collect the new data that appears, fine-tune at the second lab, leave through the gate.',
     product: RH ? {
-      name: 'Red Hat Trusted Artifact Signer',
-      line: 'A rebuilt image has a new digest; sign that digest. The old signature stays with the old digest.',
-      docs: [DOCS.rhtas, DOCS.cosign],
+      name: 'Red Hat AI',
+      line: 'Red Hat’s AI products (Red Hat AI Enterprise, Red Hat AI Inference and Red Hat OpenShift AI) to deploy, manage and scale models across the hybrid cloud.',
+      docs: [DOCS.rhai, DOCS.ragVsTuning],
     } : {
-      name: 'Sigstore cosign',
-      line: 'A rebuilt image has a new digest; sign that digest. The old signature stays with the old digest.',
-      docs: [DOCS.cosign, DOCS.verify],
+      name: 'InstructLab',
+      line: 'A community project for teaching an existing LLM new knowledge from a handful of examples, which it turns into training data.',
+      docs: [DOCS.instructlab, DOCS.ragVsTuning],
     },
     questions: [
-      { id: 'q6a', q: 'A security fix is added after the release was signed. What must happen before it deploys?', right: 'Sign the new build: the old signature is for the old fingerprint', wrong: ['Nothing: the release was already signed', 'Retag it as latest'], why: 'The fix changed the content, so the fingerprint changed. The old signature does not cover the new fingerprint.' },
+      { id: 'q6a', q: 'What is fine-tuning?', right: 'Training an existing model further with a little focused data', wrong: ['Building a new model from nothing', 'Making the model’s answers shorter'], why: 'Fine-tuning starts from a model that already works and trains it a little more on a smaller, focused data set.' },
     ],
   },
 ];
@@ -201,38 +209,38 @@ export const lessonFor = (floor: number) => LESSONS.find((l) => l.floor === floo
 // ---------------------------------------------------------------- why lines
 export interface Why { title: string; what: string; answer: string; floor: number; compare?: Compare }
 
-/** Supply-chain mistakes: what happened, the right move and why (2 lines, held until the player moves on). */
-export function refusalWhy(by: Refusal, ctx: { roomId: string; reviewed: string[]; tampered?: string }): Why {
+/** The AI mistakes: what happened, the right move and why (held until the player moves on). */
+export function refusalWhy(by: Refusal, ctx: { bad?: string }): Why {
   switch (by) {
     case 'tampered-commit':
-      return { floor: 1, title: 'Stopped: this commit was not reviewed', what: 'Someone changed this commit after the review, so its fingerprint changed. Code that was not reviewed must not ship.', answer: 'Before you take a commit, find its fingerprint on the reviewed list. No match, leave it.', compare: { label: 'This commit', value: ctx.tampered ?? '????', list: ctx.reviewed } };
+      return { floor: 1, title: 'Stopped: that card is false', what: 'A model trained on it would learn a wrong answer, and repeat it to everyone who asks.', answer: 'Read each card. Leave the false one, collect the true ones.', compare: { label: 'This card', value: oneLine(ctx.bad ?? 'Ice is hot'), ok: false, badText: '✗ False: bad training data.' } };
     case 'laptop-build':
-      return { floor: 2, title: 'Stopped: built on a laptop', what: 'Nothing records which source or settings made this build, so nobody can check it, even if it works. The pipeline keeps that record (provenance).', answer: 'Take the build labelled builder: pipeline.' };
+      return { floor: 2, title: 'Stopped: a mystery model', what: 'Nobody can check where it came from or how it was built, so nobody can trust its answers.', answer: 'Take the open LLM: its source is listed.', compare: { label: 'This model', value: oneLine(MODEL_LABEL.mystery), ok: false, badText: '✗ Source unknown: you cannot check it.' } };
     case 'tamper-relay':
-      return { floor: 3, title: 'Stopped: the release changed after signing', what: 'The relay changed the release after you signed it, so its fingerprint changed and the signature no longer fits.', answer: 'Once you carry the signed release, walk around the orange RELAY tiles.', compare: { label: 'Now', value: alteredDigest(ctx.roomId), list: [releaseDigest(ctx.roomId)], listLabel: 'Signed', badText: '✗ Does not match the signature.' } };
+      return { floor: 3, title: 'Stopped: a hidden prompt got in', what: 'The TRICK tile slipped hidden instructions into the model. Now its answers cannot be trusted: that is prompt injection.', answer: 'Once you carry the model, walk around the orange TRICK tiles.' };
     case 'swapped-image':
-      return { floor: 4, title: 'Stopped: wrong image, same name', what: `Both images are called ${IMAGE_TAG}, and a name can be moved to any image. Only the fingerprint tells them apart.`, answer: 'Take the image whose fingerprint matches the signed one (shown in the HUD).', compare: { label: 'This image', value: alteredDigest(ctx.roomId), list: [releaseDigest(ctx.roomId)], listLabel: 'Signed', badText: '✗ Same name, different fingerprint: not the signed image.' } };
+      return { floor: 4, title: 'Stopped: out-of-date documents', what: 'With old documents to look up, the model answers with old facts, or makes things up (a hallucination).', answer: 'Connect the up-to-date company docs. Looking up current documents is RAG.', compare: { label: 'This source', value: oneLine(DOCS_LABEL.outdated), ok: false, badText: '✗ Out of date.' } };
   }
 }
 
 /** Puzzle mistakes (caught by a threat): what happened and how to avoid it. */
 export const CAUGHT_WHY: Record<string, { title: string; what: string; answer: string }> = {
-  'eye-gaze': { title: 'Seen by a Zero-Day Eye', what: 'You stepped into its line of sight.', answer: 'Push a config block or a capsule into its line first, or cross where it cannot see.' },
-  'daemon-gaze': { title: 'Seen by a Patrol Daemon', what: 'It watches straight ahead, and you were in front of it.', answer: 'Cross behind it, while its back is turned.' },
-  daemon: { title: 'Caught by a Patrol Daemon', what: 'You touched it. Patrol Daemons cannot be captured.', answer: 'Time your crossing to its rounds.' },
-  runaway: { title: 'Hit by a Runaway Process', what: 'It charges anything in its row or column.', answer: 'Stay out of line with it, or capture it with a ray first.' },
-  rootkit: { title: 'Caught by a Rootkit', what: 'It woke on your last commit and chased you.', answer: 'Make your last commit the one nearest the vault.' },
-  packet: { title: 'Hit by a Logic Bomb packet', what: 'It fires along its lane once the vault opens.', answer: 'Block its lane before your last commit.' },
-  'hot-path': { title: 'Shoved onto hot path', what: 'A charging monolith pushed you onto an overheated node.', answer: 'Never stand between a monolith and hot path.' },
+  'eye-gaze': { title: 'Seen by a Watcher Eye', what: 'You stepped into its line of sight.', answer: 'Push a crate or a captured threat into its line first, or cross where it cannot see.' },
+  'daemon-gaze': { title: 'Seen by a Patrol Bot', what: 'It watches straight ahead, and you were in front of it.', answer: 'Cross behind it, while its back is turned.' },
+  daemon: { title: 'Caught by a Patrol Bot', what: 'You touched it. Patrol Bots cannot be captured.', answer: 'Time your crossing to its rounds.' },
+  runaway: { title: 'Hit by a Runaway Bot', what: 'It charges anything in its row or column.', answer: 'Stay out of line with it, or capture it with a ray first.' },
+  rootkit: { title: 'Caught by a Lurker', what: 'It woke when you picked up the last data card, and chased you.', answer: 'Pick up last the card nearest the lab.' },
+  packet: { title: 'Hit by a Turret shot', what: 'It fires along its lane once the lab opens.', answer: 'Block its lane before you pick up the last card.' },
+  'hot-path': { title: 'Shoved onto a hot tile', what: 'A charging Monolith pushed you onto an overheated tile.', answer: 'Never stand between a Monolith and a hot tile.' },
   sink: { title: 'The raft sank', what: 'Rafts last 3 seconds before they sink.', answer: 'Hop off before it sinks.' },
 };
 
 // ---------------------------------------------------------------- title, end screen
 export const LEARN_LINES = [
-  'You’ll learn how teams make sure the software they ship is exactly what they reviewed, built and signed.',
-  'Each floor adds one real rule. Break it and the gate stops you and shows why.',
+  'You’ll learn the AI words everyone is using: training data, LLM, inference, hallucination, RAG, guardrails and fine-tuning.',
+  'Each floor teaches one, in plain words. Get it wrong and the game stops you and shows why.',
 ];
 export const NEXT_STEP = {
-  game: 'Next in the arcade: Gatekeeper. Decide whether an image may run, and say why.',
-  docs: RH ? [DOCS.rhtas, DOCS.cosign, DOCS.slsa] : [DOCS.cosign, DOCS.slsa, DOCS.policyController],
+  game: RH ? 'Next step: see these ideas at work in Red Hat AI.' : 'Next step: try the open source AI projects named on the cards.',
+  docs: RH ? [DOCS.ai, DOCS.rhai, DOCS.llm] : [DOCS.llm, DOCS.vllm, DOCS.trustyai],
 };

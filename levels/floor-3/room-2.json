@@ -5,8 +5,8 @@
   "room": 2,
   "theme": "signing-vault",
   "music": "floor3",
-  "concept": "The one-way door only swings once. Finish your rounds before you step through.",
-  "takeaway": "Some steps can't be undone; verify everything before you commit.",
+  "concept": "The one-way door swings only once. Collect everything before you step through.",
+  "takeaway": "Some steps can't be undone: finish first.",
   "patterns": [
     "P9",
     "P6"

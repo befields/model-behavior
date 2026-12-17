@@ -47,7 +47,7 @@ export class Hud {
     // top-right: lives, commits, rays, power
     const tr = el('div', 'glass hud-panel hud-tr');
     const row = (label: string, key: string) => { const r = el('div', 'hud-row'); r.append(el('div', 'hud-label', label), this.ref(key, el('div', 'hud-icons'))); return r; };
-    tr.append(row(UI.lives, 'lives'), row('Reviewed list', 'commits'), this.ref('near', el('div', 'hud-near hud-mono')), row(UI.rays, 'rays'), row(UI.power, 'power'), this.ref('release', el('div', 'hud-release hud-mono')));
+    tr.append(row(UI.lives, 'lives'), row(UI.commits, 'commits'), this.ref('near', el('div', 'hud-near hud-mono')), row(UI.rays, 'rays'), row(UI.power, 'power'), this.ref('release', el('div', 'hud-release hud-mono')));
 
     // bottom bar
     const bb = el('div', 'glass hud-bottom');
@@ -99,7 +99,7 @@ export class Hud {
     this.set('release', d.release);
     this.set('near', d.near);
     this.icons('rays', `${d.rays}`, () => { const out: Element[] = []; for (let i = 0; i < Math.min(d.rays, 8); i++) out.push(bolt()); if (!d.rays) out.push(el('span', 'hud-dim hud-mono', '0')); else if (d.rays > 8) out.push(el('span', 'hud-mono', `×${d.rays}`)); return out; });
-    this.icons('power', `${d.power}`, () => (d.power ? [powerIcon(d.power), el('span', 'hud-power-name', d.power === 'bridge' ? 'Bridge' : d.power === 'hammer' ? 'Hammer' : 'Rewrite'), el('kbd', 'hud-power-key', 'E')] : [el('span', 'hud-dim', '—')]));
+    this.icons('power', `${d.power}`, () => (d.power ? [powerIcon(d.power), el('span', 'hud-power-name', d.power === 'bridge' ? 'Bridge' : d.power === 'hammer' ? 'Hammer' : 'Flip'), el('kbd', 'hud-power-key', 'E')] : [el('span', 'hud-dim', '—')]));
   }
 
   private icons(k: string, key: string, make: () => Element[]) {

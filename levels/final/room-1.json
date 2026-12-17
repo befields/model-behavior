@@ -1,12 +1,12 @@
 {
   "id": "final",
-  "name": "The Tampered Build",
+  "name": "Model Behavior",
   "floor": 6,
   "room": 1,
   "theme": "tampered-build",
   "music": "final",
-  "concept": "Sign twice: crate the bomb's lane and rewrite the rootkit's door shut before the last commit.",
-  "takeaway": "A trusted release takes every control at once, in the right order.",
+  "concept": "Train twice: crate the Turret's line and Flip the Lurker's door shut before the last card.",
+  "takeaway": "Everything you learned, in the right order.",
   "patterns": [
     "P7",
     "P1",

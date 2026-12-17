@@ -20,19 +20,20 @@ const S = (page) => page.evaluate(() => ({ phase: __sns.phase, state: __sns.stat
   await room1(page);
   let s = await S(page);
   const id = await page.evaluate(() => __sns.rooms().booth[0]);
-  check(s.ev && s.ev.tamperedCells.length >= 1, `booth room 1 (${id}) has a tampered commit (${s.ev && s.ev.tampered.join(',')})`);
-  const hud = await page.evaluate(() => [...document.querySelectorAll('.hud-tr .hud-digest')].map((e) => e.textContent).join(' ') || '');
-  check(s.ev.reviewed.every((d) => hud.includes(d)) && !s.ev.tampered.some((d) => hud.includes(d)), 'the HUD lists the reviewed digests, not the tampered one');
+  check(s.ev && s.ev.tamperedCells.length >= 1, `booth room 1 (${id}) has a false data card (${s.ev && s.ev.tampered.join(',')})`);
+  const one = (x) => x.replace(/\n/g, ' ');
+  const hud = await page.evaluate(() => document.querySelector('.hud-tr .hud-count')?.textContent || '');
+  check(/^0\/\d+$/.test(hud) && !/\d{3}/.test(await page.evaluate(() => document.querySelector('.hud-tr')?.textContent || '')), `the HUD counts data cards and shows no codes ("${hud}")`);
 
-  // walk onto the tampered commit (booth room 1: Hatbot at 5,10, tampered commit at 6,9)
+  // walk onto the false data card (booth room 1: Hatbot at 5,10, false card at 6,9)
   const t = s.ev.tamperedCells[0], tc = t % 11, tr = Math.floor(t / 11);
   const route = 'N'.repeat(s.state.hr - tr) + (tc > s.state.hc ? 'E' : 'W').repeat(Math.abs(tc - s.state.hc));
   const lives0 = s.run.lives;
   await page.evaluate((r) => __sns.feed(r), route);
   await page.waitForFunction(() => !!document.querySelector('.why-card'), null, { timeout: 15000 }).catch(() => {});
   const why = await page.evaluate(() => document.querySelector('.why-card')?.textContent || '');
-  check(/Stopped: this commit was not reviewed/.test(why) && /fingerprint/.test(why), `a refusal shows a why card in plain words ("${why.slice(0, 90)}…")`);
-  check(await page.locator('.why-card .compare.bad .compare-value').textContent() === s.ev.tampered[0], 'the why card shows the commit\'s fingerprint next to the reviewed list');
+  check(/Stopped: that card is false/.test(why) && /model/.test(why), `a refusal shows a why card in plain words ("${why.slice(0, 90)}…")`);
+  check(await page.locator('.why-card .compare.bad .compare-value').textContent() === one(s.ev.tampered[0]), 'the why card shows what the false card says');
   await page.waitForTimeout(5200);
   s = await S(page);
   check(s.phase === 'lesson' && (await page.locator('.why-card').count()) === 1, 'the why card is still up after 5 s (play paused)');
@@ -40,16 +41,16 @@ const S = (page) => page.evaluate(() => ({ phase: __sns.phase, state: __sns.stat
   await page.keyboard.press('Enter'); await page.waitForTimeout(400);
   s = await S(page);
   check(s.phase === 'play' && s.state.status === 'play' && s.run.lives === lives0, `play resumes one step back, no life lost (lives ${s.run.lives})`);
-  check(s.ev.tamperedCells.includes(t), 'the tampered commit is still there: the same check comes back');
+  check(s.ev.tamperedCells.includes(t), 'the false card is still there: the same check comes back');
   const near = await page.evaluate(() => document.querySelector('.hud-near')?.textContent || '');
-  check(near === `Next to you: commit ${s.ev.tampered[0]}`, `the HUD reads out the fingerprint next to Hatbot ("${near}")`);
+  check(near === `Next to you: “${one(s.ev.tampered[0])}”`, `the HUD reads out the card next to Hatbot ("${near}")`);
 
   // a missed question comes back at the next check
   await page.evaluate(() => __sns.review(1));
   await page.waitForTimeout(900); await page.keyboard.press('Enter'); await page.waitForTimeout(500);
   const q1 = await page.evaluate(() => document.querySelector('.q-text')?.textContent || '');
   // pick a wrong option: the buttons' text is "n. option"
-  const wrongIdx = await page.evaluate(() => [...document.querySelectorAll('.q-opt')].findIndex((b) => !/matches the reviewed|changes completely/.test(b.textContent)));
+  const wrongIdx = await page.evaluate(() => [...document.querySelectorAll('.q-opt')].findIndex((b) => !/examples an AI model learns from|repeats those mistakes/.test(b.textContent)));
   await page.keyboard.press(String(wrongIdx + 1)); await page.waitForTimeout(800);
   const fb = await page.evaluate(() => document.querySelector('.q-feedback')?.textContent || '');
   check(/Not quite/.test(fb) && /comes back/.test(fb), 'a wrong answer shows the right one, why, and that it comes back');
@@ -66,21 +67,21 @@ const S = (page) => page.evaluate(() => ({ phase: __sns.phase, state: __sns.stat
   const p2 = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   await room1(p2);
   for (let i = 0; i < 3; i++) {
-    await p2.evaluate(() => __sns.feed('NNNNN')); // into the Zero-Day Eye's line of sight
+    await p2.evaluate(() => __sns.feed('NNNNN')); // into the Watcher Eye's line of sight
     await p2.waitForFunction(() => !!document.querySelector('.why-card'), null, { timeout: 15000 }).catch(() => {});
     const w = await p2.evaluate(() => document.querySelector('.why-card')?.textContent || '');
-    if (i === 0) check(/Zero-Day Eye/.test(w), `getting caught explains what happened ("${w.slice(0, 60)}…")`);
+    if (i === 0) check(/Watcher Eye/.test(w), `getting caught explains what happened ("${w.slice(0, 60)}…")`);
     await p2.waitForTimeout(1000); await p2.keyboard.press('Enter'); await p2.waitForTimeout(500);
   }
   for (let i = 0; i < 6 && !(await p2.locator('.end').count()); i++) {
     if (await p2.locator('.name-entry').count()) await p2.keyboard.press('Escape'); else await p2.keyboard.press('Enter');
     await p2.waitForTimeout(500);
   }
-  const end = await p2.evaluate(() => document.querySelector('.end')?.textContent || '');
-  check(/Game over/.test(end) && /You can now/.test(end) && /fingerprint/.test(end), 'after a loss the end screen says what you can now do');
-  check(/Next step/.test(end) && /Gatekeeper/.test(end) && /docs/.test(end), 'and names the next step and the docs');
   const open = process.env.SNS_EDITION === 'open';
-  check(!open || !/Red Hat (Quay|Trusted|OpenShift|Advanced)/.test(end), 'the general edition names no Red Hat product');
+  const end = await p2.evaluate(() => document.querySelector('.end')?.textContent || '');
+  check(/Game over/.test(end) && /You can now/.test(end) && /training data/.test(end), 'after a loss the end screen says what you can now do');
+  check(/Next step/.test(end) && (open ? /open source AI/ : /Red Hat AI/).test(end) && /docs/.test(end), 'and names the next step and the docs');
+  check(!open || !/Red Hat/.test(end), 'the general edition names no Red Hat product');
   await browser.close();
   done();
 })().catch((e) => { console.error(e); process.exit(1); });

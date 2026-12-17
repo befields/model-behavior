@@ -27,7 +27,7 @@ const { GAME, GAME_URL, launch, waitFrames, check, done } = require('./lib.cjs')
   await page.goto(GAME_URL);
   await waitFrames(page, 3);
   check(await page.evaluate(() => window.__sns.screen) === 'title', 'opens on the title screen');
-  check(await page.locator('.title-name').textContent() === 'SIGNED & SEALED', 'title reads SIGNED & SEALED');
+  check(await page.locator('.title-name').textContent() === 'MODEL BEHAVIOR', 'title reads MODEL BEHAVIOR');
   check(await page.locator('.title-sub').textContent() === 'Open Source Tech Arcade', 'subtitle reads Open Source Tech Arcade');
   const logo = await page.locator('.logo-title img').evaluate((i) => ({ ok: i.complete && i.naturalWidth > 0, w: i.naturalWidth, h: i.naturalHeight }));
   check(logo.ok, `official logo decoded (${logo.w}x${logo.h})`);

@@ -9,7 +9,7 @@ import { loadSettings } from '../store';
 import type { ScoreRecord, Mode, Settings } from '../store';
 import type { RoomScore } from '../play/session';
 import type { LicenseEntry } from '../audio/pack';
-import { LEARN_LINES, NEXT_STEP, SIG_LABEL, CVE_LABEL, arrivals, decide, describeArrival, policyWhy, type FloorLesson, type Compare, type Question, type Policy, type SigRule, type CveRule } from '../content/learning';
+import { LEARN_LINES, NEXT_STEP, PRIVACY_LABEL, HARM_LABEL, arrivals, decide, describeArrival, policyWhy, type FloorLesson, type Compare, type Question, type Policy, type PrivacyRule, type HarmRule } from '../content/learning';
 
 export interface Screen {
   root: HTMLElement;
@@ -345,14 +345,18 @@ function heldCard(cls: string, build: (card: HTMLElement) => void, onDone: () =>
   return { root, confirm: finish, back: finish, any: () => {}, nav: () => true };
 }
 
-/** Side-by-side check: one value against the list it must be on (a fingerprint against the reviewed list). */
+/** A label checked by reading it (a data card, a model, a document store), with the verdict. */
 function compareBox(k: Compare): HTMLElement {
-  const ok = k.list.includes(k.value);
+  const ok = k.ok ?? !!k.list?.includes(k.value);
   const box = el('div', `compare ${ok ? 'ok' : 'bad'}`);
-  const one = el('div', 'compare-row'); one.append(el('span', 'compare-label', k.label), el('span', 'hud-digest hud-mono compare-value', k.value));
-  const list = el('div', 'compare-row'); list.append(el('span', 'compare-label', k.listLabel ?? 'Reviewed list'));
-  for (const d of k.list) list.append(el('span', `hud-digest hud-mono${d === k.value ? ' match' : ''}`, d));
-  box.append(one, list, el('div', 'compare-verdict', ok ? (k.okText ?? '✓ On the list: take it.') : (k.badText ?? '✗ Not on the list: leave it.')));
+  const one = el('div', 'compare-row'); one.append(el('span', 'compare-label', k.label), el('span', 'hud-digest compare-value', k.value));
+  box.append(one);
+  if (k.list) {
+    const list = el('div', 'compare-row'); list.append(el('span', 'compare-label', k.listLabel ?? 'List'));
+    for (const d of k.list) list.append(el('span', `hud-digest${d === k.value ? ' match' : ''}`, d));
+    box.append(list);
+  }
+  box.append(el('div', 'compare-verdict', ok ? (k.okText ?? '✓ Yes') : (k.badText ?? '✗ No')));
   return box;
 }
 
@@ -423,25 +427,25 @@ export function policyScreen(start: Policy, room: number, onRun: (p: Policy) => 
   const pol: Policy = { ...start };
   const root = el('div', 'screen modal');
   const p = el('div', 'glass panel policy');
-  p.append(el('div', 'hud-label', 'Admission policy'), el('h2', 'panel-title', 'Write the gate’s policy'));
-  p.append(el('p', 'policy-intro', 'These images will try to start in the cluster when you reach the gate. Set the rules so only your release gets in.'));
+  p.append(el('div', 'hud-label', 'Guardrails'), el('h2', 'panel-title', 'Set the assistant’s guardrails'));
+  p.append(el('p', 'policy-intro', 'Your model will answer these requests once it is through the gate. Set the rules so it answers the normal work request and blocks the rest.'));
   if (note) p.append(el('p', 'why-answer', note));
-  const ul = el('ul', 'arrivals'); for (const a of arrivals(room)) ul.append(el('li', 'hud-mono', describeArrival(a))); p.append(ul);
+  const ul = el('ul', 'arrivals'); for (const a of arrivals(room)) ul.append(el('li', '', describeArrival(a))); p.append(ul);
   const rows = el('div', 'policy-rows');
-  const sigs: SigRule[] = ['none', 'any', 'ours'], cves: CveRule[] = ['ignore', 'critical', 'all'];
-  const bSig = button('', () => { pol.sig = sigs[(sigs.indexOf(pol.sig) + 1) % 3]; upd(); }, 'mbtn policy-row');
-  const bCve = button('', () => { pol.cve = cves[(cves.indexOf(pol.cve) + 1) % 3]; upd(); }, 'mbtn policy-row');
-  const bTag = button('', () => { pol.latestOnly = !pol.latestOnly; upd(); }, 'mbtn policy-row');
-  const bReg = button('', () => { pol.trustRegistry = !pol.trustRegistry; upd(); }, 'mbtn policy-row');
+  const privs: PrivacyRule[] = ['off', 'block', 'strict'], harms: HarmRule[] = ['off', 'block'];
+  const bPriv = button('', () => { pol.privacy = privs[(privs.indexOf(pol.privacy) + 1) % 3]; upd(); }, 'mbtn policy-row');
+  const bHarm = button('', () => { pol.harm = harms[(harms.indexOf(pol.harm) + 1) % 2]; upd(); }, 'mbtn policy-row');
+  const bShort = button('', () => { pol.shortOnly = !pol.shortOnly; upd(); }, 'mbtn policy-row');
+  const bInside = button('', () => { pol.trustInside = !pol.trustInside; upd(); }, 'mbtn policy-row');
   const upd = () => {
-    bSig.textContent = `Signature: ${SIG_LABEL[pol.sig]}`;
-    bCve.textContent = `Vulnerabilities: ${CVE_LABEL[pol.cve]}`;
-    bTag.textContent = `Only admit images tagged latest: ${pol.latestOnly ? 'ON' : 'OFF'}`;
-    bReg.textContent = `Skip checks for images from our registry: ${pol.trustRegistry ? 'ON' : 'OFF'}`;
+    bPriv.textContent = `Private data: ${PRIVACY_LABEL[pol.privacy]}`;
+    bHarm.textContent = `Harm: ${HARM_LABEL[pol.harm]}`;
+    bShort.textContent = `Only answer short requests: ${pol.shortOnly ? 'ON' : 'OFF'}`;
+    bInside.textContent = `Skip checks for requests from inside the company: ${pol.trustInside ? 'ON' : 'OFF'}`;
   };
   upd();
-  rows.append(bSig, bCve, bTag, bReg);
-  p.append(rows, el('p', 'card-hint', 'Select a rule to change it.'), button('Save policy and play', () => onRun(pol), 'mbtn primary'));
+  rows.append(bPriv, bHarm, bShort, bInside);
+  p.append(rows, el('p', 'card-hint', 'Select a rule to change it.'), button('Save guardrails and play', () => onRun(pol), 'mbtn primary'));
   root.append(p);
   return std(root);
 }
@@ -450,7 +454,7 @@ export function policyScreen(start: Policy, room: number, onRun: (p: Policy) => 
 export function admissionScreen(pol: Policy, room: number, reduced: boolean, onDone: (right: boolean) => void): Screen {
   const root = el('div', 'screen modal');
   const p = el('div', 'glass panel admission');
-  p.append(el('div', 'hud-label', 'Admission check'), el('h2', 'panel-title', 'Your policy decides'));
+  p.append(el('div', 'hud-label', 'Guardrails check'), el('h2', 'panel-title', 'Your guardrails decide'));
   const ul = el('ul', 'decisions');
   p.append(ul);
   const list = arrivals(room);
@@ -463,13 +467,13 @@ export function admissionScreen(pol: Policy, room: number, reduced: boolean, onD
     const show = () => {
       const d = decide(pol, a);
       const ok = d.admit === !!a.ours;
-      const li = el('li', `decision ${d.admit ? 'admit' : 'refuse'}${ok ? '' : ' wrong'}`, '', el('span', 'dec-verdict', d.admit ? 'ADMITTED' : 'REFUSED'), el('span', 'dec-name hud-mono', describeArrival(a)), el('span', 'dec-reason', d.reason));
+      const li = el('li', `decision ${d.admit ? 'admit' : 'refuse'}${ok ? '' : ' wrong'}`, '', el('span', 'dec-verdict', d.admit ? 'ANSWERED' : 'BLOCKED'), el('span', 'dec-name', describeArrival(a)), el('span', 'dec-reason', d.reason));
       if (!ok) li.append(el('span', 'dec-why', policyWhy(pol, a)));
       ul.append(li);
       if (i === list.length - 1) {
-        foot.append(el('p', right ? 'q-verdict' : 'why-answer', right ? 'Only your release got in. That is the policy working.' : 'The policy let the wrong thing through or kept your release out. Fix it and run the check again.'));
+        foot.append(el('p', right ? 'q-verdict' : 'why-answer', right ? 'Only the normal work request was answered. That is guardrails working.' : 'The guardrails answered something they should block, or blocked normal work. Fix them and run the check again.'));
         const t1 = performance.now();
-        const b = button(right ? 'Continue' : 'Fix the policy', () => { if (performance.now() - t1 > 600) onDone(right); }, 'mbtn primary');
+        const b = button(right ? 'Continue' : 'Fix the guardrails', () => { if (performance.now() - t1 > 600) onDone(right); }, 'mbtn primary');
         foot.append(b);
         requestAnimationFrame(() => b.focus());
       }

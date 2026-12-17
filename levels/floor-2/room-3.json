@@ -1,12 +1,12 @@
 {
   "id": "f2-r3",
-  "name": "No Return Ticket",
+  "name": "No Return",
   "floor": 2,
   "room": 3,
   "theme": "build-pipeline",
   "music": "floor2",
-  "concept": "Ride the eye's own capsule upstream, but park a block where it would respawn.",
-  "takeaway": "Close the door behind a removed threat, or it comes back on its own schedule.",
+  "concept": "Ride the Eye's own capture upstream, but park a block where it would come back.",
+  "takeaway": "Block the spot a threat comes back from.",
   "patterns": [
     "P3",
     "P4"

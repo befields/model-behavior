@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="docs/screenshots/title.webp" alt="Signed & Sealed title screen: Hatbot, a small robot in a red fedora, floats above a glowing grid between green-LED server racks, with the Booth Run button below" width="800">
+<img src="docs/screenshots/title.webp" alt="Title screen (shows the earlier name, Signed &amp; Sealed): Hatbot, a small robot in a red fedora, floats above a glowing grid between green-LED server racks, with the Booth Run button below" width="800">
 
-<h1><img src="icon/signed-and-sealed-512.png" alt="" width="40" align="center"> Signed &amp; Sealed</h1>
+<h1><img src="icon/signed-and-sealed-512.png" alt="" width="40" align="center"> Model Behavior</h1>
 
-**Hatbot collects every commit, opens the pipeline vault and walks the signed release out through the deploy gate. 25 rooms, each proven solvable.**
+**Hatbot collects true data cards, trains an AI model in the lab and walks it out through the gate, learning the AI words everyone is using. 25 rooms, each proven solvable.**
 
 [![Play in your browser](https://img.shields.io/badge/play-in%20your%20browser-ee0000)](https://befields.github.io/arcade-remix/#play=signed-and-sealed)
 [![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue)](LICENSE)
@@ -21,32 +21,32 @@
 
 ## What it is
 
-*Signed & Sealed: Open Source Tech Arcade* is a 3D block-pushing puzzle game that teaches how software is signed and verified, built as one offline HTML file. In each room Hatbot, a small robot in a red fedora, collects every reviewed commit. The last commit opens the pipeline vault; taking the signed release clears every threat and opens the deploy gate; walking out through the gate clears the room. A Booth Run is 5 rooms (about 5 minutes of play, plus the floor cards and checks); the Full Run is 25 rooms over five floors plus a final room.
+*Model Behavior: Open Source Tech Arcade* is a 3D block-pushing puzzle game that teaches common AI terms in plain words, built as one offline HTML file. (It was first released as *Signed & Sealed*, about software supply-chain security; the file names and repository still use that name.) In each room Hatbot, a small robot in a red fedora, collects every true data card. The last card opens the lab; walking into the lab trains the model, clears every threat and opens the gate; walking out through the gate clears the room. A Booth Run is 5 rooms (about 5 minutes of play, plus the floor cards and checks); the Full Run is 25 rooms over five floors plus a final room.
 
 The rules are exact and deterministic, and every room is proven solvable by a breadth-first solver that runs the same simulation as the game. Design notes: [`docs/design.md`](docs/design.md). Exact rules: [`docs/rules.md`](docs/rules.md).
 
 ## 🎓 What you'll learn
 
-How software is signed and checked before it runs: digests, provenance, signatures, and what a deploy gate verifies. Each floor puts one real rule into the puzzles, so you can only clear its rooms by applying it. Break the rule and the gate stops you, shows why, and puts you back one step to try again. In the first room, a short check walks you through comparing one commit with the list, and the HUD always reads out the fingerprint of whatever is next to Hatbot.
+The AI words people hear every day, explained without code or numbers: AI model, training data, LLM, open model, inference, prompt, prompt injection, hallucination, RAG, guardrails and fine-tuning. Each floor puts one idea into the puzzles, so you can only clear its rooms by applying it. Break the rule and the game stops you, shows why, and puts you back one step to try again. In the first room, a short tip shows how to read a card, and the HUD always reads out the card next to Hatbot.
 
-| Floor | The rule you apply | How the rooms enforce it | Real tool (Red Hat edition / general edition) |
+| Floor | The idea you apply | How the rooms enforce it | Real tool (Red Hat edition / general edition) |
 | --- | --- | --- | --- |
-| 1 Source Repo | Only take code your team reviewed. Every commit has a fingerprint (digest) computed from its content. | One commit was changed after review. It looks like the others; only its fingerprint, shown over it, is missing from the reviewed list in the HUD. | Git and container digests |
-| 2 Build Pipeline | Only ship what the pipeline built: it records how each build was made (provenance). | A laptop build sits open and closer than the pipeline vault. It has no provenance, so the gate refuses it. | Red Hat OpenShift Pipelines with Tekton Chains / Tekton Chains |
-| 3 Signing Vault | Once the release is signed, keep it unchanged: a signature fits one exact fingerprint. | Tamper relays sit on the short way to the gate. Carry the signed release across one and its signature breaks. | Red Hat Trusted Artifact Signer / Sigstore cosign |
-| 4 Image Registry | Pick the image by its fingerprint, not its name (tag): a name can be moved. | Two vaults hold an image tagged `app:1.4`. Only one digest was signed. | Red Hat Quay / Project Quay and OCI registries |
-| 5 Cluster Admission | You decide what is allowed to run: the gate checks every image against your rules (admission policy). | You set the policy (require a signature from your key, block critical CVEs) and watch it decide on four arriving images. | Red Hat Advanced Cluster Security for Kubernetes / Sigstore policy-controller |
-| Final | The build changed, so sign it again. | A security fix lands after the first signing. Take it, then sign again at the second vault. | Red Hat Trusted Artifact Signer / Sigstore cosign |
+| 1 Training Data | Good data in, good answers out. An AI model learns from examples: its training data. | One data card is false ("Ice is hot"). Collect it and the model would learn a wrong answer. | InstructLab |
+| 2 The LLM | Use a model you can check. An LLM is an AI model trained on lots of text; an open one shows how it was built. | A "Mystery LLM, source ???" lab sits open and closer than the open LLM. The game refuses it. | IBM Granite models |
+| 3 Inference | Using a trained model is called inference: a prompt goes in, an answer comes out. | TRICK tiles sit on the short way to the gate. Carry the model across one and hidden instructions get in (prompt injection). | Red Hat AI Inference / vLLM |
+| 4 Hallucinations & RAG | Give the model current facts to look up (RAG), so it makes fewer things up (hallucinations). | Two labs: "Company docs, up to date" and "Old docs, out of date". Only one gives right answers. | Red Hat OpenShift AI / Kubeflow |
+| 5 Guardrails | Guardrails decide what the AI will answer. | You set the assistant's guardrails and watch them decide on four requests: one good, one asking for private data, one harmful, one trying to trick it. | Guardrails in Red Hat OpenShift AI / TrustyAI |
+| Final | New knowledge? Fine-tune the model. | New data arrives after the first training. Collect it, then fine-tune at the second lab. | Red Hat AI / InstructLab |
 
-After each floor a "What the real tool does" card names the tool, says in one line what it does, and points to its docs. Then a short check asks two questions (one in a Booth Run); a missed question comes back at the next check. The end screen, win or lose, says what you can now do, what to look at again, and where to go next (Gatekeeper, in the arcade, covers deploy policy decisions).
+After each floor a "What the real tool does" card names the tool, says in one line what it does, and points to its docs. Then a short check asks two questions (one in a Booth Run); a missed question comes back at the next check. The end screen, win or lose, says what you can now do, what to look at again, and where to go next.
 
-Every technical line is checked against official documentation, with sources, in [`docs/facts.md`](docs/facts.md), which also lists what the game simplifies (short 4-digit digests, for example).
+Every technical line is checked against official documentation, with sources, in [`docs/facts.md`](docs/facts.md), which also lists what the game simplifies (tiny facts as training data, TRICK tiles for prompt injection, for example).
 
 ## 🎮 How to play
 
 Open `signed-and-sealed.html` by double-clicking it. It needs no network.
 
-**Goal:** collect every reviewed commit (its fingerprint must be on the reviewed list), take the signed release from the right vault, and walk out through the deploy gate without getting caught. Push config blocks to block lines of sight, use container rays to trap threats in capsules (push a capsule into a data stream and it becomes a raft you can ride), and spend the room's power when you earn it: *Service Mesh Bridge*, *Refactor Hammer* or *Route Rewrite*. Each room has a par in moves and time; beating it, keeping rays and skipping undos and hints all raise the score. A refusal at the gate costs no life but takes 300 points and caps the room at 2 stars.
+**Goal:** collect every true data card (read each one: one may be false), train the model at the right lab, and walk out through the gate without getting caught. Push blocks to block lines of sight, use capture rays to trap threats (push a captured threat into a data stream and it becomes a raft you can ride), and spend the room's power when you earn it: *Bridge*, *Hammer* or *Flip*. Each room has a par in moves and time; beating it, keeping rays and skipping undos and hints all raise the score. A refusal at the gate costs no life but takes 300 points and caps the room at 2 stars.
 
 | | Keyboard | Gamepad | Touch |
 | --- | --- | --- | --- |
@@ -71,7 +71,7 @@ Progress is saved in this browser.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/floor-1.webp" alt="Floor 1, room 1, First Commit: Hatbot on a green-lit board of server racks with commits to collect and a watching Zero-Day Eye"></td>
+    <td width="50%"><img src="docs/screenshots/floor-1.webp" alt="Floor 1, room 1, First Card: Hatbot on a green-lit board of server racks with commits to collect and a watching Zero-Day Eye"></td>
     <td width="50%"><img src="docs/screenshots/floor-3.webp" alt="Floor 3, room 1, Rounds: yellow lines of sight cross a blue-lit board while Hatbot waits below"></td>
   </tr>
   <tr>
@@ -80,7 +80,7 @@ Progress is saved in this browser.
   </tr>
   <tr>
     <td width="50%"><img src="docs/screenshots/floor-5.webp" alt="Floor 5, room 1, Admission Hall: a red-lit board with striped hot-path tiles around Hatbot"></td>
-    <td width="50%"><img src="docs/screenshots/final.webp" alt="The final room, The Tampered Build: two vaults, one-way arrows, hot-path tiles and a laser line of sight on a magenta-lit board"></td>
+    <td width="50%"><img src="docs/screenshots/final.webp" alt="The final room, Model Behavior: two labs, one-way arrows, hot-path tiles and a laser line of sight on a magenta-lit board"></td>
   </tr>
   <tr>
     <td align="center">Floor 5: Admission Hall</td>
@@ -168,7 +168,7 @@ Contributions are welcome. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) first: smal
 
 ## Part of the Red Hat Arcade Remix
 
-Signed & Sealed is one of the games in the [Red Hat Arcade Remix](https://befields.github.io/arcade-remix/), a collection of small games that run in the browser. The arcade's source is at [github.com/befields/arcade-remix](https://github.com/befields/arcade-remix).
+Model Behavior is one of the games in the [Red Hat Arcade Remix](https://befields.github.io/arcade-remix/), a collection of small games that run in the browser. The arcade's source is at [github.com/befields/arcade-remix](https://github.com/befields/arcade-remix).
 
 ## Licence and credits
 
