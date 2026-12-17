@@ -1,6 +1,6 @@
 # Visual parity check
 
-`npm run parity` builds nothing; run `npm run build` first. It opens `signed-and-sealed.html#room=reference&still=1&hud=0`
+`npm run parity` builds nothing; run `npm run build` first. It opens `model-behavior.html#room=reference&still=1&hud=0`
 in headless Chromium (software WebGL, SwiftShader) at 1600×900, pixel ratio 1, saves
 [`parity.png`](parity.png) next to [`vault-render.jpg`](vault-render.jpg), and compares the two:
 mean colour difference overall and on an 8×6 grid, plus a side-by-side and a heat map in `shots/parity/`.

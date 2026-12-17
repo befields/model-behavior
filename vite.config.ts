@@ -8,7 +8,7 @@ import { sanitizeSvg } from './tools/sanitize-svg.ts';
 // is never parsed as HTML and never enters the 3D scene.
 function officialLogo(): Plugin {
   return {
-    name: 'sns-official-logo',
+    name: 'mb-official-logo',
     enforce: 'pre',
     load(id) {
       if (!id.endsWith('.svg?logo')) return null;

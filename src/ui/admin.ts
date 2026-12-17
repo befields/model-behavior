@@ -57,8 +57,8 @@ export function adminScreen(a: AdminActions): Screen {
     if (!confirmClear) { confirmClear = true; clear.textContent = 'Really clear both boards? Click again'; return; }
     a.clearBoards(); confirmClear = false; clear.textContent = 'Clear boards'; msg.textContent = 'Boards cleared.';
   }, 'mbtn danger');
-  sc.append(button('Export JSON', () => download(`sns-scores-${s.eventId}.json`, a.exportJSON(), 'application/json'), 'mbtn'),
-    button('Export CSV', () => download(`sns-scores-${s.eventId}.csv`, a.exportCSV(), 'text/csv'), 'mbtn'),
+  sc.append(button('Export JSON', () => download(`model-behavior-scores-${s.eventId}.json`, a.exportJSON(), 'application/json'), 'mbtn'),
+    button('Export CSV', () => download(`model-behavior-scores-${s.eventId}.csv`, a.exportCSV(), 'text/csv'), 'mbtn'),
     el('label', 'admin-label', 'Import JSON', file), clear);
 
   // name blocklist (one word per line)

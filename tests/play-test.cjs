@@ -126,7 +126,7 @@ const path = require('path');
   await page.keyboard.press('KeyM'); await page.keyboard.press('KeyN'); await page.waitForTimeout(700);
   let quiet = 1;
   for (let i = 0; i < 10; i++) { quiet = Math.min(quiet, await page.evaluate(() => __sns.audio.level)); await page.waitForTimeout(40); }
-  const musicOff = await page.evaluate(() => JSON.parse(localStorage.getItem('sns.settings') || '{}').music);
+  const musicOff = await page.evaluate(() => JSON.parse(localStorage.getItem('mb.settings') || '{}').music);
   await page.keyboard.press('KeyM'); await page.keyboard.press('KeyN');
   check(musicOff === false, 'M toggles music and the setting persists');
   check(quiet < 0.003, `music and sound off is silent (RMS ${quiet.toFixed(4)})`);

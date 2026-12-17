@@ -1,13 +1,13 @@
 # AGENTS.md
 
-Instructions for AI coding agents (and the people using them) working on **Signed & Sealed**: a 3D puzzle game about software supply-chain security, built with TypeScript and Vite into one offline HTML file.
+Instructions for AI coding agents (and the people using them) working on **Model Behavior** (first released as Signed & Sealed): a 3D puzzle game that teaches common AI terms in plain words, built with TypeScript and Vite into one offline HTML file.
 
 Read `CONTRIBUTING.md` too; everything there applies. If the two ever disagree, the stricter rule wins.
 
 ## Project
 
 - Source: `src/`, `levels/`, `assets/`.
-- `signed-and-sealed.html` and `signed-and-sealed-open.html` are built by `npm run build:both`. Rebuild them and commit them with your change.
+- `model-behavior.html` and `model-behavior-open.html` are built by `npm run build:both`. Rebuild them and commit them with your change.
 - Every room must stay solvable. The build runs the solver.
 
 ```bash

@@ -2,7 +2,7 @@
 
 ## Red Hat fonts
 
-`signed-and-sealed.html` embeds **Red Hat Display** (Bold, Black), **Red Hat Text** (Medium) and
+`model-behavior.html` embeds **Red Hat Display** (Bold, Black), **Red Hat Text** (Medium) and
 **Red Hat Mono** (Bold), unchanged, as published by Red Hat (WOFF2 files as shipped in Fedora). They
 are licensed under the SIL Open Font License 1.1, with Reserved Font Name "Red Hat"; see
 [`licenses/Red-Hat-fonts-OFL.txt`](licenses/Red-Hat-fonts-OFL.txt).
@@ -12,7 +12,7 @@ are licensed under the SIL Open Font License 1.1, with Reserved Font Name "Red H
 The game shows the official Red Hat logo, unchanged, as a flat 2D overlay: the reverse version on
 dark backgrounds and the standard version on light. It is a trademark of Red Hat, Inc., used under
 Red Hat's brand standards, and isn't covered by any license of this repository. The general
-edition, `signed-and-sealed-open.html`, leaves the logo out.
+edition, `model-behavior-open.html`, leaves the logo out.
 
 ## Third-party code
 

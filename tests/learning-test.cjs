@@ -82,6 +82,12 @@ const S = (page) => page.evaluate(() => ({ phase: __sns.phase, state: __sns.stat
   check(/Game over/.test(end) && /You can now/.test(end) && /training data/.test(end), 'after a loss the end screen says what you can now do');
   check(/Next step/.test(end) && (open ? /open source AI/ : /Red Hat AI/).test(end) && /docs/.test(end), 'and names the next step and the docs');
   check(!open || !/Red Hat/.test(end), 'the general edition names no Red Hat product');
+  // data saved under the game's old name (Signed & Sealed, prefix "sns.") is copied to "mb." once
+  const p3 = await browser.newPage();
+  await p3.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('sns.settings', '{"eventId":"OLDSAVE"}'); sessionStorage.setItem('seeded', '1'); } });
+  await p3.goto(GAME_URL); await p3.waitForTimeout(800);
+  const moved = await p3.evaluate(() => localStorage.getItem('mb.settings') || '');
+  check(/OLDSAVE/.test(moved), `old saved data is copied to the new name (${moved.slice(0, 40)})`);
   await browser.close();
   done();
 })().catch((e) => { console.error(e); process.exit(1); });
