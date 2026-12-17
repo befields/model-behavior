@@ -90,8 +90,11 @@ function showScreen(s: SC.Screen | null, focus = true) {
   screen?.dispose?.();
   screen = s;
   screenLayer.replaceChildren(...(s ? [s.root] : []));
+  syncLabels();
   if (s && focus) SC.focusFirst(s);
 }
+/** Board labels are 3D, drawn under the HTML panels: hide them while a panel (.modal) covers the board. */
+function syncLabels() { play?.view.setLabelsVisible(!screen?.root.classList.contains('modal')); }
 function saveSettings() { store.saveSettings(settings); audio.settings = settings; audio.applySettings(); }
 
 // ---------------------------------------------------------------- run state
@@ -155,7 +158,7 @@ function startRoom(id: string, opts: { intro?: boolean; demo?: Action[]; onDemoE
   const camera = new THREE.PerspectiveCamera(REF.fov, 16 / 9, 0.1, 200);
   const intro = opts.intro !== false && !opts.demo;
   const p: Play = { spec, session, view, ghost, camera, reviewed, tampered, labels, phase: intro ? 'intro' : 'play', phaseT: 0, fly: intro && !reducedMotion() ? 0 : 1, tension: false, demo: opts.demo ?? null, demoI: 0, tips: [], tipT: 0, onDemoEnd: opts.onDemoEnd };
-  play = p;
+  play = p; syncLabels();
   session.onTick = (prev, cur) => onTick(p, prev, cur);
   mode = opts.demo ? 'demo' : 'room';
   stage.setExposure(themeOf(spec.theme).exposure);
@@ -686,7 +689,7 @@ let contextLost = false;
 canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); contextLost = true; pauseGame(); });
 canvas.addEventListener('webglcontextrestored', () => {
   contextLost = false;
-  if (play) { const p = play; p.view.dispose(); p.view = new RoomView(p.session.L, p.session.cur, roomViewOpts()); p.ghost = new HintGhost(p.view.scene); stage.setView(roomViewFor(p)); }
+  if (play) { const p = play; p.view.dispose(); p.view = new RoomView(p.session.L, p.session.cur, { ...roomViewOpts(), labels: p.labels }); syncLabels(); p.ghost = new HintGhost(p.view.scene); stage.setView(roomViewFor(p)); }
   else if (mode === 'title' || mode === 'attract') { titleView = buildTitleView({ reducedMotion: reducedMotion() }); stage.setView(titleView); }
   hud.toast('Graphics restarted', 1500);
 });
@@ -861,6 +864,7 @@ const fitProbe = new THREE.Vector3();
   /** Tests: jump to the review after a floor (product card + check). */
   review: (floor: number) => floorReview(floor, goTitle),
   get audio() { return { level: audio.level(), state: audio.state, notes: audio.notes, sfx: audio.sfxCount, lastSfx: audio.lastSfx, track: audio.track }; },
+  get labels() { return play ? play.view.labelCount : null; },
   get quality() { return stage.quality; },
   rooms: () => ({ full: FULL_ORDER, booth: BOOTH_ORDER, all: [...ROOMS.keys()] }),
   solution: (id: string) => parOf(id).solution,
