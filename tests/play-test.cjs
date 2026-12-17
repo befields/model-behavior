@@ -27,7 +27,7 @@ const path = require('path');
   await page.waitForFunction(() => __sns.audio.state === 'running', null, { timeout: 5000 }).catch(() => {});
   s = await S();
   check(s.audio.state === 'running', `AudioContext running after the first key (${s.audio.state})`);
-  check(/^floor|final/.test(s.audio.track || ''), `room music playing (${s.audio.track})`);
+  check(/^(?:floor\d|final$)/.test(s.audio.track || ''), `room music playing (${s.audio.track})`);
   const n0 = s.audio.notes;
   await page.waitForTimeout(2000);
   s = await S();
