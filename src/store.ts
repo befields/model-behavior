@@ -3,8 +3,12 @@
 import { GAME } from './content/content';
 
 const P = GAME.storagePrefix;
+/** Attract (demo) mode never writes: on while the demo plays, and for the whole page when opened with demo=1. */
+const demoPage = () => { try { return new URLSearchParams(location.search).get('demo') === '1' || new URLSearchParams(location.hash.slice(1)).get('demo') === '1'; } catch { return false; } };
+export const storageLock = { on: demoPage() };
 /** Once: copy data saved under the game's old name, so scores and settings survive the rename. */
 (function migrate() {
+  if (storageLock.on) return;
   try {
     const old = GAME.oldStoragePrefix;
     const keys: string[] = [];
@@ -21,7 +25,7 @@ function read<T>(key: string, fallback: T, check: (v: unknown) => v is T): T {
     return check(v) ? v : fallback;
   } catch { return fallback; }
 }
-function write(key: string, v: unknown) { try { localStorage.setItem(P + key, JSON.stringify(v)); } catch { /* storage unavailable */ } }
+function write(key: string, v: unknown) { if (storageLock.on) return; try { localStorage.setItem(P + key, JSON.stringify(v)); } catch { /* storage unavailable */ } }
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 
 // ---------- settings ----------
@@ -73,7 +77,7 @@ export function loadProgress(): Progress | null {
     runId: v.runId.slice(0, 64), seconds: Math.max(0, n('seconds')), threeStarStreak: Math.max(0, n('threeStarStreak')),
   };
 }
-export function saveProgress(p: Progress | null) { if (p) write('progress', p); else try { localStorage.removeItem(P + 'progress'); } catch { /* */ } }
+export function saveProgress(p: Progress | null) { if (p) write('progress', p); else if (!storageLock.on) try { localStorage.removeItem(P + 'progress'); } catch { /* */ } }
 
 // ---------- leaderboards ----------
 export interface ScoreRecord {

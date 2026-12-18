@@ -51,7 +51,8 @@ Browsers: Chrome · Edge · Firefox · Safari. Open `model-behavior.html` **by d
 - [ ] End of run: name entry works with the letter picker (arrows/D-pad) and with typing; blocked words are refused.
 - [ ] Booth and Full boards are separate, top 10 each, and survive a reload.
 - [ ] Admin: export JSON and CSV download; importing the exported JSON works; importing a hand-edited file is rejected; Clear boards asks twice.
-- [ ] Kiosk (`#kiosk=1` or admin): after 20 s on the title, attract mode runs (solver demo → high scores → how to play → title); any key returns.
+- [ ] After 20 s on the title, attract mode plays three rooms then returns to the title; any key, click or tap returns at once without starting a run; no sound; nothing saved. `?demo=1` loops it; `&label=0` hides the label.
+- [ ] Kiosk (`#kiosk=1` or admin): attract mode adds high scores and how to play before the title.
 - [ ] Menus return to the title after 60 s idle; a room pauses after 90 s idle and quits 30 s later.
 - [ ] Switching tabs pauses the game and silences audio.
 
