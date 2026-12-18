@@ -317,3 +317,10 @@ select, .admin-input, .admin-ta { pointer-events: auto; font: inherit; color: va
 .miss-why, .miss-fixed { color: var(--muted); font-size: 0.9em; }
 .pause-rule, .results-rule { margin: 0; line-height: 1.35; }
 @media (prefers-reduced-motion: reduce) { .btn-start, .attract-blink, .ico-hex.armed, .name-slot.cur { animation: none; } .hud-bar-fill { transition: none; } }
+
+/* attract (demo) mode label: its own dark glass, so it reads over any room or the title */
+.demo-tag { position: fixed; left: 50%; bottom: calc(var(--safe-b, 0px) + 18%); transform: translateX(-50%); z-index: 40; pointer-events: none; padding: 8px 20px; border-radius: 999px; background: rgba(6, 12, 22, 0.86); color: #ffd84a; font-family: 'Red Hat Mono', monospace; font-weight: 700; letter-spacing: 0.14em; font-size: max(13px, min(1.4vw, 2.2vh)); white-space: nowrap; animation: demo-pulse 2.4s ease-in-out infinite; }
+.demo-tag[hidden] { display: none; }
+.demo-tag.still { animation: none; }
+@keyframes demo-pulse { 50% { opacity: 0.62; } }
+@media (prefers-reduced-motion: reduce) { .demo-tag { animation: none; } }

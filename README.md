@@ -57,6 +57,8 @@ Break a rule and the game stops you, says why, and puts you back one step. Every
 
 **The goal:** collect every true data card, train the model at the right lab and walk out through the gate. **Modes:** a **Booth Run** is 5 rooms in about 5 minutes; the **Full Run** is all 25 rooms over five floors plus a final room. Exact rules: [`docs/rules.md`](docs/rules.md).
 
+**Demo:** leave the title alone for 20 seconds and the solver plays the first three Booth rooms with their winning moves, then the title comes back. Any key, click, tap or gamepad button ends it (that press does nothing else). It saves nothing, makes no sound, and never starts by itself with reduced motion on (your system's setting, or Options → Reduced motion). `model-behavior.html?demo=1` starts it after 2 seconds and loops it; `&label=0` hides the DEMO label.
+
 ## Screenshots
 
 <table>

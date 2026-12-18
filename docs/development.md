@@ -15,13 +15,13 @@ npm run build:open # the general edition -> model-behavior-open.html
 npm run build:both # both editions
 ```
 
-Test groups (`node tests/run-all.cjs <group>` runs only some): `play`, `parity`, `offline`, `learning`, `sizes-a`, `sizes-b`.
+Test groups (`node tests/run-all.cjs <group>` runs only some): `play`, `parity`, `offline`, `learning`, `sizes-a`, `sizes-b`, `demo` (attract mode: `?demo=1` plays rooms within seconds with the DEMO label, `label=0` hides it, a key or a click returns to the title without starting a run, nothing is saved, the sound stays off, 20 s idle starts it, reduced motion keeps it from starting by itself).
 
 The browser checks use Playwright's Chromium; set `CHROME_PATH` to use an installed Chrome instead. Any uncaught error on any page fails the group.
 
 CI runs all of it on every pull request and every push to main: both builds (with the solver, music licence check and rule tests) plus a check that the committed HTML files match, and every browser group as its own job in headless Chrome. CodeQL, a gitleaks secret scan and a dependency review run alongside, and an OWASP ZAP scan of the built game runs on pushes to main and weekly.
 
-Hash options for testing: `#room=<id>` (straight into a room; `intro=0` skips the card), `room=reference&still=1&hud=0` (parity still), `q=low` (no shadows, no bloom, pixel ratio 1), `kiosk=1`.
+Hash options for testing: `#room=<id>` (straight into a room; `intro=0` skips the card), `room=reference&still=1&hud=0` (parity still), `q=low` (no shadows, no bloom, pixel ratio 1), `kiosk=1`, `demo=1` and `label=0` (also as `?demo=1&label=0`, see Attract mode).
 
 Install on Linux: `tools/install-linux.sh` copies the file to `~/Games/ModelBehavior` and adds two launchers, one normal and one kiosk.
 
@@ -38,7 +38,9 @@ Two editions come from the same code. `src/brand.ts` holds the switch; `npm run 
 
 **Admin menu:** Ctrl+Shift+A, or tap the logo 5 times. It has event ID, score export (JSON/CSV) and strict import, clear boards, kiosk mode, default mode, quality, level select, Classic mode, Beat Preview, the solver demo, and the name blocklist. It has no PIN: anyone with browser tools can clear `localStorage` anyway.
 
-**Kiosk:** `model-behavior.html#kiosk=1`, or turn on kiosk mode in admin. Attract mode cycles through a solver demo, high scores, how to play and the title. Idle rules: menus go back to the title after 60 s; a room pauses after 90 s idle and quits to the title 30 s later.
+**Attract mode:** after 20 s on the title with no input (and not with reduced motion on, from the system or Options), the solver plays the first three Booth rooms with their stored solutions through the real simulation, then the title comes back. Nothing is saved while it runs (`store.storageLock`) and the sound is off. Any key, click, tap or gamepad button ends it, and that input does nothing else. `?demo=1` starts it after 2 s and loops it until the first input (and saves nothing on that page at all); `label=0` hides the DEMO label for recordings.
+
+**Kiosk:** `model-behavior.html#kiosk=1`, or turn on kiosk mode in admin. In kiosk mode attract mode also shows the high scores and how to play before the title. Idle rules: menus go back to the title after 60 s; a room pauses after 90 s idle and quits to the title 30 s later.
 
 ## Music pack (optional)
 

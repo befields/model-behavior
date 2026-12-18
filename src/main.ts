@@ -43,7 +43,6 @@ const playable = [...ROOMS.values()].filter((r) => r.floor >= 1 && r.solve !== f
 const FULL_ORDER = playable.slice().sort((a, b) => a.floor - b.floor || a.room - b.room).map((r) => r.id);
 const BOOTH_ORDER = (SOL.booth ?? []).filter((id) => ROOMS.has(id));
 if (!BOOTH_ORDER.length) for (let f = 1; f <= 5; f++) { const r = FULL_ORDER.find((id) => ROOMS.get(id)!.floor === f); if (r) BOOTH_ORDER.push(r); }
-const SHOWCASE = BOOTH_ORDER[Math.min(2, BOOTH_ORDER.length - 1)] ?? FULL_ORDER[0];
 
 function parOf(id: string): Par {
   const s = SOL.rooms?.[id];
@@ -181,7 +180,7 @@ function startRoom(id: string, opts: { intro?: boolean; demo?: Action[]; onDemoE
   else if (intro) showScreen(SC.introCard(spec.floor, spec.room, spec.name, spec.concept, afterCard, 2600), false);
   else if (spec.floor === 5 && run && !run.policy && !opts.demo) afterCard();
   else { showScreen(null); beginPlay(p); }
-  if (opts.demo) hud.toast('DEMO · press any key', 4000);
+  if (opts.demo && adminDemo) hud.toast('DEMO · press any key', 4000);
   requestAnimationFrame(() => stage.resize());
 }
 
@@ -265,7 +264,7 @@ function frame(p: Play, t: number, dt: number) {
     lives: run?.lives ?? 3, commitsTaken: c.taken, commitsTotal: p.session.L.commitCells.length, rays: c.rays, power: c.power,
     powerArmed: !!pw && !c.powerGiven && c.taken === pw.after - 1,
     moves: s.stats.moves, par: s.par.moves, seconds: s.seconds, parSeconds: s.par.seconds,
-    music: settings.music && !settings.mute, sfx: settings.sfx && !settings.mute, mode: run?.mode ?? 'booth',
+    music: audio.settings.music && !audio.settings.mute, sfx: audio.settings.sfx && !audio.settings.mute, mode: run?.mode ?? 'booth',
     reviewed: [],
     release: releaseLine(p, c),
     near: nearLabel(p, c),
@@ -593,7 +592,7 @@ function doCmd(c: Cmd) {
     case 'sfx': settings.sfx = !settings.sfx; saveSettings(); hud.toast(`${UI.sound} ${settings.sfx ? 'ON' : 'OFF'}`, 900); return;
     case 'admin': openAdmin(); return;
   }
-  if (mode === 'attract' || mode === 'demo') { if (play?.onDemoEnd && mode === 'demo' && adminDemo) { stopAdminDemo(); return; } goTitle(); return; }
+  if (mode === 'attract' || mode === 'demo') { if (play?.onDemoEnd && mode === 'demo' && adminDemo) { stopAdminDemo(); return; } demoLoop = false; goTitle(); return; }
   if (screen) {
     if (c === 'confirm' || c === 'ray') screen.confirm?.();
     else if (c === 'pause' || c === 'back' || c === 'undo') screen.back?.(); // gamepad B = back in menus
@@ -630,14 +629,13 @@ const input = new Input({
   any() {
     audio.unlock();
     screen?.any?.();
-    if (mode === 'title') titleIdleSince = performance.now();
+    if (mode === 'title') { titleIdleSince = performance.now(); demoLoop = false; }
   },
 });
 
 window.addEventListener('pointerdown', (e) => {
   audio.unlock();
   if (e.pointerType === 'touch' && !isTouch) { isTouch = true; if (mode === 'room' && play) { touchLayer.replaceChildren(touch); hud.setTouch(true); stage.resize(); } }
-  if (mode === 'attract') goTitle();
 }, { capture: true });
 attachSwipe(canvas, (d) => { if (mode === 'room' && play?.phase === 'play') { input.touchDir(null); play.session.press(d); } }, () => { if (mode === 'title') startBooth(); });
 
@@ -678,8 +676,8 @@ setInterval(() => {
     else if (play.phase === 'lesson' && idle > 120_000) goTitle();
     else if (play.phase === 'paused' && now - Math.max(pausedAt, input.lastActivity) > 30_000) goTitle();
   } else if (mode === 'menu' && idle > 60_000) goTitle();
-  else if (mode === 'title' && now - Math.max(titleIdleSince, input.lastActivity) > (settings.kiosk ? 20_000 : 45_000)) startAttract();
-}, 1000);
+  else if (mode === 'title' && !screen?.root.classList.contains('modal') && now - Math.max(titleIdleSince, input.lastActivity) > (demoLoop ? 2000 : 20_000) && (demoLoop || !reducedMotion())) startAttract();
+}, 250);
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { pauseGame(); audio.suspend(); } else audio.resume();
@@ -721,6 +719,7 @@ function setTitleView() {
 
 function goTitle() {
   adminDemo = false;
+  if (attractOn) stopAttract();
   disposePlay();
   mode = 'title';
   attractStep = 0;
@@ -797,33 +796,83 @@ function endInfo(r: Run, outcome: string) {
 }
 
 // ---------------------------------------------------------------- attract mode
+// After 20 s on the title with no input (not with reduced motion on, system or Options), the solver
+// plays the first booth rooms with their stored winning moves, through the real simulation, then
+// the title comes back. Kiosk mode adds the high scores and how to play. While it runs nothing is
+// saved and the sound is off. Any key, click, tap or gamepad button ends it at once, and that input
+// does nothing else. demo=1 in the query (or the hash) starts it after 2 s on the title and loops
+// it until the first input; label=0 hides the DEMO label (for recording clips).
+const demoQuery = new URLSearchParams(location.search);
+const demoOpt = (k: string) => demoQuery.get(k) ?? params.get(k);
+const DEMO_URL = demoOpt('demo') === '1';
+let demoLoop = DEMO_URL;
+const DEMO_ROOMS = BOOTH_ORDER.slice(0, 3).filter((id) => parOf(id).solution);
+const demoTag = el('div', 'demo-tag glass', 'DEMO · press any key');
+demoTag.hidden = true;
+demoTag.setAttribute('aria-hidden', 'true');
+if (demoOpt('label') !== '0') document.body.append(demoTag);
+let attractOn = false;
+let attractStartedAt = 0;
 let attractStep = 0;
 let attractTimer = 0;
+const attractActive = () => attractOn && !adminDemo && (mode === 'attract' || mode === 'demo');
 function startAttract() {
   if (mode !== 'title') return;
+  attractOn = true;
+  attractStartedAt = performance.now();
+  store.storageLock.on = true;
+  audio.settings = { ...settings, mute: true }; audio.applySettings();
+  demoTag.hidden = false;
+  demoTag.classList.toggle('still', reducedMotion());
   mode = 'attract';
   attractStep = 0;
   nextAttract();
 }
+function stopAttract() {
+  attractOn = false;
+  clearTimeout(attractTimer);
+  store.storageLock.on = DEMO_URL;
+  audio.settings = settings; audio.applySettings();
+  demoTag.hidden = true;
+}
 function nextAttract() {
   clearTimeout(attractTimer);
-  if (mode !== 'attract' && mode !== 'demo') return;
-  const step = attractStep++ % 4;
-  if (step === 0) {
-    // the solver plays the showcase room
-    const sol = parOf(SHOWCASE).solution;
-    if (!sol) { nextAttract(); return; }
-    startRoom(SHOWCASE, { demo: [...sol] as Action[], onDemoEnd: () => { mode = 'attract'; attractTimer = window.setTimeout(nextAttract, 1200); } });
+  if (!attractOn || (mode !== 'attract' && mode !== 'demo')) return;
+  const step = attractStep++;
+  if (step < DEMO_ROOMS.length) {
+    const id = DEMO_ROOMS[step];
+    startRoom(id, { demo: [...parOf(id).solution] as Action[], onDemoEnd: () => { mode = 'attract'; attractTimer = window.setTimeout(nextAttract, 900); } });
     mode = 'demo';
-  } else {
-    disposePlay(); hudLayer.replaceChildren(); touchLayer.replaceChildren(); setTitleView(); mode = 'attract';
-    audio.playTrack('title');
-    if (step === 1) showScreen(SC.scoresScreen({ boards: { booth: store.loadBoard('booth'), full: store.loadBoard('full') }, mode: settings.defaultMode, back: goTitle, backLabel: UI.attractPress }), false);
-    else if (step === 2) showScreen(SC.howScreen(goTitle, UI.attractPress), false);
-    else showScreen(SC.titleScreen({ booth: startBooth, full: startFull, continueFull: null, how: goTitle, scores: goTitle, options: goTitle, credits: goTitle, logoTap: openAdmin }, Math.max(store.hiScore('booth'), store.hiScore('full')), true), false);
-    attractTimer = window.setTimeout(nextAttract, 9000);
+    return;
   }
+  const extra = step - DEMO_ROOMS.length;
+  if (!settings.kiosk || demoLoop || extra > 1) { goTitle(); return; }
+  disposePlay(); hudLayer.replaceChildren(); touchLayer.replaceChildren(); setTitleView(); mode = 'attract';
+  audio.playTrack('title');
+  if (extra === 0) showScreen(SC.scoresScreen({ boards: { booth: store.loadBoard('booth'), full: store.loadBoard('full') }, mode: settings.defaultMode, back: goTitle, backLabel: UI.attractPress }), false);
+  else showScreen(SC.howScreen(goTitle, UI.attractPress), false);
+  attractTimer = window.setTimeout(nextAttract, 9000);
 }
+// Ends the demo on the first real key, click or tap and swallows it (and its keyup or click), so it
+// does not also press a title button. Pointer moves and the wheel only restart the idle clock.
+let swallowKey: string | null = null;
+let swallowPointerUntil = 0;
+const DEMO_STARTS = new Set(['keydown', 'pointerdown', 'mousedown', 'touchstart', 'contextmenu']);
+function onDemoInput(e: Event) {
+  if (!e.isTrusted) return;
+  const t = e.type, now = performance.now();
+  const stop = () => { e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault(); };
+  if (t === 'keyup') { if (swallowKey === (e as KeyboardEvent).code) { swallowKey = null; stop(); } return; }
+  if (t !== 'keydown' && t !== 'pointermove' && t !== 'wheel' && now < swallowPointerUntil) { if (t === 'click') swallowPointerUntil = 0; stop(); return; }
+  if (!DEMO_STARTS.has(t)) { if (mode === 'title') titleIdleSince = now; return; }
+  demoLoop = false;
+  if (mode === 'title') titleIdleSince = now;
+  if (!attractActive()) return;
+  stop();
+  if (t === 'keydown') swallowKey = (e as KeyboardEvent).code; else swallowPointerUntil = now + 1000;
+  goTitle();
+}
+for (const t of ['keydown', 'keyup', 'pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'click', 'contextmenu', 'wheel', 'pointermove']) window.addEventListener(t, onDemoInput, { capture: true, passive: false });
 
 // ---------------------------------------------------------------- admin
 let adminDemo = false;
@@ -855,6 +904,10 @@ stage.onFrame = () => { frames++; };
 const fitProbe = new THREE.Vector3();
 (window as unknown as { __sns: unknown }).__sns = {
   get frames() { return frames; },
+  /** Tests: attract mode state. */
+  get attract() { return { on: attractOn, startedAt: attractStartedAt, loop: demoLoop, url: DEMO_URL, label: !demoTag.hidden && demoTag.isConnected, locked: store.storageLock.on, muted: audio.settings.mute, room: play?.spec.id ?? null }; },
+  /** Tests: pretend the title has been idle for ms. */
+  demoIdle: (ms: number) => { titleIdleSince -= ms; input.lastActivity -= ms; },
   get screen() { return mode; },
   get phase() { return play?.phase ?? null; },
   get state() { const s = play?.session.cur; return s ? { hints: play!.session.stats.hints, hc: s.hc, hr: s.hr, facing: s.facing, status: s.status, taken: s.taken, rays: s.rays, vaults: s.vaults, released: s.released, tick: s.tick, blocks: s.blocks.slice(), moves: play!.session.stats.moves, undos: play!.session.stats.undos } : null; },
