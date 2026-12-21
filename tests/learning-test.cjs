@@ -4,7 +4,7 @@
 const { GAME_URL, launch, waitFrames, check, done } = require('./lib.cjs');
 
 async function room1(page) {
-  await page.goto(GAME_URL);
+  await page.goto(GAME_URL, { timeout: 120000 }); // a second page in the same browser can take over 30 s to load on a busy CI runner
   await waitFrames(page, 3);
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => __sns.screen === 'room', null, { timeout: 10000 });
