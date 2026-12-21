@@ -324,3 +324,21 @@ select, .admin-input, .admin-ta { pointer-events: auto; font: inherit; color: va
 .demo-tag.still { animation: none; }
 @keyframes demo-pulse { 50% { opacity: 0.62; } }
 @media (prefers-reduced-motion: reduce) { .demo-tag { animation: none; } }
+
+/* ---- phones: keep the HUD off the board (audit fix) ---- */
+@media (max-aspect-ratio: 1/1) and (max-width: 600px) {
+  /* stats in two columns, full width, under the logo and score */
+  .hud-tr { left: calc(var(--safe-l) + var(--gap)); grid-template-columns: 1fr 1fr; gap: 2px 14px; }
+  .hud-tr .hud-release { grid-column: 1 / -1; max-width: none; }
+  /* the floor card already showed the room's name and goal; keep only the floor and room pill */
+  .hud-tc { width: auto; padding: 4px 8px; }
+  .hud-tc .hud-name, .hud-tc .hud-obj { display: none; }
+  /* tips cover the top HUD for a moment instead of the board */
+  .tip { top: calc(var(--safe-t) + var(--gap)); bottom: auto; width: calc(100vw - 2 * var(--gap)); max-width: none; background: rgba(6, 12, 22, 0.96); }
+}
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+  /* short landscape: stats go under the logo and score on the left, room name to the right */
+  .hud-tr { left: calc(var(--safe-l) + var(--gap)); right: auto; grid-template-columns: 1fr; min-width: 0; width: max-content; }
+  .hud-tr .hud-release { max-width: 22ch; }
+  .hud-tc { left: auto; right: calc(var(--safe-r) + var(--gap)); transform: none; text-align: right; align-items: flex-end; max-width: 34vw; }
+}
