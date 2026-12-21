@@ -46,6 +46,8 @@ const S = (page) => page.evaluate(() => ({ phase: __sns.phase, state: __sns.stat
   check(s.ev.tamperedCells.includes(t), 'the false card is still there: the same check comes back');
   const back = await page.evaluate(() => __sns.labels);
   check(back && back.all > 0 && back.shown === back.all, `board labels show again once play resumes (${JSON.stringify(back)})`);
+  // the HUD fills this line on its next frame; on a slow software-rendered CI runner that can take a moment
+  await page.waitForFunction(() => (document.querySelector('.hud-near')?.textContent || '') !== '', null, { timeout: 15000 }).catch(() => {});
   const near = await page.evaluate(() => document.querySelector('.hud-near')?.textContent || '');
   check(near === `Next to you: “${one(s.ev.tampered[0])}”`, `the HUD reads out the card next to Hatbot ("${near}")`);
 
@@ -89,7 +91,7 @@ const S = (page) => page.evaluate(() => ({ phase: __sns.phase, state: __sns.stat
   // data saved under the game's old name (Signed & Sealed, prefix "sns.") is copied to "mb." once
   const p3 = await browser.newPage();
   await p3.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('sns.settings', '{"eventId":"OLDSAVE"}'); sessionStorage.setItem('seeded', '1'); } });
-  await p3.goto(GAME_URL); await p3.waitForTimeout(800);
+  await p3.goto(GAME_URL, { timeout: 120000 }); await p3.waitForTimeout(800);
   const moved = await p3.evaluate(() => localStorage.getItem('mb.settings') || '');
   check(/OLDSAVE/.test(moved), `old saved data is copied to the new name (${moved.slice(0, 40)})`);
   await browser.close();
