@@ -59,6 +59,19 @@ export class RoomView {
   private labelSprites: THREE.Sprite[] = [];
   private label(text: string, scale = 1) { const t = textSprite(text, scale); this.labelSprites.push(t); return t; }
   setLabelsVisible(v: boolean) { for (const t of this.labelSprites) t.visible = v; }
+  /** Labels draw on top of everything (no depth test). Seen from the camera (high, at +z), a label raised over
+   *  a card one or two tiles behind Hatbot lands right on him, so those fade to see-through while he stands
+   *  in front of them. Labels beside or in front of him stay solid, and the HUD still reads the card out. */
+  private fadeLabelsNearHatbot() {
+    const hp = this.hatbot.root.position;
+    for (const t of this.labelSprites) {
+      const p = t.parent?.position; if (!p) continue;
+      const behind = hp.z - p.z;
+      const near = Math.abs(p.x - hp.x) < 1.5 && behind > 0.4 && behind < 2.6;
+      const m = t.material as THREE.SpriteMaterial, to = near ? 0.25 : 1;
+      if (m.opacity !== to) m.opacity = to;
+    }
+  }
   /** Tests: how many labels there are and how many are showing. */
   get labelCount() { return { all: this.labelSprites.length, shown: this.labelSprites.filter((t) => t.visible).length }; }
   readonly theme: Theme;
@@ -374,6 +387,7 @@ export class RoomView {
   update(prev: State, cur: State, alpha: number, t: number, dt: number, amount: number) {
     this.time = t;
     this.applyState(prev, cur, alpha, amount, dt);
+    this.fadeLabelsNearHatbot();
     for (const f of this.streamAnims) f(t, amount);
     this.backdrop?.(t * amount);
     if (this.hotMat) this.hotMat.emissiveIntensity = 1.4 + Math.sin(t * 5) * 0.4 * amount;

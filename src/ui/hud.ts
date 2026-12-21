@@ -90,7 +90,8 @@ export class Hud {
     this.set('music', `${UI.music} ${d.music ? 'ON' : 'OFF'}`);
     this.set('sfx', `${UI.sound} ${d.sfx ? 'ON' : 'OFF'}`);
     this.icons('lives', `${d.lives}`, () => { const out: Element[] = []; for (let i = 0; i < Math.min(d.lives, 6); i++) out.push(fedora()); if (d.lives > 6) out.push(el('span', 'hud-mono', `×${d.lives}`)); return out; });
-    this.icons('commits', `${d.reviewed.map((x) => x.d + (x.taken ? '+' : '-')).join()}/${d.powerArmed}`, () => {
+    // the cache key includes the count, so taking a data card always updates it (also across rooms)
+    this.icons('commits', `${d.reviewed.map((x) => x.d + (x.taken ? '+' : '-')).join()}/${d.powerArmed}/${d.commitsTaken}/${d.commitsTotal}`, () => {
       const out: Element[] = [];
       for (const x of d.reviewed) out.push(el('span', `hud-digest hud-mono${x.taken ? ' on' : ''}${d.powerArmed && !x.taken ? ' armed' : ''}`, x.taken ? `${x.d} ✓` : x.d));
       out.push(el('span', 'hud-mono hud-count', `${d.commitsTaken}/${d.commitsTotal}`));
@@ -112,7 +113,8 @@ export class Hud {
   layout(w: number, h: number) {
     const [tl, tc, tr] = this.panels;
     tr.style.top = '';
-    if (tl.getBoundingClientRect().right + 8 > tr.getBoundingClientRect().left) tr.style.top = `${Math.round(tl.getBoundingClientRect().bottom + 8)}px`; // narrow phone: own row
+    const short = h <= 500 && w >= h; // short landscape: CSS moves the stats under the logo
+    if (short || tl.getBoundingClientRect().right + 8 > tr.getBoundingClientRect().left) tr.style.top = `${Math.round(tl.getBoundingClientRect().bottom + 8)}px`; // narrow phone: own row
     if (h > w * 1.05) {
       const bottom = Math.max(tl.getBoundingClientRect().bottom, tr.getBoundingClientRect().bottom);
       tc.style.top = `${Math.round(bottom + 8)}px`;

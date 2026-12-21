@@ -475,8 +475,8 @@ function floorReview(floor: number, then: () => void) {
   const qs = [...r.retry.splice(0), ...fresh];
   showScreen(SC.productCard(l, () => askQuestions(qs, then)));
 }
-function askQuestions(qs: Question[], then: () => void, label = 'Check') {
-  const r = run!;
+// The run is passed along the whole sequence: endRun() clears the global run before the retries are answered.
+function askQuestions(qs: Question[], then: () => void, label = 'Check', r: Run = run!) {
   const q = qs.shift();
   if (!q) { then(); return; }
   const second = r.misses.some((m) => m.key === `q:${q.id}`);
@@ -488,7 +488,7 @@ function askQuestions(qs: Question[], then: () => void, label = 'Check') {
       if (!old) r.misses.push({ key, floor: LESSONS.find((x) => x.questions.includes(q))?.floor ?? 1, what: q.q, answer: q.right, why: q.why, fixed: false });
       if (!old) r.retry.push(q); // comes back once, at the next check or before the end screen
     }
-    askQuestions(qs, then, label);
+    askQuestions(qs, then, label, r);
   }));
 }
 
@@ -781,7 +781,7 @@ function endRun(complete: boolean) {
   };
   const over = () => showScreen(SC.runOverScreen({ complete, score: r.score, rooms: roomsCleared, stars, next }));
   // missed questions come back before the run ends
-  if (r.retry.length && !r.practice) { const qs = r.retry.splice(0); askQuestions(qs, over, 'Second try'); }
+  if (r.retry.length && !r.practice) { const qs = r.retry.splice(0); askQuestions(qs, over, 'Second try', r); }
   else over();
   run = null;
 }
@@ -902,7 +902,9 @@ function openAdmin() {
 let frames = 0;
 stage.onFrame = () => { frames++; };
 const fitProbe = new THREE.Vector3();
-(window as unknown as { __sns: unknown }).__sns = {
+// Only in an automated browser (navigator.webdriver: Playwright): a player at a booth gets no console API
+// that could feed moves, skip rooms or post scores.
+if (navigator.webdriver) (window as unknown as { __sns: unknown }).__sns = {
   get frames() { return frames; },
   /** Tests: attract mode state. */
   get attract() { return { on: attractOn, startedAt: attractStartedAt, loop: demoLoop, url: DEMO_URL, label: !demoTag.hidden && demoTag.isConnected, locked: store.storageLock.on, muted: audio.settings.mute, room: play?.spec.id ?? null }; },
