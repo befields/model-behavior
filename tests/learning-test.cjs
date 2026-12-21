@@ -6,8 +6,11 @@ const { GAME_URL, launch, waitFrames, check, done } = require('./lib.cjs');
 async function room1(page) {
   await page.goto(GAME_URL, { timeout: 120000 }); // a second page in the same browser can take over 30 s to load on a busy CI runner
   await waitFrames(page, 3);
-  await page.keyboard.press('Enter');
-  await page.waitForFunction(() => __sns.screen === 'room', null, { timeout: 10000 });
+  // on a slow runner the title can miss an Enter pressed while it's still settling: press again, up to three times
+  for (let i = 0; ; i++) {
+    await page.keyboard.press('Enter');
+    try { await page.waitForFunction(() => __sns.screen === 'room', null, { timeout: 10000 }); break; } catch (e) { if (i === 2) throw e; }
+  }
   await page.waitForTimeout(900);
   await page.keyboard.press('Enter'); // floor card
   await page.waitForFunction(() => __sns.phase === 'play', null, { timeout: 5000 });
@@ -70,6 +73,7 @@ const S = (page) => page.evaluate(() => ({ phase: __sns.phase, state: __sns.stat
   check(label === 'Second try' && q2 === q1, `it comes back first at the next check ("${label}": ${q2.slice(0, 50)})`);
 
   // lose on purpose in the first room: the end screen still teaches
+  await page.close(); // the first page's game would keep rendering and slow the next one down
   const p2 = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   await room1(p2);
   for (let i = 0; i < 3; i++) {
